@@ -1,0 +1,123 @@
+[
+  {
+    "id": "u-learner-001",
+    "name": "Minh Anh",
+    "email": "learner@engplay.local",
+    "password": "123456",
+    "role": "learner",
+    "cefr_level": "A2",
+    "cefr_score": 44,
+    "xp_total": 465,
+    "weekly_xp": 245,
+    "streak_days": 6,
+    "streak_freezes": 2,
+    "perfect_weeks": 2,
+    "daily_goal_minutes": 15,
+    "daily_goal_srs": 15,
+    "avatar_suit_id": "astro-cat",
+    "unlocked_suits": ["starter-owl", "explorer-fox", "astro-cat"],
+    "league_opt_in": true,
+    "free_unlock_mode": false,
+    "placement_completed": true,
+    "xp_boost_until": null,
+    "streak_history": [
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "daily_quests": [
+      {
+        "id": "dq-1",
+        "title": "Học tập chủ động 15 phút",
+        "metric": "study_minutes",
+        "current": 10,
+        "target": 15,
+        "reward": "XP Boost 2x (15 phút)",
+        "completed": false,
+        "claimed": false
+      },
+      {
+        "id": "dq-2",
+        "title": "Ôn tập 5 thẻ SRS SM-2",
+        "metric": "srs_reviews",
+        "current": 3,
+        "target": 5,
+        "reward": "XP Boost 2x (15 phút)",
+        "completed": false,
+        "claimed": false
+      },
+      {
+        "id": "dq-3",
+        "title": "Hoàn thành 1 bài học ≥ 80% chính xác",
+        "metric": "accuracy_sessions",
+        "current": 1,
+        "target": 1,
+        "reward": "XP Boost 2x (15 phút)",
+        "completed": true,
+        "claimed": false
+      }
+    ],
+    "skills": {
+      "vocabulary": 74,
+      "grammar": 62,
+      "listening": 58,
+      "reading": 70,
+      "pronunciation": 52
+    },
+    "created_at": "2026-11-15T08:00:00+07:00"
+  },
+  {
+    "id": "u-admin-001",
+    "name": "Quản trị viên EngPlay",
+    "email": "admin@engplay.local",
+    "password": "123456",
+    "role": "admin",
+    "cefr_level": "B2",
+    "cefr_score": 118,
+    "xp_total": 1620,
+    "weekly_xp": 390,
+    "streak_days": 14,
+    "streak_freezes": 3,
+    "perfect_weeks": 4,
+    "daily_goal_minutes": 20,
+    "daily_goal_srs": 20,
+    "avatar_suit_id": "legend-dragon",
+    "unlocked_suits": ["starter-owl", "explorer-fox", "astro-cat", "polyglot-lion", "legend-dragon"],
+    "league_opt_in": true,
+    "free_unlock_mode": true,
+    "placement_completed": true,
+    "xp_boost_until": null,
+    "streak_history": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "daily_quests": [
+      {
+        "id": "dq-a1",
+        "title": "Học tập chủ động 20 phút",
+        "metric": "study_minutes",
+        "current": 20,
+        "target": 20,
+        "reward": "XP Boost 2x (15 phút)",
+        "completed": true,
+        "claimed": false
+      }
+    ],
+    "skills": {
+      "vocabulary": 92,
+      "grammar": 89,
+      "listening": 85,
+      "reading": 94,
+      "pronunciation": 82
+    },
+    "created_at": "2026-10-01T08:00:00+07:00"
+  }
+]

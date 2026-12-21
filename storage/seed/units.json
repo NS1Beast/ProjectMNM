@@ -1,0 +1,74 @@
+[
+  {
+    "id": "unit-01",
+    "order_index": 1,
+    "title": "Chào hỏi & Giao tiếp hằng ngày",
+    "subtitle": "Giới thiệu bản thân, thói quen và gọi đồ uống tự nhiên",
+    "cefr_level": "A1",
+    "niche_tag": "daily_life",
+    "color": "emerald",
+    "emoji": "👋",
+    "guidebook_summary": "Làm chủ động từ to-be, thì Hiện tại đơn và các mẫu câu chào hỏi lịch sự thường gặp khi làm quen.",
+    "key_phrases": [
+      {"en": "Nice to meet you!", "vi": "Rất vui được gặp bạn!"},
+      {"en": "What do you do for a living?", "vi": "Bạn làm nghề gì?"},
+      {"en": "Could I have an iced coffee, please?", "vi": "Cho mình một ly cà phê đá nhé!"}
+    ],
+    "grammar_slugs": ["present-simple-s-es"],
+    "created_at": "2026-12-01T09:00:00+07:00"
+  },
+  {
+    "id": "unit-02",
+    "order_index": 2,
+    "title": "Du lịch, Hỏi đường & Trải nghiệm",
+    "subtitle": "Đặt phòng, hỏi đường lịch sự và kể chuyện quá khứ",
+    "cefr_level": "A2",
+    "niche_tag": "travel",
+    "color": "sky",
+    "emoji": "✈️",
+    "guidebook_summary": "Biết cách hỏi đường lịch sự với Could/Would, phân biệt quá khứ đơn động từ có quy tắc và bất quy tắc.",
+    "key_phrases": [
+      {"en": "Could you tell me how to get to the station?", "vi": "Bạn có thể chỉ đường ra nhà ga giúp tôi không?"},
+      {"en": "I'd like to check in, please.", "vi": "Tôi muốn làm thủ tục nhận phòng."},
+      {"en": "We stayed near the beach for three nights.", "vi": "Chúng tôi đã ở gần biển ba đêm."}
+    ],
+    "grammar_slugs": ["past-simple-irregular"],
+    "created_at": "2026-12-02T09:00:00+07:00"
+  },
+  {
+    "id": "unit-03",
+    "order_index": 3,
+    "title": "Công sở, Cuộc họp & Email",
+    "subtitle": "Trao đổi tiến độ, đặt lịch họp và báo cáo chuyên nghiệp",
+    "cefr_level": "B1",
+    "niche_tag": "workplace",
+    "color": "indigo",
+    "emoji": "💼",
+    "guidebook_summary": "Sử dụng thành thạo Hiện tại hoàn thành với for/since để cập nhật tiến độ và các cụm từ email chuẩn công sở.",
+    "key_phrases": [
+      {"en": "Let's reschedule the meeting to Thursday.", "vi": "Hãy dời cuộc họp sang thứ Năm nhé."},
+      {"en": "I have worked on this project for two years.", "vi": "Tôi đã làm dự án này được hai năm rồi."},
+      {"en": "Could you send me the updated slides?", "vi": "Bạn gửi giúp mình bản slide mới nhất nhé?"}
+    ],
+    "grammar_slugs": ["present-perfect-for-since"],
+    "created_at": "2026-12-03T09:00:00+07:00"
+  },
+  {
+    "id": "unit-04",
+    "order_index": 4,
+    "title": "Thảo luận, Phản biện & Thuyết phục",
+    "subtitle": "Nêu quan điểm sắc bén, dùng câu điều kiện và liên từ tương phản",
+    "cefr_level": "B2",
+    "niche_tag": "discussion",
+    "color": "violet",
+    "emoji": "🎙️",
+    "guidebook_summary": "Nâng cấp diễn đạt B2 với Despite/Although và câu điều kiện giả định quá khứ (Loại 3) khi phân tích vấn đề.",
+    "key_phrases": [
+      {"en": "Despite the tight deadline, we launched on time.", "vi": "Bất chấp hạn chót gấp gáp, chúng tôi vẫn ra mắt đúng hạn."},
+      {"en": "If we had tested earlier, we would have caught that bug.", "vi": "Giá như kiểm thử sớm hơn, ta đã phát hiện lỗi đó."},
+      {"en": "From my perspective, consistency matters most.", "vi": "Theo góc nhìn của tôi, sự đều đặn là quan trọng nhất."}
+    ],
+    "grammar_slugs": ["despite-vs-although", "third-conditional"],
+    "created_at": "2026-12-04T09:00:00+07:00"
+  }
+]

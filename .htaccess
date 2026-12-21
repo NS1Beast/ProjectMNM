@@ -1,0 +1,13 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Phục vụ trực tiếp file tĩnh trong public/assets nếu request tới /assets/...
+    RewriteCond %{REQUEST_URI} ^(.*/)?assets/(.*)$
+    RewriteCond %{DOCUMENT_ROOT}/public/assets/%2 -f
+    RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+    # Nếu không phải file/thư mục có thật, điều hướng về public/index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ public/index.php [L]
+</IfModule>

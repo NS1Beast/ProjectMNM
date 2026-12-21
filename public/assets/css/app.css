@@ -1,0 +1,349 @@
+/* ==========================================================================
+   EngPlay Ocean Cartoon Design System (Light: Ocean Day / Dark: Ocean Night)
+   Font duy nhất: Nunito | Tông màu chủ đạo: Xanh Biển – Trắng
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #F0F7FF;
+  --bg-sidebar: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E0F2FE;
+  --bg-hover: #E0F2FE;
+  --border-cartoon: #BAE6FD;
+  --border-strong: #0369A1;
+  --border-ink: #0C4A6E;
+  --shadow-cartoon: #BAE6FD;
+  --shadow-primary: #0369A1;
+  --primary: #0284C7;
+  --primary-hover: #0369A1;
+  --accent: #0EA5E9;
+  --accent-soft: #38BDF8;
+  --text-main: #0F2942;
+  --text-muted: #476582;
+
+  /* Semantic accents (chỉ dùng cho icon / badge nhỏ & phản hồi đúng/sai) */
+  --sem-streak: #F97316;
+  --sem-success: #10B981;
+  --sem-danger: #EF4444;
+  --sem-gold: #F59E0B;
+}
+
+html.dark {
+  --bg-canvas: #0B192C;
+  --bg-sidebar: #0E1F36;
+  --bg-surface: #12263F;
+  --bg-subtle: #1B3657;
+  --bg-hover: #1B3657;
+  --border-cartoon: #1E3A5F;
+  --border-strong: #0EA5E9;
+  --border-ink: #38BDF8;
+  --shadow-cartoon: #071120;
+  --shadow-primary: #0369A1;
+  --primary: #0EA5E9;
+  --primary-hover: #38BDF8;
+  --accent: #38BDF8;
+  --accent-soft: #7DD3FC;
+  --text-main: #F0F9FF;
+  --text-muted: #94A3B8;
+}
+
+/* Đồng nhất 1 họ font duy nhất: Nunito */
+html, body, button, input, select, textarea {
+  font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+html, body {
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Fallback đa chữ viết chỉ áp dụng cho thẻ từ vựng cá nhân (Hàn/Nhật/Trung/Ả Rập...) */
+.term-multilang {
+  font-family: 'Nunito', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bề mặt Cartoon cel-shaded nhẹ */
+.ocean-surface {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-cartoon);
+  box-shadow: 0 4px 0 var(--shadow-cartoon);
+}
+
+.ocean-surface-flat {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-cartoon);
+}
+
+.ocean-subtle {
+  background-color: var(--bg-subtle);
+  border: 2px solid var(--border-cartoon);
+}
+
+.ocean-sidebar {
+  background-color: var(--bg-sidebar);
+  border-color: var(--border-cartoon);
+}
+
+.ocean-topbar {
+  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  border-color: var(--border-cartoon);
+}
+
+.ocean-input {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: 2px solid var(--border-cartoon);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+html.dark .ocean-input {
+  background-color: #1B3657;
+}
+.ocean-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+}
+.ocean-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+/* Nút bấm nổi 3D kiểu Cartoon */
+.btn-3d,
+.btn-cartoon {
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, filter 0.15s ease;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.btn-3d.hidden,
+.btn-cartoon.hidden {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border: 2px solid #0369A1;
+  box-shadow: 0 4px 0 #0369A1;
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #0369A1;
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0369A1;
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: 2px solid var(--border-cartoon);
+  box-shadow: 0 4px 0 var(--shadow-cartoon);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--shadow-cartoon);
+}
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-cartoon);
+}
+
+.btn-soft {
+  background-color: var(--bg-subtle);
+  color: #0369A1;
+  border: 2px solid var(--border-cartoon);
+  box-shadow: 0 3px 0 var(--shadow-cartoon);
+}
+html.dark .btn-soft {
+  color: #7DD3FC;
+}
+.btn-soft:hover:not(:disabled) {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+.btn-soft:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-cartoon);
+}
+
+.btn-gold {
+  background-color: #F59E0B;
+  color: #451A03;
+  border: 2px solid #B45309;
+  box-shadow: 0 4px 0 #B45309;
+}
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+.btn-gold:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #B45309;
+}
+
+.btn-danger {
+  background-color: #EF4444;
+  color: #FFFFFF;
+  border: 2px solid #B91C1C;
+  box-shadow: 0 4px 0 #B91C1C;
+}
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.btn-danger:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #B91C1C;
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.btn-3d:disabled,
+.btn-cartoon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Nút tròn Cartoon trên đường dẫn lộ trình học */
+.path-node-cartoon {
+  position: relative;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.path-node-cartoon:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.path-node-cartoon:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.path-node-active {
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+  color: #FFFFFF;
+  border: 3px solid #0C4A6E;
+  box-shadow: 0 6px 0 #0369A1, 0 0 0 6px rgba(14, 165, 233, 0.22);
+}
+html.dark .path-node-active {
+  border-color: #7DD3FC;
+  box-shadow: 0 6px 0 #0369A1, 0 0 0 6px rgba(56, 189, 248, 0.25);
+}
+
+.path-node-completed {
+  background: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%);
+  color: #FFFFFF;
+  border: 3px solid #0C4A6E;
+  box-shadow: 0 6px 0 #0C4A6E;
+}
+html.dark .path-node-completed {
+  border-color: #38BDF8;
+  box-shadow: 0 6px 0 #071120;
+}
+
+.path-node-legendary {
+  background: linear-gradient(180deg, #FCD34D 0%, #F59E0B 100%);
+  color: #451A03;
+  border: 3px solid #B45309;
+  box-shadow: 0 6px 0 #92400E, 0 0 0 5px rgba(245, 158, 11, 0.22);
+}
+
+.path-node-locked {
+  background-color: #E2EEF8;
+  color: #64748B;
+  border: 3px solid #CBD5E1;
+  box-shadow: 0 5px 0 #CBD5E1;
+}
+html.dark .path-node-locked {
+  background-color: #162B47;
+  color: #64748B;
+  border-color: #1E3A5F;
+  box-shadow: 0 5px 0 #071120;
+}
+
+/* Hiệu ứng lật thẻ 3D cho SRS & Flashcard */
+.flip-scene {
+  perspective: 1200px;
+}
+.flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 290px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Thanh tiến độ & animation */
+.progress-track {
+  background-color: #E0F2FE;
+  border: 1.5px solid #BAE6FD;
+}
+html.dark .progress-track {
+  background-color: #0B192C;
+  border-color: #1E3A5F;
+}
+.progress-fill {
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-bob {
+  animation: floatBob 2.2s ease-in-out infinite;
+}
+
+/* Chống tràn ngang trên 375px */
+.safe-wrap {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Scrollbar mượt cho thanh cuộn ngang League tiers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

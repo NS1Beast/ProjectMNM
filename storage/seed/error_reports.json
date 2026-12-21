@@ -1,0 +1,24 @@
+[
+  {
+    "id": "rep-001",
+    "exercise_id": "ex-102",
+    "user_id": "u-learner-001",
+    "user_name": "Minh Anh",
+    "reason": "Đáp án của tôi cũng hợp lệ",
+    "detail": "Đề xuất bổ sung thêm 'She drinks a cup of tea every morning' vào accepted_answers.",
+    "status": "open",
+    "admin_note": "",
+    "created_at": "2026-12-20T10:30:00+07:00"
+  },
+  {
+    "id": "rep-002",
+    "exercise_id": "ex-501",
+    "user_id": "bot-03",
+    "user_name": "Quốc Bảo",
+    "reason": "Gợi ý giải thích chưa rõ",
+    "detail": "Nên gắn thêm link tới bài ngữ pháp Hiện tại hoàn thành để dễ ôn lại.",
+    "status": "resolved",
+    "admin_note": "Đã gắn tag grammar present-perfect-for-since.",
+    "created_at": "2026-12-18T16:15:00+07:00"
+  }
+]
