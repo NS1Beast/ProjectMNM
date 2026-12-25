@@ -11,10 +11,22 @@ use PDO;
 final class PostgresCurriculumRepository implements CurriculumRepositoryInterface
 {
     private PDO $pdo;
+    private static ?array $unitsCache = null;
+    private static ?array $lessonsCache = null;
+    private static ?array $exercisesCache = null;
+    private static ?array $grammarCache = null;
 
     public function __construct(?PDO $pdo = null)
     {
         $this->pdo = $pdo ?? Database::pdo();
+    }
+
+    private static function clearCache(): void
+    {
+        self::$unitsCache = null;
+        self::$lessonsCache = null;
+        self::$exercisesCache = null;
+        self::$grammarCache = null;
     }
 
     // -------------------------------------------------------------------------
@@ -23,9 +35,13 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allUnits(): array
     {
+        if (self::$unitsCache !== null) {
+            return self::$unitsCache;
+        }
         $stmt = $this->pdo->query('SELECT * FROM public.units ORDER BY order_index ASC, id ASC');
         $rows = $stmt ? $stmt->fetchAll() : [];
-        return array_map([$this, 'hydrateUnit'], $rows);
+        self::$unitsCache = array_map([$this, 'hydrateUnit'], $rows);
+        return self::$unitsCache;
     }
 
     public function findUnit(string $id): ?array
@@ -61,12 +77,14 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
             ':grammar_slugs' => Database::toJson($data['grammar_slugs'] ?? []),
             ':created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        self::clearCache();
         $row = $stmt->fetch();
         return is_array($row) ? $this->hydrateUnit($row) : $data;
     }
 
     public function updateUnit(string $id, array $changes): ?array
     {
+        self::clearCache();
         $row = $this->updateRow(
             'public.units',
             $id,
@@ -80,6 +98,7 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function deleteUnit(string $id): bool
     {
+        self::clearCache();
         $stmt = $this->pdo->prepare('DELETE FROM public.units WHERE id = :id');
         $stmt->execute([':id' => $id]);
         return $stmt->rowCount() > 0;
@@ -91,16 +110,21 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allLessons(): array
     {
+        if (self::$lessonsCache !== null) {
+            return self::$lessonsCache;
+        }
         $stmt = $this->pdo->query('SELECT * FROM public.lessons ORDER BY order_index ASC, id ASC');
         $rows = $stmt ? $stmt->fetchAll() : [];
-        return array_map([$this, 'hydrateLesson'], $rows);
+        self::$lessonsCache = array_map([$this, 'hydrateLesson'], $rows);
+        return self::$lessonsCache;
     }
 
     public function lessonsByUnit(string $unitId): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM public.lessons WHERE unit_id = :unit_id ORDER BY order_index ASC, id ASC');
-        $stmt->execute([':unit_id' => $unitId]);
-        return array_map([$this, 'hydrateLesson'], $stmt->fetchAll());
+        return array_values(array_filter(
+            $this->allLessons(),
+            static fn (array $l): bool => ($l['unit_id'] ?? '') === $unitId
+        ));
     }
 
     public function findLesson(string $id): ?array
@@ -134,12 +158,14 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
             ':icon' => (string) ($data['icon'] ?? '⭐'),
             ':created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        self::clearCache();
         $row = $stmt->fetch();
         return is_array($row) ? $this->hydrateLesson($row) : $data;
     }
 
     public function updateLesson(string $id, array $changes): ?array
     {
+        self::clearCache();
         $row = $this->updateRow(
             'public.lessons',
             $id,
@@ -153,6 +179,7 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function deleteLesson(string $id): bool
     {
+        self::clearCache();
         $stmt = $this->pdo->prepare('DELETE FROM public.lessons WHERE id = :id');
         $stmt->execute([':id' => $id]);
         return $stmt->rowCount() > 0;
@@ -164,16 +191,21 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allExercises(): array
     {
+        if (self::$exercisesCache !== null) {
+            return self::$exercisesCache;
+        }
         $stmt = $this->pdo->query('SELECT * FROM public.exercises ORDER BY lesson_id ASC, order_index ASC, id ASC');
         $rows = $stmt ? $stmt->fetchAll() : [];
-        return array_map([$this, 'hydrateExercise'], $rows);
+        self::$exercisesCache = array_map([$this, 'hydrateExercise'], $rows);
+        return self::$exercisesCache;
     }
 
     public function exercisesByLesson(string $lessonId): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM public.exercises WHERE lesson_id = :lesson_id ORDER BY order_index ASC, id ASC');
-        $stmt->execute([':lesson_id' => $lessonId]);
-        return array_map([$this, 'hydrateExercise'], $stmt->fetchAll());
+        return array_values(array_filter(
+            $this->allExercises(),
+            static fn (array $ex): bool => ($ex['lesson_id'] ?? '') === $lessonId
+        ));
     }
 
     public function exercisesByGrammar(string $grammarSlug): array
@@ -217,12 +249,14 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
             ':wrong_rate' => (int) ($data['wrong_rate'] ?? 0),
             ':created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        self::clearCache();
         $row = $stmt->fetch();
         return is_array($row) ? $this->hydrateExercise($row) : $data;
     }
 
     public function updateExercise(string $id, array $changes): ?array
     {
+        self::clearCache();
         $row = $this->updateRow(
             'public.exercises',
             $id,
@@ -236,6 +270,7 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function deleteExercise(string $id): bool
     {
+        self::clearCache();
         $stmt = $this->pdo->prepare('DELETE FROM public.exercises WHERE id = :id');
         $stmt->execute([':id' => $id]);
         return $stmt->rowCount() > 0;
@@ -247,9 +282,13 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allGrammarRules(): array
     {
+        if (self::$grammarCache !== null) {
+            return self::$grammarCache;
+        }
         $stmt = $this->pdo->query('SELECT * FROM public.grammar_rules ORDER BY id ASC');
         $rows = $stmt ? $stmt->fetchAll() : [];
-        return array_map([$this, 'hydrateGrammar'], $rows);
+        self::$grammarCache = array_map([$this, 'hydrateGrammar'], $rows);
+        return self::$grammarCache;
     }
 
     public function findGrammarById(string $id): ?array
@@ -290,12 +329,14 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
             ':mistakes' => Database::toJson($data['vietnamese_common_mistakes'] ?? []),
             ':created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        self::clearCache();
         $row = $stmt->fetch();
         return is_array($row) ? $this->hydrateGrammar($row) : $data;
     }
 
     public function updateGrammarRule(string $id, array $changes): ?array
     {
+        self::clearCache();
         $row = $this->updateRow(
             'public.grammar_rules',
             $id,
@@ -309,6 +350,7 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function deleteGrammarRule(string $id): bool
     {
+        self::clearCache();
         $stmt = $this->pdo->prepare('DELETE FROM public.grammar_rules WHERE id = :id');
         $stmt->execute([':id' => $id]);
         return $stmt->rowCount() > 0;

@@ -49,6 +49,8 @@ final class Database
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             // Tương thích hoàn toàn với cả Supabase Transaction Pooler (:6543) & Session Pooler (:5432)
             PDO::ATTR_EMULATE_PREPARES => true,
+            // Tái sử dụng kết nối TLS giữa các lượt tải trang trên Apache giúp phản hồi tức thì
+            PDO::ATTR_PERSISTENT => true,
             PDO::ATTR_TIMEOUT => 10,
         ]);
 
