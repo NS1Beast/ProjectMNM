@@ -1,7 +1,7 @@
 [
   {
     "id": "read-01",
-    "title": "A Rainy Morning in Da Nang",
+    "title": "Buổi sáng mưa nhẹ ở Đà Nẵng",
     "cefr_level": "A2",
     "topic": "Du lịch & Đời sống",
     "summary": "Buổi sáng mưa nhẹ bên quán cà phê ven sông Hàn và cuộc trò chuyện bất ngờ với du khách.",
@@ -10,20 +10,20 @@
       "Yesterday, a tourist hesitated near the crosswalk while checking his itinerary. Linh smiled and offered reliable directions to the Dragon Bridge. Hearing a local perspective made his trip unforgettable."
     ],
     "dictionary": {
-      "commute": {"ipa": "/kəˈmjuːt/", "pos": "verb", "meaning": "đi lại hằng ngày (đi làm/đi học)", "example": "Linh commutes by bicycle every morning."},
-      "breeze": {"ipa": "/briːz/", "pos": "noun", "meaning": "làn gió nhẹ mát", "example": "A gentle ocean breeze cooled the street."},
-      "affordable": {"ipa": "/əˈfɔː.də.bəl/", "pos": "adj", "meaning": "giá cả phải chăng", "example": "Street coffee in Vietnam is delicious and affordable."},
-      "hesitated": {"ipa": "/ˈhez.ɪ.teɪt/", "pos": "verb (quá khứ)", "meaning": "do dự, lưỡng lự", "example": "He hesitated before crossing the busy road."},
-      "crosswalk": {"ipa": "/ˈkrɒs.wɔːk/", "pos": "noun", "meaning": "vạch sang đường cho người đi bộ", "example": "Always wait at the crosswalk."},
-      "itinerary": {"ipa": "/aɪˈtɪn.ər.ər.i/", "pos": "noun", "meaning": "lịch trình chuyến đi", "example": "We revised our itinerary due to rain."},
-      "reliable": {"ipa": "/rɪˈlaɪ.ə.bəl/", "pos": "adj", "meaning": "đáng tin cậy", "example": "Local residents give the most reliable food tips."},
-      "perspective": {"ipa": "/pəˈspek.tɪv/", "pos": "noun", "meaning": "góc nhìn, quan điểm", "example": "Traveling gives you a fresh perspective."},
-      "unforgettable": {"ipa": "/ˌʌn.fəˈɡet.ə.bəl/", "pos": "adj", "meaning": "khó quên", "example": "Our trip to Central Vietnam was unforgettable."}
+      "commute": {"ipa": "/kəˈmjuːt/", "pos": "động từ", "meaning": "đi lại hằng ngày (đi làm/đi học)", "example": "Linh commutes by bicycle every morning."},
+      "breeze": {"ipa": "/briːz/", "pos": "danh từ", "meaning": "làn gió nhẹ mát", "example": "A gentle ocean breeze cooled the street."},
+      "affordable": {"ipa": "/əˈfɔː.də.bəl/", "pos": "tính từ", "meaning": "giá cả phải chăng", "example": "Street coffee in Vietnam is delicious and affordable."},
+      "hesitated": {"ipa": "/ˈhez.ɪ.teɪt/", "pos": "động từ (quá khứ)", "meaning": "do dự, lưỡng lự", "example": "He hesitated before crossing the busy road."},
+      "crosswalk": {"ipa": "/ˈkrɒs.wɔːk/", "pos": "danh từ", "meaning": "vạch sang đường cho người đi bộ", "example": "Always wait at the crosswalk."},
+      "itinerary": {"ipa": "/aɪˈtɪn.ər.ər.i/", "pos": "danh từ", "meaning": "lịch trình chuyến đi", "example": "We revised our itinerary due to rain."},
+      "reliable": {"ipa": "/rɪˈlaɪ.ə.bəl/", "pos": "tính từ", "meaning": "đáng tin cậy", "example": "Local residents give the most reliable food tips."},
+      "perspective": {"ipa": "/pəˈspek.tɪv/", "pos": "danh từ", "meaning": "góc nhìn, quan điểm", "example": "Traveling gives you a fresh perspective."},
+      "unforgettable": {"ipa": "/ˌʌn.fəˈɡet.ə.bəl/", "pos": "tính từ", "meaning": "khó quên", "example": "Our trip to Central Vietnam was unforgettable."}
     }
   },
   {
     "id": "read-02",
-    "title": "Surviving a Tight Deadline",
+    "title": "Vượt qua hạn chót gấp gáp",
     "cefr_level": "B1",
     "topic": "Công sở & Làm việc nhóm",
     "summary": "Cách một nhóm thiết kế giữ bình tĩnh và bàn giao sản phẩm đúng hẹn.",
@@ -32,15 +32,15 @@
       "We listed the essential deliverables and stayed on the same page. By focusing on quality first, the team delivered a fluent presentation without burning out."
     ],
     "dictionary": {
-      "postpone": {"ipa": "/pəʊstˈpəʊn/", "pos": "verb", "meaning": "hoãn lại", "example": "We decided not to postpone the launch."},
-      "tight": {"ipa": "/taɪt/", "pos": "adj", "meaning": "chặt chẽ, gấp gáp", "example": "We are working on a tight schedule."},
-      "deadline": {"ipa": "/ˈded.laɪn/", "pos": "noun", "meaning": "hạn chót", "example": "The final deadline is Friday at 5 PM."},
-      "panicking": {"ipa": "/ˈpæn.ɪk/", "pos": "verb", "meaning": "hoảng loạn", "example": "Stay calm instead of panicking."},
-      "stakeholder": {"ipa": "/ˈsteɪkˌhəʊl.dər/", "pos": "noun", "meaning": "các bên liên quan", "example": "Keep every stakeholder informed."},
-      "huddle": {"ipa": "/ˈhʌd.əl/", "pos": "noun", "meaning": "cuộc họp đứng nhanh", "example": "Let's have a 5-minute morning huddle."},
-      "deliverables": {"ipa": "/dɪˈlɪv.ər.ə.bəl/", "pos": "noun", "meaning": "hạng mục bàn giao", "example": "All deliverables were uploaded on time."},
-      "essential": {"ipa": "/ɪˈsen.ʃəl/", "pos": "adj", "meaning": "thiết yếu, cốt lõi", "example": "Clear communication is essential."},
-      "fluent": {"ipa": "/ˈfluː.ənt/", "pos": "adj", "meaning": "trôi chảy, mượt mà", "example": "Her presentation was calm and fluent."}
+      "postpone": {"ipa": "/pəʊstˈpəʊn/", "pos": "động từ", "meaning": "hoãn lại", "example": "We decided not to postpone the launch."},
+      "tight": {"ipa": "/taɪt/", "pos": "tính từ", "meaning": "chặt chẽ, gấp gáp", "example": "We are working on a tight schedule."},
+      "deadline": {"ipa": "/ˈded.laɪn/", "pos": "danh từ", "meaning": "hạn chót", "example": "The final deadline is Friday at 5 PM."},
+      "panicking": {"ipa": "/ˈpæn.ɪk/", "pos": "động từ", "meaning": "hoảng loạn", "example": "Stay calm instead of panicking."},
+      "stakeholder": {"ipa": "/ˈsteɪkˌhəʊl.dər/", "pos": "danh từ", "meaning": "các bên liên quan", "example": "Keep every stakeholder informed."},
+      "huddle": {"ipa": "/ˈhʌd.əl/", "pos": "danh từ", "meaning": "cuộc họp đứng nhanh", "example": "Let's have a 5-minute morning huddle."},
+      "deliverables": {"ipa": "/dɪˈlɪv.ər.ə.bəl/", "pos": "danh từ", "meaning": "hạng mục bàn giao", "example": "All deliverables were uploaded on time."},
+      "essential": {"ipa": "/ɪˈsen.ʃəl/", "pos": "tính từ", "meaning": "thiết yếu, cốt lõi", "example": "Clear communication is essential."},
+      "fluent": {"ipa": "/ˈfluː.ənt/", "pos": "tính từ", "meaning": "trôi chảy, mượt mà", "example": "Her presentation was calm and fluent."}
     }
   }
 ]

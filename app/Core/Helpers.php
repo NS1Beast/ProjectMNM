@@ -3,10 +3,16 @@
 declare(strict_types=1);
 
 use App\Core\Csrf;
+use App\Core\Env;
 
 function app_base_dir(): string
 {
     return dirname(__DIR__, 2);
+}
+
+function env_val(string $key, ?string $default = null): ?string
+{
+    return Env::get($key, $default);
 }
 
 function app_config(?string $key = null, mixed $default = null): mixed

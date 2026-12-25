@@ -28,10 +28,10 @@ final class AdminController
         $openReports = count(array_filter($reports, static fn ($r) => ($r['status'] ?? 'open') === 'open'));
 
         Response::view('admin/dashboard', [
-            'pageTitle' => 'Admin CMS — Tổng quan',
+            'pageTitle' => 'Quản trị hệ thống — Tổng quan',
             'currentPath' => '/admin',
             'kpis' => [
-                'learners' => count($userRepo->all()) + 128, // mock learner base + session users
+                'learners' => count($userRepo->all()),
                 'units' => count($currRepo->allUnits()),
                 'lessons' => count($currRepo->allLessons()),
                 'exercises' => count($exercises),
@@ -60,7 +60,8 @@ final class AdminController
             'updated_at' => now_iso(),
         ]);
 
-        Response::redirect('/admin', 'success', 'Đã cập nhật trạng thái ticket báo lỗi (' . $status . ').');
+        $statusLabel = $status === 'resolved' ? 'Đã xử lý' : 'Đang mở';
+        Response::redirect('/admin', 'success', 'Đã cập nhật trạng thái báo lỗi (' . $statusLabel . ').');
     }
 
     public function content(Request $request, array $params): void
@@ -71,7 +72,7 @@ final class AdminController
         $ctxRepo = RepositoryFactory::context();
 
         Response::view('admin/content', [
-            'pageTitle' => 'Admin CMS — Quản lý Nội dung',
+            'pageTitle' => 'Quản trị hệ thống — Quản lý nội dung',
             'currentPath' => '/admin',
             'section' => $section,
             'units' => $currRepo->allUnits(),
@@ -95,7 +96,7 @@ final class AdminController
 
         if ($section === 'units') {
             $data = [
-                'title' => trim((string) $request->input('title', 'Unit mới')),
+                'title' => trim((string) $request->input('title', 'Chặng học mới')),
                 'subtitle' => trim((string) $request->input('subtitle', '')),
                 'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'A1'))),
                 'niche_tag' => trim((string) $request->input('niche_tag', 'daily_life')),
@@ -213,7 +214,7 @@ final class AdminController
             }
         }
 
-        Response::redirect('/admin/content?section=' . urlencode($section), 'success', 'Đã lưu nội dung thành công vào kho phiên làm việc!');
+        Response::redirect('/admin/content?section=' . urlencode($section), 'success', 'Đã lưu nội dung thành công!');
     }
 
     public function deleteContent(Request $request, array $params): void
@@ -242,7 +243,7 @@ final class AdminController
     {
         Auth::requireAdmin();
         Response::view('admin/import', [
-            'pageTitle' => 'Admin CMS — Import CSV hàng loạt',
+            'pageTitle' => 'Quản trị hệ thống — Nhập dữ liệu CSV',
             'currentPath' => '/admin',
             'preview' => $_SESSION['_admin_csv_preview'] ?? null,
             'lessons' => RepositoryFactory::curriculum()->allLessons(),
@@ -271,12 +272,12 @@ final class AdminController
                         'id' => id_generate('sv'),
                         'term' => $row['term'],
                         'reading' => $row['reading'] ?? '',
-                        'part_of_speech' => $row['part_of_speech'] ?? 'noun',
+                        'part_of_speech' => $row['part_of_speech'] ?? 'danh từ',
                         'meaning' => $row['meaning'],
                         'cefr_level' => strtoupper($row['cefr_level'] ?? 'A2'),
                         'example_sentence' => $row['example_sentence'] ?? '',
                         'example_translation' => $row['example_translation'] ?? '',
-                        'weak_score' => 50,
+                        'weak_score' => max(0, min(100, (int) ($row['weak_score'] ?? 0))),
                         'audio_url' => '',
                         'tags' => array_values(array_filter(array_map('trim', explode(';', (string) ($row['tags'] ?? ''))))),
                     ]);
@@ -299,7 +300,7 @@ final class AdminController
                         'grammar_tags' => [],
                         'audio_url' => '',
                         'payload' => [
-                            'options' => $options ?: ['Option A', 'Option B'],
+                            'options' => $options ?: ['Phương án A', 'Phương án B'],
                             'correct_index' => (int) ($row['correct_index'] ?? 0),
                             'explanation' => $row['explanation'] ?? '',
                         ],

@@ -507,7 +507,7 @@ final class DeckController
         $modeTitle = match ($mode) {
             'quiz' => 'Trắc nghiệm nhanh',
             'type' => 'Gõ kiểm tra',
-            default => 'Flashcard lật thẻ 3D',
+            default => 'Thẻ lật 3D',
         };
 
         Response::view('vocab/study', [

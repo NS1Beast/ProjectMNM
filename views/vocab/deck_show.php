@@ -44,7 +44,7 @@ $dir = (string) ($deck['text_direction'] ?? 'auto');
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
       <a href="<?= e(url('/decks/' . $deck['id'] . '/study/flashcard')) ?>" class="btn-cartoon btn-primary flex-col py-3 px-2 rounded-2xl text-center">
         <?= engplay_icon('cards', 'w-5 h-5') ?>
-        <span class="text-xs font-black whitespace-nowrap">Flashcard 3D</span>
+        <span class="text-xs font-black whitespace-nowrap">Thẻ lật 3D</span>
       </a>
       <a href="<?= e(url('/decks/' . $deck['id'] . '/study/srs')) ?>" class="btn-cartoon btn-soft flex-col py-3 px-2 rounded-2xl text-center">
         <?= engplay_icon('brain', 'w-5 h-5') ?>
@@ -98,7 +98,7 @@ $dir = (string) ($deck['text_direction'] ?? 'auto');
                  class="w-full h-9 px-3 rounded-2xl ocean-input text-xs font-semibold">
         </div>
         <div class="grid sm:grid-cols-2 gap-2.5">
-          <input type="text" name="tags" placeholder="Tag (cách nhau dấu phẩy)"
+          <input type="text" name="tags" placeholder="Nhãn (cách nhau dấu phẩy)"
                  class="w-full h-9 px-3 rounded-2xl ocean-input text-xs font-semibold">
           <input type="text" name="notes" placeholder="Ghi chú cá nhân"
                  class="w-full h-9 px-3 rounded-2xl ocean-input text-xs font-semibold">

@@ -1,13 +1,13 @@
 <?php
 require_once app_base_dir() . '/views/partials/icons.php';
 $sections = [
-    'units' => 'Units',
-    'lessons' => 'Lessons',
-    'exercises' => 'Exercises',
+    'units' => 'Chặng học',
+    'lessons' => 'Bài học',
+    'exercises' => 'Câu hỏi',
     'grammar' => 'Ngữ pháp',
-    'stories' => 'Stories',
-    'radios' => 'Radio',
-    'adventures' => 'Adventures',
+    'stories' => 'Truyện hội thoại',
+    'radios' => 'Đài phát thanh',
+    'adventures' => 'Nhập vai tình huống',
 ];
 $defaultJsonSample = match ($section) {
     'exercises' => json_encode([
@@ -64,7 +64,7 @@ $listData = match ($section) {
           <?= engplay_icon('arrow-left', 'w-3.5 h-3.5') ?>
           <span>Quay lại Tổng quan</span>
         </a>
-        <h1 class="font-black text-2xl mt-1">Quản lý nội dung CMS</h1>
+        <h1 class="font-black text-2xl mt-1">Quản lý nội dung hệ thống</h1>
       </div>
       <a href="<?= e(url('/admin/import')) ?>" class="btn-cartoon btn-secondary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">Nhập CSV</a>
     </div>
@@ -88,7 +88,7 @@ $listData = match ($section) {
     <div class="grid sm:grid-cols-3 gap-3">
       <?php if ($section === 'exercises'): ?>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Đề bài (Prompt) *</label>
+          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Đề bài *</label>
           <input type="text" name="prompt" required placeholder="Chọn đáp án đúng..." class="w-full h-10 px-3.5 rounded-2xl ocean-input text-sm font-bold">
         </div>
         <div>
@@ -102,11 +102,11 @@ $listData = match ($section) {
         <div>
           <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Dạng bài tập</label>
           <select name="type" class="w-full h-10 px-3 rounded-2xl ocean-input text-xs font-bold">
-            <option value="mcq">mcq</option>
-            <option value="translate">translate</option>
-            <option value="tile_order">tile_order</option>
-            <option value="fill_blank">fill_blank</option>
-            <option value="listen_select">listen_select</option>
+            <option value="mcq">Trắc nghiệm (mcq)</option>
+            <option value="translate">Dịch câu (translate)</option>
+            <option value="tile_order">Ghép thẻ từ (tile_order)</option>
+            <option value="fill_blank">Điền chỗ trống (fill_blank)</option>
+            <option value="listen_select">Nghe chọn đáp án (listen_select)</option>
           </select>
         </div>
         <div>
@@ -116,7 +116,7 @@ $listData = match ($section) {
           </select>
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Tag Ngữ pháp (slug)</label>
+          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Mã chủ điểm ngữ pháp</label>
           <input type="text" name="grammar_tags" placeholder="present-simple-s-es" class="w-full h-10 px-3.5 rounded-2xl ocean-input text-xs font-bold">
         </div>
       <?php else: ?>
@@ -133,10 +133,10 @@ $listData = match ($section) {
       <?php endif; ?>
 
       <?php if ($section === 'units'): ?>
-        <input type="text" name="subtitle" placeholder="Mô tả ngắn Unit" class="sm:col-span-2 h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
-        <input type="text" name="niche_tag" placeholder="Tag ngách (daily_life...)" class="h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
-        <input type="text" name="emoji" value="📘" placeholder="Emoji" class="h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
-        <input type="text" name="guidebook_summary" placeholder="Tóm tắt Sổ tay Unit" class="sm:col-span-2 h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
+        <input type="text" name="subtitle" placeholder="Mô tả ngắn chặng học" class="sm:col-span-2 h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
+        <input type="text" name="niche_tag" placeholder="Nhãn chủ đề (daily_life...)" class="h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
+        <input type="text" name="emoji" value="📘" placeholder="Biểu tượng" class="h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
+        <input type="text" name="guidebook_summary" placeholder="Tóm tắt sổ tay chặng học" class="sm:col-span-2 h-10 px-3.5 rounded-2xl ocean-input text-xs font-semibold">
       <?php elseif ($section === 'lessons'): ?>
         <select name="unit_id" class="h-10 px-3 rounded-2xl ocean-input text-xs font-bold">
           <?php foreach ($units as $u): ?>
@@ -157,7 +157,7 @@ $listData = match ($section) {
       <div class="grid md:grid-cols-2 gap-4">
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">Payload JSON</label>
+            <label class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">Dữ liệu cấu trúc JSON</label>
             <span id="admin-json-status" class="text-xs font-black"></span>
           </div>
           <textarea id="admin-json-input" name="payload_json" rows="7" class="w-full p-3 rounded-2xl ocean-input font-mono text-xs"><?= e($defaultJsonSample) ?></textarea>
@@ -189,7 +189,7 @@ $listData = match ($section) {
               <?php if (!empty($row['niche_tag'])): ?>
                 <span class="px-2 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#7DD3FC] text-[10px] font-black">#<?= e($row['niche_tag']) ?></span>
               <?php endif; ?>
-              <span class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]"><?= e($row['title'] ?? ($row['prompt'] ?? 'Item')) ?></span>
+              <span class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]"><?= e($row['title'] ?? ($row['prompt'] ?? 'Mục dữ liệu')) ?></span>
             </div>
 
             <form method="POST" action="<?= e(url('/admin/content/delete')) ?>" onsubmit="return confirm('Xóa mục này?');">

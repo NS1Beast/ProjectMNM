@@ -113,9 +113,14 @@ Bạn có thể bấm nút **Đăng nhập nhanh** trên trang chủ / `/login`,
 ProjectMNM/
 ├── index.php                       # Chuyển tiếp sang public/index.php (hỗ trợ Laragon root)
 ├── .htaccess                       # Rewrite URL cho Apache khi trỏ vào thư mục gốc
-├── AGENTS.md                       # Quy tắc kiến trúc & Design System (Ocean Cartoon)
+├── .env.example                    # Mẫu cấu hình biến môi trường kết nối Supabase / PostgreSQL
+├── .gitignore                      # Loại trừ .env và các tệp cấu hình cá nhân khỏi Git
+├── database/
+│   ├── schema.sql                  # DDL khởi tạo 20 bảng PostgreSQL / Supabase + khóa ngoại & chỉ mục
+│   ├── seed.sql                    # Dữ liệu mẫu tiếng Việt đầy đủ cho 20 bảng (ON CONFLICT DO UPDATE)
+│   └── migrate.php                 # Công cụ dòng lệnh tự động tạo 20 bảng & nạp dữ liệu lên Supabase
 ├── config/
-│   └── app.php                     # Cấu hình tập trung: tên app, CEFR 0–160, SM-2, ngôn ngữ, League
+│   └── app.php                     # Cấu hình tập trung: tên ứng dụng, Supabase, CEFR 0–160, SM-2, ngôn ngữ, Giải đấu
 ├── public/
 │   ├── index.php                   # Front Controller & toàn bộ bảng đăng ký Route
 │   ├── .htaccess                   # Rewrite URL khi Document Root là public/
@@ -134,9 +139,10 @@ ProjectMNM/
 │   ├── Controllers/                # 11 Controllers (Auth, Profile, Placement, Learn, Lesson, Grammar, Practice, Deck, Context, Social, Admin)
 │   ├── Services/                   # Sm2Service, AnswerMatcherService, GamificationService, PlacementService, CsvService
 │   └── Repositories/
-│       ├── Contracts/              # 6 Interface độc lập DB (User, Curriculum, Learning, CustomDeck, Context, Social)
-│       ├── JsonSession/            # 6 Implementation hiện tại chạy bằng JSON + $_SESSION
-│       └── RepositoryFactory.php   # Điểm lắp ráp Repository duy nhất (đổi DB chỉ cần sửa file này)
+│       ├── Contracts/              # 6 Interface độc lập CSDL (User, Curriculum, Learning, CustomDeck, Context, Social)
+│       ├── Postgres/               # 4 Postgres*Repository cốt lõi (Curriculum, Learning, CustomDeck, Context)
+│       ├── JsonSession/            # Tầng dữ liệu dự phòng / phiên làm việc
+│       └── RepositoryFactory.php   # Điểm lắp ráp Repository duy nhất (tự chuyển sang PostgreSQL khi có DATABASE_URL)
 ├── views/
 │   ├── layouts/                    # app.php (Sidebar + Topbar + Right Rail ngữ cảnh), fullscreen.php, guest.php
 │   ├── partials/                   # icons.php (SVG + Mascot), sidebar, topbar, right-rail, mobile-nav, flash
@@ -147,19 +153,23 @@ ProjectMNM/
 
 ---
 
-## 5. Lưu ý cho nhóm khi mở rộng & nối Supabase thật
+## 5. Kết nối Cơ sở dữ liệu Supabase (PostgreSQL — 20 bảng)
 
-### Cách thay dữ liệu ảo (`JsonSession`) bằng Supabase (PostgreSQL)
-Nhờ **Repository Pattern**, thành viên làm Backend DB **không cần sửa các file Controller hay Service** cho phần CRUD cơ bản:
-1. Tạo `app/Core/Database.php` kết nối PDO `pgsql` tới Supabase (đọc thông số từ `.env`).
-2. Tạo thư mục `app/Repositories/Postgres/` và viết 6 lớp `implements` đúng 6 interface trong `app/Repositories/Contracts/`.
-3. Đổi các hàm trả về trong [app/Repositories/RepositoryFactory.php](file:///d:/IT/Code/Projects/ProjectMNM/app/Repositories/RepositoryFactory.php) từ `JsonSession*` sang `Postgres*`.
+### Những phần đã hoàn thành ở Phần 1 (Database & Supabase Core)
+1. **Cấu trúc CSDL & Dữ liệu mẫu:** Đã có sẵn `database/schema.sql` & `database/seed.sql` cho trọn bộ **20 bảng** cùng `database/migrate.php`.
+2. **Hạ tầng kết nối:** `app/Core/Env.php` nạp `.env` và `app/Core/Database.php` kết nối `PDO pgsql` (tương thích với cả **Transaction Pooler `:6543`** và **Session Pooler `:5432`** của Supabase).
+3. **4 Repository học tập cốt lõi (`app/Repositories/Postgres/`):**
+   - `PostgresCurriculumRepository`
+   - `PostgresLearningRepository`
+   - `PostgresCustomDeckRepository`
+   - `PostgresContextRepository`
+4. **Xóa số liệu cố định & Việt hóa:** Đã loại bỏ `+ 128` trong `AdminController`, rút động câu hỏi đầu vào từ CSDL trong `PlacementService`, rút động câu luyện nói nhại IPA cùng điểm từ yếu thực tế trong `PracticeController`, và đồng bộ tiếng Việt toàn diện.
 
-### Các điểm hiện đang dùng dữ liệu ảo cần xử lý khi lên bản chính thức
-- **Lưu trữ:** Đang lưu ở `$_SESSION` (`app/Core/SessionStore.php`) → thay bằng 20 bảng PostgreSQL trên Supabase.
-- **Đăng nhập:** Đang dùng 2 user seed trong `storage/seed/users.json` → bổ sung **Google OAuth 2.0**, bỏ nút đăng nhập nhanh và ẩn nút `Dev` khi `APP_ENV=production`.
-- **Số liệu hardcode:** `AdminController::dashboard()` đang cộng `+ 128` học viên mock; `wrong_rate` trong `exercises.json` đang gán tĩnh; `social.json` đang dùng 6 bot mẫu (`bot-01`..`bot-06`); câu hỏi trong `PlacementService` và `$shadowingLines` trong `PracticeController` đang khai báo mảng PHP.
-- **Audio:** Trường `audio_url` đã thiết kế sẵn trong JSON và JS nhưng đang để rỗng `""` → upload file MP3 lên **Supabase Storage** và điền URL thật.
-
-### Quy chuẩn giao diện khi chỉnh sửa UI
-Xem chi tiết bảng màu Ocean Day / Ocean Night, quy tắc không tô màu cầu vồng, font `Nunito` và icon SVG tại [AGENTS.md](file:///d:/IT/Code/Projects/ProjectMNM/AGENTS.md).
+### Cách cấu hình chạy với Supabase cho thành viên nhóm
+1. Bật extension `pdo_pgsql` và `pgsql` trong `php.ini` của Laragon.
+2. Sao chép `.env.example` thành `.env` và điền `SUPABASE_URL`, các khóa API cùng chuỗi kết nối `DATABASE_URL` (lấy từ nút **Connect → Transaction/Session pooler** trên Supabase Dashboard).
+3. Chạy lệnh khởi tạo tự động 20 bảng & dữ liệu mẫu:
+   ```powershell
+   php database/migrate.php
+   ```
+4. Các thành viên làm Phần 2 tiếp tục bổ sung `PostgresUserRepository`, `PostgresSocialRepository`, đăng nhập OAuth / Supabase Auth và gắn vào `app/Repositories/RepositoryFactory.php`.

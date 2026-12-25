@@ -14,6 +14,7 @@ use App\Controllers\PracticeController;
 use App\Controllers\ProfileController;
 use App\Controllers\SocialController;
 use App\Core\Autoloader;
+use App\Core\Env;
 use App\Core\Request;
 use App\Core\Router;
 use App\Core\SessionStore;
@@ -21,6 +22,7 @@ use App\Core\SessionStore;
 $baseDir = dirname(__DIR__);
 require_once $baseDir . '/app/Core/Autoloader.php';
 Autoloader::register($baseDir);
+Env::load($baseDir);
 require_once $baseDir . '/app/Core/Helpers.php';
 
 date_default_timezone_set((string) app_config('timezone', 'Asia/Ho_Chi_Minh'));

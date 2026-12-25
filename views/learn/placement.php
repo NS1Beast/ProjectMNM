@@ -11,7 +11,7 @@
         <span data-icon-moon><?= engplay_icon('moon', 'w-4 h-4') ?></span>
       </button>
       <span class="px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border-2 border-[#BAE6FD] dark:border-[#1E3A5F] text-[#0369A1] dark:text-[#7DD3FC] text-xs font-black whitespace-nowrap">
-        Placement Test · A1–B2
+        Kiểm tra đầu vào · A1–B2
       </span>
     </div>
   </div>
@@ -19,8 +19,8 @@
   <?php if ($result === null): ?>
     <div class="rounded-3xl ocean-surface p-6 sm:p-8 space-y-6">
       <div class="space-y-1">
-        <h1 class="font-black text-2xl sm:text-3xl text-[#0F2942] dark:text-[#F0F9FF]">Kiểm tra trình độ đầu vào (8 câu)</h1>
-        <p class="text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Trả lời nhanh 8 câu phân bậc A1–B2 để hệ thống xếp cấp độ và mở khóa thẳng tới Unit phù hợp.</p>
+        <h1 class="font-black text-2xl sm:text-3xl text-[#0F2942] dark:text-[#F0F9FF]">Kiểm tra trình độ đầu vào (<?= count($questions) ?> câu)</h1>
+        <p class="text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Trả lời nhanh <?= count($questions) ?> câu phân bậc từ ngân hàng đề để hệ thống xếp cấp độ và mở khóa thẳng tới chặng học phù hợp.</p>
       </div>
 
       <form method="POST" action="<?= e(url('/placement')) ?>" class="space-y-4">
@@ -59,7 +59,7 @@
         <p class="text-sm font-bold text-[#476582] dark:text-[#94A3B8] num-tabular">
           Đúng <strong class="text-[#0F2942] dark:text-[#F0F9FF]"><?= (int) $result['correct'] ?>/<?= (int) $result['total'] ?></strong> câu · Điểm tiến độ: <strong class="text-[#0284C7] dark:text-[#38BDF8]"><?= (int) $result['cefr_score'] ?>/160</strong> (<?= e($result['cefr_label']) ?>)
         </p>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Đã mở khóa thẳng các Unit: <strong class="text-[#0F2942] dark:text-[#F0F9FF]"><?= e(implode(', ', $result['unlocked_units'])) ?></strong>.</p>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Đã mở khóa thẳng các chặng: <strong class="text-[#0F2942] dark:text-[#F0F9FF]"><?= e(implode(', ', $result['unlocked_units'])) ?></strong>.</p>
       </div>
 
       <div class="space-y-3">

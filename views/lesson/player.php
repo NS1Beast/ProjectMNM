@@ -24,7 +24,7 @@ $lessonJson = json_encode([
 
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">
-          <span class="truncate"><?= $mode === 'legendary' ? 'Thử thách Legendary' : e($lesson['title']) ?></span>
+          <span class="truncate"><?= $mode === 'legendary' ? 'Thử thách Huyền thoại' : e($lesson['title']) ?></span>
           <span id="lp-counter" class="num-tabular whitespace-nowrap ml-2">1 / <?= max(1, count($exercises)) ?></span>
         </div>
         <div class="w-full h-3.5 rounded-full progress-track overflow-hidden">

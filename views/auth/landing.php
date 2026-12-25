@@ -43,22 +43,22 @@
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
         <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center"><?= engplay_icon('learn', 'w-5 h-5') ?></span>
         <div class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]">Lộ trình mở khóa tự do</div>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Placement Test xếp lớp nhanh, Sổ tay Unit &amp; Thử thách Legendary.</p>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Kiểm tra đầu vào xếp lớp nhanh, Sổ tay chặng học &amp; Thử thách Huyền thoại.</p>
       </div>
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
         <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center"><?= engplay_icon('vocab', 'w-5 h-5') ?></span>
         <div class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]">Bộ từ cá nhân mọi ngôn ngữ</div>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Flashcard 3D, SRS, Trắc nghiệm, Gõ kiểm tra và Nhập/Xuất CSV.</p>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Thẻ ghi nhớ 3D, lặp lại ngắt quãng SRS, Trắc nghiệm, Gõ kiểm tra và Nhập/Xuất CSV.</p>
       </div>
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
         <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center"><?= engplay_icon('practice', 'w-5 h-5') ?></span>
         <div class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]">Luyện tập đa kỹ năng</div>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Ôn lỗi sai, nghe chép chính tả, đọc tra từ 1 chạm, IPA &amp; Shadowing.</p>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Ôn lỗi sai, nghe chép chính tả, đọc tra từ 1 chạm, phát âm IPA &amp; luyện nói nhại.</p>
       </div>
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
         <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center"><?= engplay_icon('context', 'w-5 h-5') ?></span>
         <div class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]">Ngữ cảnh &amp; Cộng đồng</div>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Stories, Podcast, Adventures, Friend Streaks &amp; 10 hạng League.</p>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Truyện hội thoại, Đài phát thanh, Nhập vai tình huống, Chuỗi học cùng bạn &amp; 10 hạng Giải đấu tuần.</p>
       </div>
     </div>
   </div>

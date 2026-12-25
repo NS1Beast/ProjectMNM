@@ -46,7 +46,7 @@ final class LessonController
         unset($ex);
 
         Response::view('lesson/player', [
-            'pageTitle' => ($mode === 'legendary' ? 'Thử thách Legendary: ' : '') . $lesson['title'],
+            'pageTitle' => ($mode === 'legendary' ? 'Thử thách Huyền thoại: ' : '') . $lesson['title'],
             'currentPath' => '/learn',
             'user' => $user,
             'unit' => $unit,

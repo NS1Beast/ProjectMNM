@@ -101,7 +101,7 @@
           <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#7DD3FC] text-[11px] font-black num-tabular whitespace-nowrap"><?= (int) $counts['ipa'] ?> âm</span>
         </div>
         <div class="space-y-1">
-          <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Phát âm &amp; Shadowing</h3>
+          <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Phát âm &amp; Luyện nói nhại</h3>
           <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Bảng âm IPA dễ nhớ và thu âm tự so sánh giọng.</p>
         </div>
       </a>
@@ -122,7 +122,7 @@
             <?= engplay_icon('timer', 'w-6 h-6') ?>
           </span>
           <div class="min-w-0">
-            <div class="font-black text-base leading-tight">Rapid Review (60s)</div>
+            <div class="font-black text-base leading-tight">Phản xạ nhanh (60 giây)</div>
             <div class="text-xs font-semibold text-sky-100 mt-0.5">Trả lời nhanh câu hỏi tổng hợp không giới hạn lượt.</div>
           </div>
         </div>
@@ -135,7 +135,7 @@
             <?= engplay_icon('grid', 'w-6 h-6') ?>
           </span>
           <div class="min-w-0">
-            <div class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF] leading-tight">Match Madness</div>
+            <div class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF] leading-tight">Ghép cặp tốc độ</div>
             <div class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5">Ghép cặp từ và nghĩa tốc độ cao miễn phí.</div>
           </div>
         </div>

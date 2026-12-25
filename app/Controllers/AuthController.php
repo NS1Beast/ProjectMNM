@@ -102,9 +102,9 @@ final class AuthController
             'xp_boost_until' => null,
             'streak_history' => [today_date()],
             'daily_quests' => [
-                ['id' => 'dq-1', 'title' => 'Học tập chủ động 15 phút', 'metric' => 'study_minutes', 'current' => 0, 'target' => 15, 'reward' => 'XP Boost 2x (15 phút)', 'completed' => false, 'claimed' => false],
-                ['id' => 'dq-2', 'title' => 'Ôn tập 5 thẻ SRS SM-2', 'metric' => 'srs_reviews', 'current' => 0, 'target' => 5, 'reward' => 'XP Boost 2x (15 phút)', 'completed' => false, 'claimed' => false],
-                ['id' => 'dq-3', 'title' => 'Hoàn thành 1 bài học ≥ 80% chính xác', 'metric' => 'accuracy_sessions', 'current' => 0, 'target' => 1, 'reward' => 'XP Boost 2x (15 phút)', 'completed' => false, 'claimed' => false],
+                ['id' => 'dq-1', 'title' => 'Học tập chủ động 15 phút', 'metric' => 'study_minutes', 'current' => 0, 'target' => 15, 'reward' => 'Nhân đôi XP (15 phút)', 'completed' => false, 'claimed' => false],
+                ['id' => 'dq-2', 'title' => 'Ôn tập 5 thẻ ghi nhớ SRS', 'metric' => 'srs_reviews', 'current' => 0, 'target' => 5, 'reward' => 'Nhân đôi XP (15 phút)', 'completed' => false, 'claimed' => false],
+                ['id' => 'dq-3', 'title' => 'Hoàn thành 1 bài học ≥ 80% chính xác', 'metric' => 'accuracy_sessions', 'current' => 0, 'target' => 1, 'reward' => 'Nhân đôi XP (15 phút)', 'completed' => false, 'claimed' => false],
             ],
             'skills' => ['vocabulary' => 30, 'grammar' => 30, 'listening' => 30, 'reading' => 30, 'pronunciation' => 30],
             'created_at' => now_iso(),
@@ -134,7 +134,7 @@ final class AuthController
             $redirect = '/learn';
         }
         Response::redirect($redirect, 'success', $nextRole === 'admin'
-            ? 'Đã chuyển sang vai trò Quản trị viên (Admin CMS).'
+            ? 'Đã chuyển sang vai trò Quản trị viên.'
             : 'Đã chuyển sang vai trò Học viên.');
     }
 
@@ -152,7 +152,7 @@ final class AuthController
         $redirect = (string) $request->input('redirect', '/learn');
         $service = new GamificationService();
         if ($service->claimQuestBoost($user['id'], $questId)) {
-            Response::redirect($redirect, 'success', 'Đã nhận thưởng +25 XP và kích hoạt XP Boost 2x trong 15 phút!');
+            Response::redirect($redirect, 'success', 'Đã nhận thưởng +25 XP và kích hoạt Nhân đôi XP trong 15 phút!');
         }
         Response::redirect($redirect, 'info', 'Nhiệm vụ chưa hoàn thành hoặc đã được nhận thưởng.');
     }

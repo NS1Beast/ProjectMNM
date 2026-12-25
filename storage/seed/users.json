@@ -35,7 +35,7 @@
         "metric": "study_minutes",
         "current": 10,
         "target": 15,
-        "reward": "XP Boost 2x (15 phút)",
+        "reward": "Nhân đôi XP (15 phút)",
         "completed": false,
         "claimed": false
       },
@@ -45,7 +45,7 @@
         "metric": "srs_reviews",
         "current": 3,
         "target": 5,
-        "reward": "XP Boost 2x (15 phút)",
+        "reward": "Nhân đôi XP (15 phút)",
         "completed": false,
         "claimed": false
       },
@@ -55,7 +55,7 @@
         "metric": "accuracy_sessions",
         "current": 1,
         "target": 1,
-        "reward": "XP Boost 2x (15 phút)",
+        "reward": "Nhân đôi XP (15 phút)",
         "completed": true,
         "claimed": false
       }
@@ -106,7 +106,7 @@
         "metric": "study_minutes",
         "current": 20,
         "target": 20,
-        "reward": "XP Boost 2x (15 phút)",
+        "reward": "Nhân đôi XP (15 phút)",
         "completed": true,
         "claimed": false
       }

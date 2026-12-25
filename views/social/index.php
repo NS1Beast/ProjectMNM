@@ -14,7 +14,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
       <form method="POST" action="<?= e(url('/social/toggle-league')) ?>" class="shrink-0">
         <?= csrf_field() ?>
         <button type="submit" class="btn-cartoon h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap <?= $leagueOptIn ? 'btn-secondary' : 'btn-primary' ?>">
-          <?= $leagueOptIn ? 'Đang tham gia League' : 'Bật lại League' ?>
+          <?= $leagueOptIn ? 'Đang tham gia Giải đấu' : 'Tham gia lại Giải đấu' ?>
         </button>
       </form>
     </div>
@@ -39,7 +39,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
         <?php if (!empty($tournament['active'])): ?>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border border-[#0284C7] dark:border-[#38BDF8] text-[#0369A1] dark:text-[#7DD3FC] text-xs font-black num-tabular whitespace-nowrap">
             <span class="text-[#F59E0B]"><?= engplay_icon('crown', 'w-3.5 h-3.5') ?></span>
-            <span>Diamond Tournament · Vòng <?= (int) ($tournament['current_round'] ?? 2) ?>/<?= (int) ($tournament['total_rounds'] ?? 3) ?></span>
+            <span>Giải đấu Kim Cương · Vòng <?= (int) ($tournament['current_round'] ?? 2) ?>/<?= (int) ($tournament['total_rounds'] ?? 3) ?></span>
           </span>
         <?php endif; ?>
       </div>
@@ -53,7 +53,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
             <div class="w-7 h-7 mx-auto rounded-full flex items-center justify-center <?= $isCurrent ? 'bg-[#0284C7] text-white' : 'bg-white dark:bg-[#12263F] text-[#0284C7] dark:text-[#38BDF8]' ?>">
               <?= engplay_icon($isCurrent ? 'crown' : 'star', 'w-4 h-4') ?>
             </div>
-            <div class="text-[11px] font-black text-[#0F2942] dark:text-[#F0F9FF] mt-1 capitalize truncate"><?= e($t['code']) ?></div>
+            <div class="text-[11px] font-black text-[#0F2942] dark:text-[#F0F9FF] mt-1 truncate"><?= e($t['name'] ?? $t['code']) ?></div>
           </div>
         <?php endforeach; ?>
       </div>
@@ -88,7 +88,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
       <?php if (!$leagueOptIn): ?>
         <div class="p-8 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-dashed border-[#BAE6FD] dark:border-[#1E3A5F] text-center space-y-2">
           <div class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Bạn đang tạm ẩn khỏi Bảng xếp hạng</div>
-          <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Streak, XP và Nhiệm vụ hằng ngày của bạn vẫn hoạt động hoàn toàn bình thường.</p>
+          <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Chuỗi ngày học, điểm XP và Nhiệm vụ hằng ngày của bạn vẫn hoạt động hoàn toàn bình thường.</p>
         </div>
       <?php else: ?>
         <div class="space-y-2">
@@ -108,7 +108,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
                     <?= e($m['name']) ?><?= $isSelf ? ' <span class="text-[#0284C7] dark:text-[#38BDF8]">(Bạn)</span>' : '' ?>
                   </div>
                   <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#476582] dark:text-[#94A3B8]">
-                    <span>CEFR <?= e($m['cefr'] ?? 'A2') ?></span>
+                    <span>Trình độ <?= e($m['cefr'] ?? 'A2') ?></span>
                     <?php if ($inTopZone): ?>
                       <span>·</span>
                       <span class="inline-flex items-center gap-0.5 text-[#10B981] font-extrabold whitespace-nowrap">
@@ -133,7 +133,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
       ?>
         <section class="rounded-3xl ocean-surface p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Friend Quest tuần này</h2>
+            <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Nhiệm vụ đồng đội tuần này</h2>
             <span class="px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#7DD3FC] text-xs font-black num-tabular whitespace-nowrap">Còn <?= (int) $friendQuest['days_left'] ?> ngày</span>
           </div>
           <div class="p-4 rounded-2xl ocean-subtle space-y-3">
@@ -159,7 +159,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
 
       <section class="rounded-3xl ocean-surface p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF] num-tabular">Friend Streaks (<?= count($friends) ?>/5)</h2>
+          <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF] num-tabular">Chuỗi học cùng bạn (<?= count($friends) ?>/5)</h2>
           <span class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Giữ chuỗi cùng bạn</span>
         </div>
 
@@ -226,7 +226,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
                 <input type="hidden" name="redirect" value="/social?tab=friends">
                 <button type="submit" class="btn-cartoon btn-gold w-full h-9 px-3 rounded-xl text-xs font-black whitespace-nowrap">
                   <?= engplay_icon('bolt', 'w-4 h-4') ?>
-                  <span>Nhận XP Boost 2x</span>
+                  <span>Nhận Nhân đôi XP</span>
                 </button>
               </form>
             <?php elseif (!empty($q['claimed'])): ?>

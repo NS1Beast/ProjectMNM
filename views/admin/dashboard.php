@@ -3,7 +3,7 @@
   <!-- Admin Header & Nav -->
   <div class="rounded-3xl bg-[#0369A1] border-2 border-[#0C4A6E] shadow-[0_5px_0_#0C4A6E] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="space-y-1">
-      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black">Admin CMS</span>
+      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black">Quản trị hệ thống</span>
       <h1 class="font-black text-2xl">Bảng điều khiển Quản trị</h1>
       <p class="text-xs text-sky-100 font-semibold">Theo dõi chỉ số học tập, câu hỏi tỷ lệ sai cao, xử lý báo lỗi đáp án &amp; quản trị nội dung.</p>
     </div>
@@ -21,7 +21,7 @@
       <div class="font-black text-3xl text-[#0F2942] dark:text-[#F0F9FF] mt-1 num-tabular"><?= (int) $kpis['learners'] ?></div>
     </div>
     <div class="rounded-3xl ocean-surface p-4">
-      <div class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">Units / Bài học</div>
+      <div class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">Chặng học / Bài học</div>
       <div class="font-black text-3xl text-[#0284C7] dark:text-[#38BDF8] mt-1 num-tabular"><?= (int) $kpis['units'] ?> / <?= (int) $kpis['lessons'] ?></div>
     </div>
     <div class="rounded-3xl ocean-surface p-4">
@@ -84,11 +84,11 @@
 
             <form method="POST" action="<?= e(url('/admin/reports/' . $rep['id'])) ?>" class="flex flex-col sm:flex-row gap-2 pt-1">
               <?= csrf_field() ?>
-              <input type="text" name="admin_note" value="<?= e($rep['admin_note'] ?? '') ?>" placeholder="Ghi chú xử lý của Admin..."
+              <input type="text" name="admin_note" value="<?= e($rep['admin_note'] ?? '') ?>" placeholder="Ghi chú xử lý của Quản trị viên..."
                      class="flex-1 h-9 px-3 rounded-xl ocean-input text-xs font-bold">
               <select name="status" class="h-9 px-3 rounded-xl ocean-input text-xs font-black">
-                <option value="open" <?= $isOpen ? 'selected' : '' ?>>open</option>
-                <option value="resolved" <?= !$isOpen ? 'selected' : '' ?>>resolved</option>
+                <option value="open" <?= $isOpen ? 'selected' : '' ?>>Đang mở</option>
+                <option value="resolved" <?= !$isOpen ? 'selected' : '' ?>>Đã xử lý</option>
               </select>
               <button type="submit" class="btn-cartoon btn-primary h-9 px-4 rounded-xl text-xs font-black whitespace-nowrap">
                 Cập nhật

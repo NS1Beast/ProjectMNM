@@ -23,10 +23,11 @@ final class PracticeController
         $unresolvedMistakes = $learnRepo->mistakesForUser($user['id'], true);
         $srsCards = $learnRepo->srsCardsForUser($user['id']);
         $dueSrs = array_values(array_filter($srsCards, static fn ($c) => $sm2->isDue($c)));
-        $weakWords = array_values(array_filter($learnRepo->allSystemVocab(), static fn ($w) => ((int) ($w['weak_score'] ?? 0)) >= 65));
+        $enrichedVocab = $this->enrichSystemVocabWeakScores($learnRepo->allSystemVocab(), $srsCards);
+        $weakWords = array_values(array_filter($enrichedVocab, static fn ($w) => ((int) ($w['weak_score'] ?? 0)) >= 65));
 
         Response::view('practice/hub', [
-            'pageTitle' => 'Practice Hub — Ôn tập chuyên sâu',
+            'pageTitle' => 'Trung tâm luyện tập chuyên sâu',
             'currentPath' => '/practice',
             'counts' => [
                 'mistakes' => count($unresolvedMistakes),
@@ -60,7 +61,7 @@ final class PracticeController
         }
 
         Response::view('practice/mistakes', [
-            'pageTitle' => 'Ôn lỗi sai (Mistakes)',
+            'pageTitle' => 'Ôn tập lỗi sai',
             'currentPath' => '/practice',
             'items' => $items,
             'extraScripts' => ['practice.js'],
@@ -111,12 +112,16 @@ final class PracticeController
 
     public function weakWords(Request $request, array $params): void
     {
-        Auth::requireAuth();
-        $words = RepositoryFactory::learning()->allSystemVocab();
+        $user = Auth::requireAuth();
+        $learnRepo = RepositoryFactory::learning();
+        $words = $this->enrichSystemVocabWeakScores(
+            $learnRepo->allSystemVocab(),
+            $learnRepo->srsCardsForUser($user['id'])
+        );
         usort($words, static fn ($a, $b) => ((int) ($b['weak_score'] ?? 0)) <=> ((int) ($a['weak_score'] ?? 0)));
 
         Response::view('practice/weak_words', [
-            'pageTitle' => 'Ôn từ vựng yếu (Words)',
+            'pageTitle' => 'Ôn từ vựng hay quên',
             'currentPath' => '/practice',
             'words' => $words,
             'extraScripts' => ['practice.js'],
@@ -244,7 +249,7 @@ final class PracticeController
         Auth::requireAuth();
         $tracks = RepositoryFactory::learning()->allDictationTracks();
         Response::view('practice/dictation', [
-            'pageTitle' => 'Luyện nghe chép chính tả (Dictation)',
+            'pageTitle' => 'Luyện nghe chép chính tả',
             'currentPath' => '/practice',
             'tracks' => $tracks,
             'extraScripts' => ['practice.js'],
@@ -265,7 +270,7 @@ final class PracticeController
             }
         }
         if ($track === null) {
-            Response::json(['ok' => false, 'error' => 'Không tìm thấy bài Dictation'], 404);
+            Response::json(['ok' => false, 'error' => 'Không tìm thấy bài nghe chép chính tả'], 404);
             return;
         }
 
@@ -384,20 +389,57 @@ final class PracticeController
     public function pronunciation(Request $request, array $params): void
     {
         Auth::requireAuth();
-        $ipa = RepositoryFactory::learning()->allIpaChart();
-        $shadowingLines = [
-            ['id' => 'sh-1', 'level' => 'A1', 'text' => 'Could I have an iced coffee with less sugar, please?', 'ipa' => '/kʊd aɪ hæv ən aɪst ˈkɒfi wɪð les ˈʃʊɡər pliːz/', 'vi' => 'Cho mình một ly cà phê đá ít đường nhé.'],
-            ['id' => 'sh-2', 'level' => 'A2', 'text' => 'Excuse me, could you tell me how to get to the train station?', 'ipa' => '/ɪkˈskjuːz miː kʊd juː tel miː haʊ tuː ɡet tuː ðə treɪn ˈsteɪʃən/', 'vi' => 'Xin lỗi, bạn chỉ giúp mình đường ra ga tàu được không?'],
-            ['id' => 'sh-3', 'level' => 'B1', 'text' => 'Let us reschedule the meeting so everyone stays on the same page.', 'ipa' => '/let ʌs ˌriːˈskedʒuːl ðə ˈmiːtɪŋ səʊ ˈevriwʌn steɪz ɒn ðə seɪm peɪdʒ/', 'vi' => 'Hãy dời lịch họp để mọi người đều thống nhất thông tin.'],
-        ];
+        $learnRepo = RepositoryFactory::learning();
+        $ipa = $learnRepo->allIpaChart();
+        $shadowingLines = array_map(
+            static fn (array $track): array => [
+                'id' => (string) ($track['id'] ?? ''),
+                'level' => (string) ($track['cefr_level'] ?? 'A1'),
+                'text' => (string) ($track['text'] ?? ''),
+                'ipa' => (string) ($track['ipa'] ?? ''),
+                'vi' => (string) ($track['vietnamese'] ?? ''),
+            ],
+            $learnRepo->allDictationTracks()
+        );
 
         Response::view('practice/pronunciation', [
-            'pageTitle' => 'Phát âm IPA & Shadowing thủ công',
+            'pageTitle' => 'Phát âm IPA & Luyện nói nhại',
             'currentPath' => '/practice',
             'ipaChart' => $ipa,
             'shadowingLines' => $shadowingLines,
             'extraScripts' => ['practice.js'],
         ]);
+    }
+
+    /**
+     * Kết hợp điểm độ khó gốc từ CSDL với lịch sử quên thẻ (lapses / ease_factor) thực tế của học viên.
+     */
+    private function enrichSystemVocabWeakScores(array $vocabList, array $userSrsCards): array
+    {
+        $defaultEf = (float) app_config('sm2.default_ease_factor', 2.5);
+        $srsByVocabId = [];
+        foreach ($userSrsCards as $card) {
+            if (($card['source_type'] ?? '') === 'system_vocab' && !empty($card['source_id'])) {
+                $srsByVocabId[(string) $card['source_id']] = $card;
+            }
+        }
+
+        foreach ($vocabList as &$word) {
+            $base = (int) ($word['weak_score'] ?? 0);
+            $srs = $srsByVocabId[(string) ($word['id'] ?? '')] ?? null;
+            if (is_array($srs)) {
+                $lapses = (int) ($srs['lapses'] ?? 0);
+                $ef = (float) ($srs['ease_factor'] ?? $defaultEf);
+                $reps = (int) ($srs['repetitions'] ?? 0);
+                $efPenalty = (int) round(max(0.0, $defaultEf - $ef) * 30);
+                $masteryDiscount = min(35, $reps * 6);
+                $base = max(0, min(100, $base + ($lapses * 12) + $efPenalty - $masteryDiscount));
+            }
+            $word['weak_score'] = $base;
+        }
+        unset($word);
+
+        return $vocabList;
     }
 
     public function rapidReview(Request $request, array $params): void
@@ -409,7 +451,7 @@ final class PracticeController
         ));
 
         Response::view('practice/rapid', [
-            'pageTitle' => 'Rapid Review — Luyện tốc độ miễn phí',
+            'pageTitle' => 'Phản xạ nhanh 60 giây',
             'currentPath' => '/practice',
             'exercises' => $exercises,
             'extraScripts' => ['practice.js'],
@@ -421,7 +463,7 @@ final class PracticeController
         Auth::requireAuth();
         $words = RepositoryFactory::learning()->allSystemVocab();
         Response::view('practice/match', [
-            'pageTitle' => 'Match Madness — Ghép cặp tốc độ',
+            'pageTitle' => 'Ghép cặp từ vựng tốc độ',
             'currentPath' => '/practice',
             'words' => $words,
             'extraScripts' => ['practice.js'],

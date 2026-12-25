@@ -93,7 +93,7 @@ final class Auth
     {
         $user = self::requireAuth();
         if (($user['role'] ?? 'learner') !== 'admin') {
-            Response::redirect('/learn', 'error', 'Bạn cần chuyển sang vai trò Admin để truy cập Quản trị CMS.');
+            Response::redirect('/learn', 'error', 'Bạn cần chuyển sang vai trò Quản trị viên để truy cập trang quản trị.');
         }
         return $user;
     }

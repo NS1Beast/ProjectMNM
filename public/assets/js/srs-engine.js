@@ -64,7 +64,7 @@
         <div class="flip-scene">
           <div id="srs-flip-card" class="flip-card">
             <div class="flip-face rounded-3xl ocean-surface p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3">
-              <div class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">Chạm vào thẻ hoặc nhấn Space để lật</div>
+              <div class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">Chạm vào thẻ hoặc nhấn phím Cách để lật</div>
               <div dir="${esc(dir)}" class="term-multilang font-black text-3xl sm:text-4xl text-[#0F2942] dark:text-[#F0F9FF] safe-wrap">${esc(card.term)}</div>
               ${card.reading ? `<div class="text-sm font-extrabold text-[#0284C7] dark:text-[#38BDF8]">${esc(card.reading)}</div>` : ''}
               ${
@@ -100,10 +100,10 @@
         </div>
 
         <div id="srs-rating-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          ${renderRatingBtn('again', 'Quên (Again)', 'btn-danger', previews.again, '1')}
-          ${renderRatingBtn('hard', 'Khó (Hard)', 'btn-secondary', previews.hard, '2')}
-          ${renderRatingBtn('good', 'Tốt (Good)', 'btn-primary', previews.good, '3')}
-          ${renderRatingBtn('easy', 'Dễ (Easy)', 'btn-soft', previews.easy, '4')}
+          ${renderRatingBtn('again', 'Quên', 'btn-danger', previews.again, '1')}
+          ${renderRatingBtn('hard', 'Khó', 'btn-secondary', previews.hard, '2')}
+          ${renderRatingBtn('good', 'Tốt', 'btn-primary', previews.good, '3')}
+          ${renderRatingBtn('easy', 'Dễ', 'btn-soft', previews.easy, '4')}
         </div>
       </div>
     `;

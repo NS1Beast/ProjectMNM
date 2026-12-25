@@ -1,27 +1,27 @@
 [
   {
     "id": "radio-01",
-    "title": "EngPlay Morning Cast #12: Building a 10-Minute Habit",
-    "host": "MC Jenny & Tom",
+    "title": "Bản tin sáng EngPlay #12: Xây dựng thói quen 10 phút",
+    "host": "MC Lan Anh & Minh Quân",
     "cefr_level": "A2",
     "duration_label": "01:45",
     "audio_url": "",
     "speech_locale": "en-US",
     "description": "Podcast ngắn bàn về bí quyết duy trì 10 phút học ngoại ngữ mỗi ngày mà không bị nản.",
     "transcript": [
-      {"id": "t1", "time": "00:00", "speaker": "Jenny", "text": "Welcome back to EngPlay Morning Cast! Today we are talking about tiny daily habits.", "vi": "Chào mừng trở lại EngPlay Morning Cast! Hôm nay ta nói về các thói quen nhỏ hằng ngày."},
-      {"id": "t2", "time": "00:18", "speaker": "Tom", "text": "Many learners try to study for two hours on Sunday and then skip the entire week.", "vi": "Nhiều người học cố cày 2 tiếng vào Chủ nhật rồi bỏ bẵng cả tuần sau đó."},
-      {"id": "t3", "time": "00:38", "speaker": "Jenny", "text": "Exactly. Reviewing ten flashcards on the bus is far more reliable than cramming.", "vi": "Chính xác. Ôn 10 thẻ flashcard trên xe buýt đáng tin cậy hơn nhiều so với học dồn."},
-      {"id": "t4", "time": "00:58", "speaker": "Tom", "text": "And when you create your own custom deck from real life, your brain remembers it twice as fast.", "vi": "Và khi bạn tự tạo bộ từ cá nhân từ đời thực, não bộ ghi nhớ nhanh gấp đôi."}
+      {"id": "t1", "time": "00:00", "speaker": "Lan Anh", "text": "Welcome back to EngPlay Morning Cast! Today we are talking about tiny daily habits.", "vi": "Chào mừng trở lại bản tin sáng EngPlay! Hôm nay ta nói về các thói quen nhỏ hằng ngày."},
+      {"id": "t2", "time": "00:18", "speaker": "Minh Quân", "text": "Many learners try to study for two hours on Sunday and then skip the entire week.", "vi": "Nhiều người học cố học dồn 2 tiếng vào Chủ nhật rồi bỏ bẵng cả tuần sau đó."},
+      {"id": "t3", "time": "00:38", "speaker": "Lan Anh", "text": "Exactly. Reviewing ten flashcards on the bus is far more reliable than cramming.", "vi": "Chính xác. Ôn 10 thẻ từ vựng trên xe buýt đáng tin cậy hơn nhiều so với học nhồi nhét."},
+      {"id": "t4", "time": "00:58", "speaker": "Minh Quân", "text": "And when you create your own custom deck from real life, your brain remembers it twice as fast.", "vi": "Và khi bạn tự tạo bộ từ cá nhân từ đời thực, não bộ ghi nhớ nhanh gấp đôi."}
     ],
     "questions": [
       {
-        "prompt": "Theo Jenny, cách học nào hiệu quả hơn việc học dồn 2 tiếng vào Chủ nhật?",
-        "options": ["Ôn đều đặn 10 thẻ flashcard mỗi ngày", "Học 5 tiếng một lần mỗi tháng", "Chỉ học ngữ pháp mà không nghe"],
+        "prompt": "Theo Lan Anh, cách học nào hiệu quả hơn việc học dồn 2 tiếng vào Chủ nhật?",
+        "options": ["Ôn đều đặn 10 thẻ từ vựng mỗi ngày", "Học 5 tiếng một lần mỗi tháng", "Chỉ học ngữ pháp mà không nghe"],
         "correct_index": 0
       },
       {
-        "prompt": "Tom nhắc tới lợi ích nào của việc tự tạo bộ từ vựng cá nhân?",
+        "prompt": "Minh Quân nhắc tới lợi ích nào của việc tự tạo bộ từ vựng cá nhân?",
         "options": ["Não bộ ghi nhớ nhanh gấp đôi", "Không cần phải ôn lại bao giờ", "Chỉ áp dụng được cho tiếng Anh"],
         "correct_index": 0
       }

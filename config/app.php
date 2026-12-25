@@ -6,17 +6,17 @@ return [
     'name' => 'EngPlay',
     'tagline' => 'Học tiếng Anh đa kỹ năng & Kho từ vựng cá nhân mọi ngôn ngữ',
     'timezone' => 'Asia/Ho_Chi_Minh',
-    'schema_version' => '2026.12.21.1',
+    'schema_version' => '2026.12.25.2',
     'default_locale' => 'vi',
 
-    // Thang điểm tiến độ nội bộ kiểu app (0-160), KHÔNG phải điểm thi chứng chỉ quốc tế
+    // Thang điểm tiến độ nội bộ kiểu ứng dụng (0-160), KHÔNG phải điểm thi chứng chỉ quốc tế
     'cefr_scale' => [
-        ['level' => 'A1', 'min' => 0,   'max' => 29,  'label' => 'Sơ cấp (Beginner)',          'color' => 'emerald'],
-        ['level' => 'A2', 'min' => 30,  'max' => 59,  'label' => 'Căn bản (Elementary)',       'color' => 'sky'],
-        ['level' => 'B1', 'min' => 60,  'max' => 99,  'label' => 'Trung cấp (Intermediate)',   'color' => 'indigo'],
-        ['level' => 'B2', 'min' => 100, 'max' => 129, 'label' => 'Trung cao cấp (Upper-Int)',  'color' => 'violet'],
-        ['level' => 'C1', 'min' => 130, 'max' => 149, 'label' => 'Cao cấp (Advanced)',         'color' => 'amber'],
-        ['level' => 'C2', 'min' => 150, 'max' => 160, 'label' => 'Thành thạo (Proficiency)',   'color' => 'rose'],
+        ['level' => 'A1', 'min' => 0,   'max' => 29,  'label' => 'Sơ cấp',         'color' => 'emerald'],
+        ['level' => 'A2', 'min' => 30,  'max' => 59,  'label' => 'Căn bản',        'color' => 'sky'],
+        ['level' => 'B1', 'min' => 60,  'max' => 99,  'label' => 'Trung cấp',      'color' => 'indigo'],
+        ['level' => 'B2', 'min' => 100, 'max' => 129, 'label' => 'Trung cao cấp',  'color' => 'violet'],
+        ['level' => 'C1', 'min' => 130, 'max' => 149, 'label' => 'Cao cấp',        'color' => 'amber'],
+        ['level' => 'C2', 'min' => 150, 'max' => 160, 'label' => 'Thành thạo',     'color' => 'rose'],
     ],
 
     // Tham số mặc định cho thuật toán SRS SM-2
@@ -27,18 +27,18 @@ return [
         'easy_bonus' => 1.3,
     ],
 
-    // 10 hạng đấu tuần (Bronze -> Diamond) + Diamond Tournament 3 vòng
+    // 10 hạng đấu tuần (Đồng -> Kim cương) + Giải đấu Kim cương 3 vòng
     'league_tiers' => [
-        ['id' => 1,  'code' => 'bronze',   'name' => 'Đồng (Bronze)',      'emoji' => '🥉', 'color' => 'amber'],
-        ['id' => 2,  'code' => 'silver',   'name' => 'Bạc (Silver)',       'emoji' => '🥈', 'color' => 'slate'],
-        ['id' => 3,  'code' => 'gold',     'name' => 'Vàng (Gold)',        'emoji' => '🥇', 'color' => 'yellow'],
-        ['id' => 4,  'code' => 'sapphire', 'name' => 'Sapphire',           'emoji' => '💠', 'color' => 'sky'],
-        ['id' => 5,  'code' => 'ruby',     'name' => 'Ruby',               'emoji' => '♦️', 'color' => 'rose'],
-        ['id' => 6,  'code' => 'emerald',  'name' => 'Ngọc lục bảo',       'emoji' => '💚', 'color' => 'emerald'],
-        ['id' => 7,  'code' => 'amethyst', 'name' => 'Thạch anh tím',      'emoji' => '🔮', 'color' => 'violet'],
-        ['id' => 8,  'code' => 'pearl',    'name' => 'Ngọc trai (Pearl)',  'emoji' => '🦪', 'color' => 'pink'],
-        ['id' => 9,  'code' => 'obsidian', 'name' => 'Obsidian',           'emoji' => '🖤', 'color' => 'zinc'],
-        ['id' => 10, 'code' => 'diamond',  'name' => 'Kim cương (Diamond)','emoji' => '💎', 'color' => 'cyan'],
+        ['id' => 1,  'code' => 'bronze',   'name' => 'Hạng Đồng',           'emoji' => '🥉', 'color' => 'amber'],
+        ['id' => 2,  'code' => 'silver',   'name' => 'Hạng Bạc',            'emoji' => '🥈', 'color' => 'slate'],
+        ['id' => 3,  'code' => 'gold',     'name' => 'Hạng Vàng',           'emoji' => '🥇', 'color' => 'yellow'],
+        ['id' => 4,  'code' => 'sapphire', 'name' => 'Hạng Lam Ngọc',       'emoji' => '💠', 'color' => 'sky'],
+        ['id' => 5,  'code' => 'ruby',     'name' => 'Hạng Hồng Ngọc',      'emoji' => '♦️', 'color' => 'rose'],
+        ['id' => 6,  'code' => 'emerald',  'name' => 'Hạng Ngọc Lục Bảo',   'emoji' => '💚', 'color' => 'emerald'],
+        ['id' => 7,  'code' => 'amethyst', 'name' => 'Hạng Thạch Anh Tím',  'emoji' => '🔮', 'color' => 'violet'],
+        ['id' => 8,  'code' => 'pearl',    'name' => 'Hạng Ngọc Trai',      'emoji' => '🦪', 'color' => 'pink'],
+        ['id' => 9,  'code' => 'obsidian', 'name' => 'Hạng Hắc Diện Thạch', 'emoji' => '🖤', 'color' => 'zinc'],
+        ['id' => 10, 'code' => 'diamond',  'name' => 'Hạng Kim Cương',      'emoji' => '💎', 'color' => 'cyan'],
     ],
 
     // Danh sách ngôn ngữ gợi ý cho Bộ từ vựng cá nhân (người dùng vẫn có thể tự nhập ngôn ngữ bất kỳ)
@@ -66,4 +66,11 @@ return [
     ],
 
     'deck_colors' => ['emerald', 'sky', 'amber', 'rose', 'violet', 'indigo'],
+
+    'supabase' => [
+        'url' => env_val('SUPABASE_URL', ''),
+        'publishable_key' => env_val('SUPABASE_PUBLISHABLE_KEY', ''),
+        'secret_key' => env_val('SUPABASE_SECRET_KEY', ''),
+        'jwks_url' => env_val('SUPABASE_JWKS_URL', ''),
+    ],
 ];

@@ -59,7 +59,7 @@ if (($user['role'] ?? 'learner') === 'admin') {
         <div class="min-w-0 flex-1">
           <div class="text-sm font-black text-[#0F2942] dark:text-[#F0F9FF] truncate"><?= e($user['name']) ?></div>
           <div class="text-xs font-bold text-[#476582] dark:text-[#94A3B8] num-tabular">
-            <?= ($user['role'] ?? 'learner') === 'admin' ? 'Admin' : e($cefrBand['level']) . ' · ' . $cefrScore . '/160' ?>
+            <?= ($user['role'] ?? 'learner') === 'admin' ? 'Quản trị viên' : e($cefrBand['level']) . ' · ' . $cefrScore . '/160' ?>
           </div>
         </div>
       </a>

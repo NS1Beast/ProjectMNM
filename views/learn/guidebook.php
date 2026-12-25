@@ -11,7 +11,7 @@
   <div class="rounded-3xl ocean-surface p-6 space-y-2.5">
     <div class="inline-flex items-center gap-2 text-xs font-black text-[#0284C7] dark:text-[#38BDF8]">
       <?= engplay_icon('book', 'w-4 h-4') ?>
-      <span class="num-tabular">Sổ tay Unit <?= (int) $unit['order_index'] ?></span>
+      <span class="num-tabular">Sổ tay Chặng <?= (int) $unit['order_index'] ?></span>
     </div>
     <h1 class="font-black text-2xl sm:text-3xl text-[#0F2942] dark:text-[#F0F9FF]"><?= e($unit['title']) ?></h1>
     <p class="text-sm sm:text-base font-semibold text-[#476582] dark:text-[#94A3B8] leading-relaxed"><?= e($unit['guidebook_summary']) ?></p>
@@ -74,7 +74,7 @@
   <?php endif; ?>
 
   <div class="rounded-3xl ocean-surface p-5 space-y-3">
-    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Bài học trong Unit này</h2>
+    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Bài học trong chặng này</h2>
     <div class="grid sm:grid-cols-2 gap-3">
       <?php foreach ($lessons as $lesson): ?>
         <a href="<?= e(url('/lesson/' . $lesson['id'])) ?>" class="p-4 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] hover:border-[#0284C7] dark:hover:border-[#38BDF8] transition flex items-center justify-between gap-2">

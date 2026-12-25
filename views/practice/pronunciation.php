@@ -5,7 +5,7 @@
       <?= engplay_icon('arrow-left', 'w-3.5 h-3.5') ?>
       <span>Quay lại Luyện tập</span>
     </a>
-    <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF] mt-1">Phát âm IPA &amp; Shadowing</h1>
+    <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF] mt-1">Phát âm IPA &amp; Luyện nói nhại</h1>
     <p class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Nghe chuẩn/chậm từng âm IPA dễ nhầm và tự thu âm giọng để so sánh trực tiếp.</p>
   </div>
 
@@ -36,7 +36,7 @@
   <!-- Phòng luyện Shadowing -->
   <div class="rounded-3xl ocean-surface p-5 space-y-4">
     <div>
-      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Phòng luyện nói nhại (Shadowing)</h2>
+      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Phòng luyện nói nhại câu mẫu</h2>
       <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Nghe câu mẫu, bấm thu âm giọng của bạn rồi phát lại để tự đối chiếu ngữ điệu.</p>
     </div>
 

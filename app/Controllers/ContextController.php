@@ -17,7 +17,7 @@ final class ContextController
         Auth::requireAuth();
         $repo = RepositoryFactory::context();
         Response::view('context/index', [
-            'pageTitle' => 'Ngữ cảnh — Stories, Radio & Adventures',
+            'pageTitle' => 'Ngữ cảnh thực tế — Truyện hội thoại, Đài phát thanh & Nhập vai',
             'currentPath' => '/context',
             'stories' => $repo->allStories(),
             'radios' => $repo->allRadioEpisodes(),
@@ -34,7 +34,7 @@ final class ContextController
         }
 
         Response::view('context/story', [
-            'pageTitle' => 'Story: ' . $story['title'],
+            'pageTitle' => 'Truyện hội thoại: ' . $story['title'],
             'currentPath' => '/context',
             'story' => $story,
             'extraScripts' => ['context-player.js'],
@@ -46,11 +46,11 @@ final class ContextController
         Auth::requireAuth();
         $episode = RepositoryFactory::context()->findRadioEpisode((string) ($params['id'] ?? ''));
         if ($episode === null) {
-            Response::redirect('/context', 'error', 'Không tìm thấy tập Radio.');
+            Response::redirect('/context', 'error', 'Không tìm thấy chương trình phát thanh.');
         }
 
         Response::view('context/radio', [
-            'pageTitle' => 'Radio: ' . $episode['title'],
+            'pageTitle' => 'Đài phát thanh: ' . $episode['title'],
             'currentPath' => '/context',
             'episode' => $episode,
             'extraScripts' => ['context-player.js'],
@@ -62,11 +62,11 @@ final class ContextController
         Auth::requireAuth();
         $adventure = RepositoryFactory::context()->findAdventure((string) ($params['id'] ?? ''));
         if ($adventure === null) {
-            Response::redirect('/context', 'error', 'Không tìm thấy kịch bản Adventure.');
+            Response::redirect('/context', 'error', 'Không tìm thấy kịch bản nhập vai.');
         }
 
         Response::view('context/adventure', [
-            'pageTitle' => 'Adventure: ' . $adventure['title'],
+            'pageTitle' => 'Nhập vai tình huống: ' . $adventure['title'],
             'currentPath' => '/context',
             'adventure' => $adventure,
             'extraScripts' => ['context-player.js'],

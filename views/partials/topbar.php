@@ -28,7 +28,7 @@ $isAdmin = ($user['role'] ?? 'learner') === 'admin';
       </span>
 
       <!-- Chip Freeze (ẩn trên màn siêu nhỏ < 430px để không chật ở 375px) -->
-      <span class="hidden sm:inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-white dark:bg-[#12263F] border-2 border-[#BAE6FD] dark:border-[#1E3A5F] text-xs font-black text-[#0F2942] dark:text-[#F0F9FF] num-tabular whitespace-nowrap" title="Streak Freeze miễn phí">
+      <span class="hidden sm:inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-white dark:bg-[#12263F] border-2 border-[#BAE6FD] dark:border-[#1E3A5F] text-xs font-black text-[#0F2942] dark:text-[#F0F9FF] num-tabular whitespace-nowrap" title="Đóng băng chuỗi ngày học miễn phí">
         <span class="text-[#0EA5E9]"><?= engplay_icon('snowflake', 'w-4 h-4') ?></span>
         <span><?= (int) ($user['streak_freezes'] ?? 0) ?></span>
       </span>
@@ -57,14 +57,14 @@ $isAdmin = ($user['role'] ?? 'learner') === 'admin';
       <div class="relative">
         <button type="button" data-popover-toggle="dev-popover" class="btn-cartoon btn-soft h-9 px-2.5 sm:px-3 rounded-2xl text-xs font-black whitespace-nowrap" title="Công cụ kiểm thử nhanh">
           <?= engplay_icon('wrench', 'w-3.5 h-3.5') ?>
-          <span>Dev</span>
+          <span>Kiểm thử</span>
         </button>
 
         <div id="dev-popover" data-popover-menu class="hidden absolute right-0 mt-2 w-64 rounded-3xl ocean-surface p-3.5 space-y-2.5 z-50 animate-pop">
           <div class="flex items-center justify-between px-1">
             <span class="text-xs font-black text-[#476582] dark:text-[#94A3B8]">Tiện ích kiểm thử</span>
             <span class="px-2 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[10px] font-black text-[#0369A1] dark:text-[#7DD3FC] whitespace-nowrap">
-              <?= $isAdmin ? 'Admin' : 'Học viên' ?>
+              <?= $isAdmin ? 'Quản trị viên' : 'Học viên' ?>
             </span>
           </div>
 
@@ -73,7 +73,7 @@ $isAdmin = ($user['role'] ?? 'learner') === 'admin';
             <input type="hidden" name="redirect" value="<?= e($currentPath) ?>">
             <button type="submit" class="btn-cartoon btn-primary w-full h-9 px-3 rounded-2xl text-xs font-black whitespace-nowrap">
               <?= engplay_icon('admin', 'w-4 h-4') ?>
-              <span>Đổi sang <?= $isAdmin ? 'Học viên' : 'Admin' ?></span>
+              <span>Đổi sang <?= $isAdmin ? 'Học viên' : 'Quản trị viên' ?></span>
             </button>
           </form>
 

@@ -22,7 +22,7 @@ $top3 = array_slice($topMembers, 0, 3);
         <?= engplay_icon('bolt', 'w-5 h-5') ?>
       </span>
       <div class="text-xs font-extrabold leading-snug">
-        XP Boost 2x đang bật! Mọi bài học đều được nhân đôi điểm.
+        Nhân đôi XP đang bật! Mọi bài học đều được cộng gấp đôi điểm.
       </div>
     </div>
   <?php endif; ?>
@@ -55,7 +55,7 @@ $top3 = array_slice($topMembers, 0, 3);
               <input type="hidden" name="redirect" value="<?= e($currentPath) ?>">
               <button type="submit" class="btn-cartoon btn-gold w-full h-9 px-3 rounded-xl text-xs font-black whitespace-nowrap">
                 <?= engplay_icon('bolt', 'w-4 h-4') ?>
-                <span>Nhận XP Boost 2x</span>
+                <span>Nhận Nhân đôi XP</span>
               </button>
             </form>
           <?php elseif (!empty($q['claimed'])): ?>
@@ -75,13 +75,13 @@ $top3 = array_slice($topMembers, 0, 3);
     <div class="grid grid-cols-2 gap-2.5">
       <a href="<?= e(url('/practice/rapid')) ?>" class="btn-cartoon btn-soft flex-col py-3 px-2 rounded-2xl text-center">
         <span class="text-[#0284C7] dark:text-[#38BDF8]"><?= engplay_icon('timer', 'w-5 h-5') ?></span>
-        <span class="text-xs font-black leading-tight whitespace-nowrap">Rapid Review</span>
+        <span class="text-xs font-black leading-tight whitespace-nowrap">Phản xạ nhanh</span>
         <span class="text-[10px] font-bold text-[#476582] dark:text-[#94A3B8]">60 giây</span>
       </a>
       <a href="<?= e(url('/practice/match')) ?>" class="btn-cartoon btn-soft flex-col py-3 px-2 rounded-2xl text-center">
         <span class="text-[#0284C7] dark:text-[#38BDF8]"><?= engplay_icon('grid', 'w-5 h-5') ?></span>
-        <span class="text-xs font-black leading-tight whitespace-nowrap">Match Madness</span>
-        <span class="text-[10px] font-bold text-[#476582] dark:text-[#94A3B8]">Ghép cặp</span>
+        <span class="text-xs font-black leading-tight whitespace-nowrap">Ghép cặp từ</span>
+        <span class="text-[10px] font-bold text-[#476582] dark:text-[#94A3B8]">Tốc độ</span>
       </a>
     </div>
   </section>
@@ -90,7 +90,7 @@ $top3 = array_slice($topMembers, 0, 3);
   <?php if ($currentPath === '/learn' && !empty($top3)): ?>
     <section class="rounded-3xl ocean-surface p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Top 3 tuần này</h3>
+        <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Dẫn đầu tuần này</h3>
         <a href="<?= e(url('/social')) ?>" class="text-xs font-extrabold text-[#0284C7] dark:text-[#38BDF8] hover:underline whitespace-nowrap">Bảng đầy đủ</a>
       </div>
       <div class="space-y-2">

@@ -16,7 +16,7 @@ final class PlacementController
         Auth::requireAuth();
         $service = new PlacementService();
         Response::view('learn/placement', [
-            'pageTitle' => 'Kiểm tra trình độ đầu vào (Placement Test)',
+            'pageTitle' => 'Kiểm tra trình độ đầu vào',
             'currentPath' => '/placement',
             'questions' => $service->questions(),
             'result' => null,
@@ -34,7 +34,7 @@ final class PlacementController
         $result = $service->evaluate($user['id'], $answers);
 
         Response::view('learn/placement', [
-            'pageTitle' => 'Kết quả Placement Test',
+            'pageTitle' => 'Kết quả kiểm tra đầu vào',
             'currentPath' => '/placement',
             'questions' => $service->questions(),
             'result' => $result,

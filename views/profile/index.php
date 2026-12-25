@@ -40,7 +40,7 @@ $skillLabels = [
           </span>
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F0F7FF] dark:bg-[#0B192C] border border-[#BAE6FD] dark:border-[#1E3A5F] whitespace-nowrap">
             <span class="text-[#0EA5E9]"><?= engplay_icon('snowflake', 'w-3.5 h-3.5') ?></span>
-            <span><?= (int) ($user['streak_freezes'] ?? 0) ?> Freeze</span>
+            <span><?= (int) ($user['streak_freezes'] ?? 0) ?> đóng băng chuỗi</span>
           </span>
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F0F7FF] dark:bg-[#0B192C] border border-[#BAE6FD] dark:border-[#1E3A5F] whitespace-nowrap">
             <span class="text-[#F59E0B]"><?= engplay_icon('star', 'w-3.5 h-3.5') ?></span>
@@ -52,7 +52,7 @@ $skillLabels = [
 
     <a href="<?= e(url('/placement')) ?>" class="btn-cartoon btn-primary h-10 px-4 rounded-2xl text-xs font-black whitespace-nowrap shrink-0">
       <?= engplay_icon('sparkles', 'w-4 h-4') ?>
-      <span>Làm lại Placement Test</span>
+      <span>Làm lại Kiểm tra đầu vào</span>
     </a>
   </div>
 
@@ -103,7 +103,7 @@ $skillLabels = [
   <div class="rounded-3xl ocean-surface p-5 space-y-3.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Chuỗi học 14 ngày gần nhất</h2>
-      <span class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Đạt mỗi 7 ngày liên tiếp tự động tặng +1 Streak Freeze miễn phí</span>
+      <span class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Đạt mỗi 7 ngày liên tiếp tự động tặng +1 lượt đóng băng chuỗi miễn phí</span>
     </div>
     <div class="grid grid-cols-7 sm:grid-cols-14 gap-2">
       <?php
@@ -129,7 +129,7 @@ $skillLabels = [
   <!-- Cài đặt Hồ sơ, Avatar Suits & League Opt-in (KHÔNG có card Reset đỏ chói) -->
   <form method="POST" action="<?= e(url('/profile/update')) ?>" class="rounded-3xl ocean-surface p-5 sm:p-6 space-y-5">
     <?= csrf_field() ?>
-    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Cài đặt học tập &amp; Avatar Suits</h2>
+    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Cài đặt học tập &amp; Trang phục đại diện</h2>
 
     <div class="grid sm:grid-cols-3 gap-4">
       <div>
@@ -150,7 +150,7 @@ $skillLabels = [
     </div>
 
     <div class="space-y-2.5">
-      <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8]">Chọn Avatar Suit (Mở khóa miễn phí theo mốc XP)</label>
+      <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8]">Chọn Trang phục đại diện (Mở khóa miễn phí theo mốc XP)</label>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <?php foreach ($suits as $suit):
           $isUnlocked = in_array($suit['id'], $unlocked, true);
@@ -173,8 +173,8 @@ $skillLabels = [
     <label class="flex items-start gap-3 p-4 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] cursor-pointer">
       <input type="checkbox" name="league_opt_in" value="1" class="mt-1 w-5 h-5 accent-[#0284C7] rounded" <?= !empty($user['league_opt_in']) ? 'checked' : '' ?>>
       <div>
-        <div class="text-sm font-black text-[#0F2942] dark:text-[#F0F9FF]">Tham gia Bảng xếp hạng tuần (League)</div>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5">Tắt nếu bạn muốn học thư thả, ẩn tên khỏi bảng xếp hạng mà vẫn giữ nguyên Streak và Nhiệm vụ.</p>
+        <div class="text-sm font-black text-[#0F2942] dark:text-[#F0F9FF]">Tham gia Giải đấu tuần</div>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5">Tắt nếu bạn muốn học thư thả, ẩn tên khỏi bảng xếp hạng mà vẫn giữ nguyên chuỗi ngày học và nhiệm vụ.</p>
       </div>
     </label>
 

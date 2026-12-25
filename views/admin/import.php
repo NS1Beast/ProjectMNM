@@ -6,8 +6,8 @@
         <?= engplay_icon('arrow-left', 'w-3.5 h-3.5') ?>
         <span>Quay lại Tổng quan</span>
       </a>
-      <h1 class="font-black text-2xl mt-1">Nhập CSV hàng loạt</h1>
-      <p class="text-xs text-sky-100 font-semibold">Phân tích &amp; xem trước bảng dữ liệu trước khi lưu vào phiên làm việc.</p>
+      <h1 class="font-black text-2xl mt-1">Nhập dữ liệu CSV hàng loạt</h1>
+      <p class="text-xs text-sky-100 font-semibold">Phân tích &amp; xem trước bảng dữ liệu trước khi lưu vào hệ thống.</p>
     </div>
   </div>
 
@@ -20,7 +20,7 @@
         <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">Loại dữ liệu muốn nhập</label>
         <select name="target" class="w-full max-w-full truncate h-10 px-3.5 rounded-2xl ocean-input text-sm font-bold">
           <option value="vocab">Từ vựng hệ thống (CSV)</option>
-          <option value="exercises">Câu hỏi trắc nghiệm MCQ (CSV)</option>
+          <option value="exercises">Câu hỏi trắc nghiệm (CSV)</option>
         </select>
         <p class="text-[11px] text-[#476582] dark:text-[#94A3B8] mt-1.5 break-words">
           Từ vựng: <code>term, reading, part_of_speech, meaning, cefr_level, example_sentence</code><br>
@@ -35,7 +35,7 @@
 
     <div>
       <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">Hoặc dán trực tiếp nội dung CSV:</label>
-      <textarea name="csv_text" rows="5" class="w-full p-3.5 rounded-2xl ocean-input font-mono text-xs" placeholder="term,reading,part_of_speech,meaning,cefr_level,example_sentence&#10;collaborate,/kəˈlæb.ə.reɪt/,verb,cộng tác cùng nhau,B1,Our teams collaborate across two time zones.&#10;feedback,/ˈfiːd.bæk/,noun,phản hồi góp ý,A2,Thanks for your constructive feedback."></textarea>
+      <textarea name="csv_text" rows="5" class="w-full p-3.5 rounded-2xl ocean-input font-mono text-xs" placeholder="term,reading,part_of_speech,meaning,cefr_level,example_sentence&#10;collaborate,/kəˈlæb.ə.reɪt/,động từ,cộng tác cùng nhau,B1,Our teams collaborate across two time zones.&#10;feedback,/ˈfiːd.bæk/,danh từ,phản hồi góp ý,A2,Thanks for your constructive feedback."></textarea>
     </div>
 
     <button type="submit" class="btn-cartoon btn-primary h-10 px-6 rounded-2xl text-xs font-black whitespace-nowrap">

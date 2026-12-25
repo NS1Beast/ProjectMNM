@@ -85,7 +85,7 @@ final class SocialController
         }
 
         Response::redirect('/social', 'success', $nudgedName !== ''
-            ? 'Đã gửi lời nhắc (Nudge) giữ Friend Streak tới ' . $nudgedName . '!'
+            ? 'Đã gửi lời nhắc giữ chuỗi học chung tới ' . $nudgedName . '!'
             : 'Đã gửi nhắc nhở!');
     }
 

@@ -64,7 +64,7 @@ final class LearnController
         $next = empty($user['free_unlock_mode']);
         RepositoryFactory::users()->update($user['id'], ['free_unlock_mode' => $next]);
         Response::redirect('/learn', 'success', $next
-            ? 'Đã bật chế độ Mở khóa chủ đề tự do — bạn có thể học bất kỳ Unit nào!'
+            ? 'Đã bật chế độ Mở khóa chủ đề tự do — bạn có thể học bất kỳ chặng nào!'
             : 'Đã quay lại chế độ lộ trình tuần tự theo tiến độ.');
     }
 
@@ -74,7 +74,7 @@ final class LearnController
         $currRepo = RepositoryFactory::curriculum();
         $unit = $currRepo->findUnit($params['id'] ?? '');
         if ($unit === null) {
-            Response::redirect('/learn', 'error', 'Không tìm thấy Unit.');
+            Response::redirect('/learn', 'error', 'Không tìm thấy chặng học.');
         }
 
         $grammarRules = [];
@@ -86,7 +86,7 @@ final class LearnController
         }
 
         Response::view('learn/guidebook', [
-            'pageTitle' => 'Guidebook: ' . $unit['title'],
+            'pageTitle' => 'Sổ tay chặng học: ' . $unit['title'],
             'currentPath' => '/learn',
             'unit' => $unit,
             'lessons' => $currRepo->lessonsByUnit($unit['id']),

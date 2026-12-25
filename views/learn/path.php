@@ -25,7 +25,7 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
     <div class="flex flex-wrap items-center gap-2 shrink-0">
       <a href="<?= e(url('/placement')) ?>" class="btn-cartoon btn-secondary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">
         <?= engplay_icon('sparkles', 'w-4 h-4 text-[#0284C7] dark:text-[#38BDF8]') ?>
-        <span>Placement Test</span>
+        <span>Kiểm tra đầu vào</span>
       </a>
 
       <form method="POST" action="<?= e(url('/learn/toggle-free-unlock')) ?>">
@@ -51,7 +51,7 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
         <div class="<?= $bannerCls ?> text-white rounded-3xl border-2 px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 text-xs font-extrabold text-sky-100">
-              <span class="px-2.5 py-0.5 rounded-full bg-white/20 whitespace-nowrap num-tabular">Unit <?= (int) $unit['order_index'] ?></span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/20 whitespace-nowrap num-tabular">Chặng <?= (int) $unit['order_index'] ?></span>
               <span class="px-2.5 py-0.5 rounded-full bg-white/20 whitespace-nowrap"><?= e($lv) ?></span>
             </div>
             <h2 class="font-black text-xl sm:text-2xl leading-snug"><?= e($unit['title']) ?></h2>
@@ -60,7 +60,7 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
           <a href="<?= e(url('/units/' . $unit['id'] . '/guidebook')) ?>"
              class="btn-cartoon h-10 px-4 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-white/40 shadow-[0_3px_0_rgba(12,74,110,0.45)] text-white text-xs font-black whitespace-nowrap shrink-0">
             <?= engplay_icon('book', 'w-4 h-4') ?>
-            <span>Sổ tay Unit</span>
+            <span>Sổ tay chặng học</span>
           </a>
         </div>
 
@@ -114,7 +114,7 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
                   <div class="text-sm font-black text-[#0F2942] dark:text-[#F0F9FF] leading-snug"><?= e($lesson['title']) ?></div>
                   <div class="text-[11px] font-bold text-[#476582] dark:text-[#94A3B8] num-tabular">
                     <?php if ($status === 'legendary'): ?>
-                      <span class="text-[#F59E0B]">Legendary</span> · <?= (int) $lesson['best_accuracy'] ?>%
+                      <span class="text-[#F59E0B]">Huyền thoại</span> · <?= (int) $lesson['best_accuracy'] ?>%
                     <?php elseif ($status === 'completed'): ?>
                       <span class="text-[#10B981]">Hoàn thành</span> · <?= (int) $lesson['best_accuracy'] ?>%
                     <?php elseif ($status === 'unlocked'): ?>
@@ -149,7 +149,7 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
                       <?php if ($isCompleted): ?>
                         <a href="<?= e(url('/lesson/' . $lesson['id'] . '?mode=legendary')) ?>" class="btn-cartoon btn-gold w-full h-10 px-4 rounded-2xl text-xs font-black whitespace-nowrap">
                           <?= engplay_icon('crown', 'w-4 h-4') ?>
-                          <span>Thử thách Legendary</span>
+                          <span>Thử thách Huyền thoại</span>
                         </a>
                       <?php endif; ?>
                     </div>

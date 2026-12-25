@@ -12,7 +12,7 @@ $rapidJson = json_encode([
         <?= engplay_icon('arrow-left', 'w-3.5 h-3.5') ?>
         <span>Quay lại Luyện tập</span>
       </a>
-      <h1 class="font-black text-2xl mt-1">Rapid Review — Phản xạ 60 giây</h1>
+      <h1 class="font-black text-2xl mt-1">Phản xạ nhanh 60 giây</h1>
       <p class="text-xs text-sky-100 font-semibold">Hoàn toàn miễn phí, luyện không giới hạn lượt!</p>
     </div>
     <div class="flex items-center gap-2.5">

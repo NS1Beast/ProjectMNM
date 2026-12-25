@@ -12,7 +12,7 @@ $matchJson = json_encode([
         <?= engplay_icon('arrow-left', 'w-3.5 h-3.5') ?>
         <span>Quay lại Luyện tập</span>
       </a>
-      <h1 class="font-black text-2xl mt-1">Match Madness — Ghép cặp tốc độ</h1>
+      <h1 class="font-black text-2xl mt-1">Ghép cặp từ vựng tốc độ</h1>
       <p class="text-xs text-sky-100 font-semibold">Chọn 1 từ bên trái và nghĩa tương ứng bên phải. Miễn phí không giới hạn!</p>
     </div>
     <button type="button" id="match-reset-btn" class="btn-cartoon btn-secondary h-9 px-4 rounded-2xl text-xs font-black whitespace-nowrap">

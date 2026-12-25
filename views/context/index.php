@@ -11,7 +11,7 @@
       <span class="w-8 h-8 rounded-xl ocean-subtle flex items-center justify-center text-[#0284C7] dark:text-[#38BDF8]">
         <?= engplay_icon('chat', 'w-4 h-4') ?>
       </span>
-      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Truyện hội thoại (Stories)</h2>
+      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Truyện hội thoại</h2>
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -48,7 +48,7 @@
       <span class="w-8 h-8 rounded-xl ocean-subtle flex items-center justify-center text-[#0284C7] dark:text-[#38BDF8]">
         <?= engplay_icon('radio', 'w-4 h-4') ?>
       </span>
-      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Podcast / Radio</h2>
+      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Đài phát thanh</h2>
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -66,7 +66,7 @@
               <span class="absolute top-2.5 right-2.5"><?= engplay_cefr_pill((string) ($ep['cefr_level'] ?? 'A2')) ?></span>
             </div>
             <div class="space-y-1">
-              <div class="text-[11px] font-extrabold text-[#0284C7] dark:text-[#38BDF8] num-tabular"><?= e($ep['host'] ?? 'EngPlay Host') ?> · <?= e($ep['duration_label'] ?? '02:00') ?></div>
+              <div class="text-[11px] font-extrabold text-[#0284C7] dark:text-[#38BDF8] num-tabular"><?= e($ep['host'] ?? 'Phát thanh viên EngPlay') ?> · <?= e($ep['duration_label'] ?? '02:00') ?></div>
               <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF] leading-snug"><?= e($ep['title']) ?></h3>
               <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] line-clamp-2"><?= e($ep['description'] ?? '') ?></p>
             </div>
@@ -86,7 +86,7 @@
       <span class="w-8 h-8 rounded-xl ocean-subtle flex items-center justify-center text-[#0284C7] dark:text-[#38BDF8]">
         <?= engplay_icon('compass', 'w-4 h-4') ?>
       </span>
-      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Phiêu lưu tình huống (Adventures)</h2>
+      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Phiêu lưu tình huống</h2>
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
