@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Core\Database;
 use App\Core\Env;
+use App\Core\SupabaseClient;
 use App\Repositories\Contracts\ContextRepositoryInterface;
 use App\Repositories\Contracts\CurriculumRepositoryInterface;
 use App\Repositories\Contracts\CustomDeckRepositoryInterface;
@@ -22,61 +23,123 @@ use App\Repositories\Postgres\PostgresContextRepository;
 use App\Repositories\Postgres\PostgresCurriculumRepository;
 use App\Repositories\Postgres\PostgresCustomDeckRepository;
 use App\Repositories\Postgres\PostgresLearningRepository;
+use App\Repositories\Supabase\SupabaseContextRepository;
+use App\Repositories\Supabase\SupabaseCurriculumRepository;
+use App\Repositories\Supabase\SupabaseCustomDeckRepository;
+use App\Repositories\Supabase\SupabaseLearningRepository;
+use App\Repositories\Supabase\SupabaseSocialRepository;
+use App\Repositories\Supabase\SupabaseUserRepository;
 
 /**
- * Điểm lắp ráp Repository duy nhất.
- * Phần 1: 4 Repository học tập cốt lõi (Curriculum, Learning, CustomDeck, Context) chạy trên PostgreSQL/Supabase.
- * Phần 2 có thể tiếp tục gắn PostgresUserRepository & PostgresSocialRepository tại đây.
+ * Điểm lắp ráp Repository duy nhất của EngPlay.
+ *
+ * Chế độ DB_CONNECTION=auto (mặc định):
+ *  1. 'supabase' (Supabase HTTPS REST API via cURL): tự động bật khi .env có SUPABASE_URL + SUPABASE_SECRET_KEY.
+ *     Chạy ngay trên mọi máy Laragon/Windows mà không cần bật extension pdo_pgsql, kết nối đủ cả 6 Repository.
+ *  2. 'pgsql' (PDO PostgreSQL trực tiếp): bật khi có DATABASE_URL + extension pdo_pgsql.
+ *  3. 'session' (JsonSession): tự động lùi về khi thành viên mới pull repo về mà chưa tạo file .env.
  */
 final class RepositoryFactory
 {
+    public static function driver(): string
+    {
+        $configured = strtolower(trim((string) Env::get('DB_CONNECTION', 'auto')));
+
+        if (in_array($configured, ['session', 'json'], true)) {
+            return 'session';
+        }
+        if (in_array($configured, ['supabase', 'rest'], true)) {
+            return SupabaseClient::isConfigured() ? 'supabase' : 'session';
+        }
+        if (in_array($configured, ['pgsql', 'postgres', 'postgresql'], true)) {
+            return 'pgsql';
+        }
+
+        // Chế độ auto: ưu tiên Supabase HTTPS REST -> PDO PostgreSQL -> JsonSession
+        if (SupabaseClient::isConfigured()) {
+            return 'supabase';
+        }
+        if (Database::isConfigured() && extension_loaded('pdo_pgsql')) {
+            return 'pgsql';
+        }
+        return 'session';
+    }
+
+    public static function useSupabaseRest(): bool
+    {
+        return self::driver() === 'supabase';
+    }
+
     public static function usePostgres(): bool
     {
-        $driver = strtolower(trim((string) Env::get('DB_CONNECTION', 'auto')));
-        if (in_array($driver, ['session', 'json'], true)) {
-            return false;
-        }
-        if (in_array($driver, ['pgsql', 'postgres', 'postgresql', 'supabase'], true)) {
-            return true;
-        }
-        return Database::isConfigured();
+        return self::driver() === 'pgsql';
+    }
+
+    public static function isCloudDriver(): bool
+    {
+        return in_array(self::driver(), ['supabase', 'pgsql'], true);
+    }
+
+    public static function driverLabel(): string
+    {
+        return match (self::driver()) {
+            'supabase' => SupabaseClient::keyMode() === 'publishable'
+                ? 'Supabase Cloud (RLS)'
+                : 'Supabase Cloud',
+            'pgsql' => 'PostgreSQL PDO',
+            default => 'Phiên cục bộ',
+        };
     }
 
     public static function users(): UserRepositoryInterface
     {
-        return new JsonSessionUserRepository();
+        return match (self::driver()) {
+            'supabase' => new SupabaseUserRepository(),
+            default => new JsonSessionUserRepository(),
+        };
     }
 
     public static function curriculum(): CurriculumRepositoryInterface
     {
-        return self::usePostgres()
-            ? new PostgresCurriculumRepository()
-            : new JsonSessionCurriculumRepository();
+        return match (self::driver()) {
+            'supabase' => new SupabaseCurriculumRepository(),
+            'pgsql' => new PostgresCurriculumRepository(),
+            default => new JsonSessionCurriculumRepository(),
+        };
     }
 
     public static function learning(): LearningRepositoryInterface
     {
-        return self::usePostgres()
-            ? new PostgresLearningRepository()
-            : new JsonSessionLearningRepository();
+        return match (self::driver()) {
+            'supabase' => new SupabaseLearningRepository(),
+            'pgsql' => new PostgresLearningRepository(),
+            default => new JsonSessionLearningRepository(),
+        };
     }
 
     public static function customDecks(): CustomDeckRepositoryInterface
     {
-        return self::usePostgres()
-            ? new PostgresCustomDeckRepository()
-            : new JsonSessionCustomDeckRepository();
+        return match (self::driver()) {
+            'supabase' => new SupabaseCustomDeckRepository(),
+            'pgsql' => new PostgresCustomDeckRepository(),
+            default => new JsonSessionCustomDeckRepository(),
+        };
     }
 
     public static function context(): ContextRepositoryInterface
     {
-        return self::usePostgres()
-            ? new PostgresContextRepository()
-            : new JsonSessionContextRepository();
+        return match (self::driver()) {
+            'supabase' => new SupabaseContextRepository(),
+            'pgsql' => new PostgresContextRepository(),
+            default => new JsonSessionContextRepository(),
+        };
     }
 
     public static function social(): SocialRepositoryInterface
     {
-        return new JsonSessionSocialRepository();
+        return match (self::driver()) {
+            'supabase' => new SupabaseSocialRepository(),
+            default => new JsonSessionSocialRepository(),
+        };
     }
 }

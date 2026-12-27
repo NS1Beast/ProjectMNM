@@ -120,7 +120,8 @@ ProjectMNM/
 │   ├── seed.sql                    # Dữ liệu mẫu tiếng Việt đầy đủ cho 20 bảng (ON CONFLICT DO UPDATE)
 │   └── migrate.php                 # Công cụ dòng lệnh tự động tạo 20 bảng & nạp dữ liệu lên Supabase
 ├── config/
-│   └── app.php                     # Cấu hình tập trung: tên ứng dụng, Supabase, CEFR 0–160, SM-2, ngôn ngữ, Giải đấu
+│   ├── app.php                     # Cấu hình tập trung: tên ứng dụng, CEFR 0–160, SM-2, ngôn ngữ, Giải đấu
+│   └── supabase.php                # Cấu hình tập trung cho Supabase (đọc 100% từ .env, không hardcode khóa)
 ├── public/
 │   ├── index.php                   # Front Controller & toàn bộ bảng đăng ký Route
 │   ├── .htaccess                   # Rewrite URL khi Document Root là public/
@@ -135,14 +136,15 @@ ProjectMNM/
 │           ├── context-player.js   # Stories, Radio sync transcript, Adventures branching tree
 │           └── admin.js            # Validator & xem trước JSON payload cho Admin CMS
 ├── app/
-│   ├── Core/                       # Autoloader, Helpers, Router, Request, Response, Auth, Csrf, SessionStore
+│   ├── Core/                       # Autoloader, Env, Database, SupabaseClient, Helpers, Router, Request, Response, Auth, Csrf, SessionStore
 │   ├── Controllers/                # 11 Controllers (Auth, Profile, Placement, Learn, Lesson, Grammar, Practice, Deck, Context, Social, Admin)
 │   ├── Services/                   # Sm2Service, AnswerMatcherService, GamificationService, PlacementService, CsvService
 │   └── Repositories/
 │       ├── Contracts/              # 6 Interface độc lập CSDL (User, Curriculum, Learning, CustomDeck, Context, Social)
-│       ├── Postgres/               # 4 Postgres*Repository cốt lõi (Curriculum, Learning, CustomDeck, Context)
-│       ├── JsonSession/            # Tầng dữ liệu dự phòng / phiên làm việc
-│       └── RepositoryFactory.php   # Điểm lắp ráp Repository duy nhất (tự chuyển sang PostgreSQL khi có DATABASE_URL)
+│       ├── Supabase/               # Trọn bộ 6 Supabase*Repository chạy qua HTTPS REST API (cURL - không cần pdo_pgsql)
+│       ├── Postgres/               # 4 Postgres*Repository chạy qua PDO pgsql trực tiếp
+│       ├── JsonSession/            # Tầng dữ liệu dự phòng khi chưa cấu hình .env
+│       └── RepositoryFactory.php   # Tự động chọn: Supabase Cloud -> PostgreSQL PDO -> Phiên cục bộ
 ├── views/
 │   ├── layouts/                    # app.php (Sidebar + Topbar + Right Rail ngữ cảnh), fullscreen.php, guest.php
 │   ├── partials/                   # icons.php (SVG + Mascot), sidebar, topbar, right-rail, mobile-nav, flash
@@ -153,23 +155,18 @@ ProjectMNM/
 
 ---
 
-## 5. Kết nối Cơ sở dữ liệu Supabase (PostgreSQL — 20 bảng)
+## 5. Kết nối Cơ sở dữ liệu Supabase (Pull về chạy ngay — Publishable Key + RLS)
 
-### Những phần đã hoàn thành ở Phần 1 (Database & Supabase Core)
-1. **Cấu trúc CSDL & Dữ liệu mẫu:** Đã có sẵn `database/schema.sql` & `database/seed.sql` cho trọn bộ **20 bảng** cùng `database/migrate.php`.
-2. **Hạ tầng kết nối:** `app/Core/Env.php` nạp `.env` và `app/Core/Database.php` kết nối `PDO pgsql` (tương thích với cả **Transaction Pooler `:6543`** và **Session Pooler `:5432`** của Supabase).
-3. **4 Repository học tập cốt lõi (`app/Repositories/Postgres/`):**
-   - `PostgresCurriculumRepository`
-   - `PostgresLearningRepository`
-   - `PostgresCustomDeckRepository`
-   - `PostgresContextRepository`
-4. **Xóa số liệu cố định & Việt hóa:** Đã loại bỏ `+ 128` trong `AdminController`, rút động câu hỏi đầu vào từ CSDL trong `PlacementService`, rút động câu luyện nói nhại IPA cùng điểm từ yếu thực tế trong `PracticeController`, và đồng bộ tiếng Việt toàn diện.
+### Cơ chế kết nối an toàn & không cần chạy lệnh
+Dự án áp dụng mô hình **Supabase Publishable Key công khai + Row Level Security (RLS) + Supabase Auth JWT**:
+- `config/supabase.php` chứa sẵn `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) — đây là khóa công khai được Supabase thiết kế để dùng an toàn khi đã bật **RLS** (`database/rls_policies.sql`).
+- `SUPABASE_SECRET_KEY` **tuyệt đối không lưu trong mã nguồn** (nếu cần dùng cục bộ chỉ đặt trong `.env`, đã nằm trong `.gitignore`).
+- **Thành viên mới chỉ cần `git pull` và mở web là tự kết nối ngay tới Supabase Cloud (RLS)** mà không cần tạo `.env`, không cần bật `pdo_pgsql`, không cần chạy bất kỳ lệnh nào!
 
-### Cách cấu hình chạy với Supabase cho thành viên nhóm
-1. Bật extension `pdo_pgsql` và `pgsql` trong `php.ini` của Laragon.
-2. Sao chép `.env.example` thành `.env` và điền `SUPABASE_URL`, các khóa API cùng chuỗi kết nối `DATABASE_URL` (lấy từ nút **Connect → Transaction/Session pooler** trên Supabase Dashboard).
-3. Chạy lệnh khởi tạo tự động 20 bảng & dữ liệu mẫu:
-   ```powershell
-   php database/migrate.php
-   ```
-4. Các thành viên làm Phần 2 tiếp tục bổ sung `PostgresUserRepository`, `PostgresSocialRepository`, đăng nhập OAuth / Supabase Auth và gắn vào `app/Repositories/RepositoryFactory.php`.
+### Bước kích hoạt 1 lần duy nhất cho Nhóm trưởng (trên Supabase Dashboard)
+Để chế độ **Publishable Key + RLS** hoạt động cho mọi thành viên pull về không cần `.env`:
+1. Mở **Supabase Dashboard → SQL Editor → New Query**.
+2. Dán toàn bộ nội dung file [`database/rls_policies.sql`](database/rls_policies.sql) và bấm **Run** (chỉ cần chạy đúng **1 lần duy nhất**).
+3. *(Tùy chọn)* Vào **Authentication → Providers → Email** và tắt **Confirm email** nếu muốn tài khoản đăng ký mới vào học ngay không cần xác minh hộp thư.
+
+> Nếu muốn chạy chế độ cục bộ không cần Internet, tạo `.env` và đặt `DB_CONNECTION=session`. Nếu muốn chạy PDO PostgreSQL trực tiếp, bật `pdo_pgsql` và điền `DATABASE_URL` vào `.env`.

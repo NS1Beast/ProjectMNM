@@ -68,6 +68,12 @@ $isAdmin = ($user['role'] ?? 'learner') === 'admin';
             </span>
           </div>
 
+          <?php $isCloud = \App\Repositories\RepositoryFactory::isCloudDriver(); ?>
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border <?= $isCloud ? 'bg-emerald-50 dark:bg-emerald-950/40 border-[#10B981]/50 text-[#10B981]' : 'bg-[#F0F7FF] dark:bg-[#0B192C] border-[#BAE6FD] dark:border-[#1E3A5F] text-[#476582] dark:text-[#94A3B8]' ?> text-[11px] font-extrabold">
+            <span>Nguồn dữ liệu:</span>
+            <span><?= e(\App\Repositories\RepositoryFactory::driverLabel()) ?></span>
+          </div>
+
           <form method="POST" action="<?= e(url('/switch-role')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="redirect" value="<?= e($currentPath) ?>">

@@ -42,6 +42,9 @@ final class AuthController
             if (Auth::loginById($demoUserId)) {
                 Response::redirect('/learn', 'success', 'Chào mừng trở lại EngPlay!');
             }
+            if (RepositoryFactory::useSupabaseRest() && \App\Core\SupabaseClient::keyMode() === 'publishable') {
+                Response::redirect('/login', 'error', 'Không đọc được hồ sơ qua Publishable Key. Vui lòng chạy file database/rls_policies.sql 1 lần trong Supabase SQL Editor.');
+            }
         }
 
         $email = trim((string) $request->input('email', ''));
@@ -70,13 +73,30 @@ final class AuthController
         $email = strtolower(trim((string) $request->input('email', '')));
         $password = (string) $request->input('password', '');
 
-        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 4) {
-            Response::redirect('/register', 'error', 'Vui lòng nhập họ tên, email hợp lệ và mật khẩu từ 4 ký tự.');
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
+            Response::redirect('/register', 'error', 'Vui lòng nhập họ tên, email hợp lệ và mật khẩu từ 6 ký tự.');
+        }
+
+        // Đăng ký qua Supabase Auth khi kết nối Supabase Cloud (hỗ trợ cả Publishable Key + RLS)
+        if (RepositoryFactory::useSupabaseRest()) {
+            $signup = \App\Core\SupabaseAuth::signUp($email, $password, $name);
+            if (!$signup['ok']) {
+                Response::redirect('/register', 'error', 'Đăng ký thất bại: ' . $signup['error']);
+            }
+            if ($signup['needs_confirm']) {
+                Response::redirect('/login', 'info', 'Đăng ký thành công! Vui lòng mở email để xác nhận tài khoản trước khi đăng nhập (hoặc tắt Confirm Email trong Supabase Auth).');
+            }
+            $profile = Auth::resolveOrCreateProfile($signup['auth_uid'], $email, $name);
+            if ($profile !== null) {
+                $_SESSION['auth_user_id'] = $profile['id'];
+                Response::redirect('/placement', 'success', 'Tạo tài khoản thành công! Hãy làm nhanh bài kiểm tra đầu vào để mở lộ trình phù hợp.');
+            }
+            Response::redirect('/login', 'error', 'Tài khoản đã tạo nhưng chưa thể khởi tạo hồ sơ (hãy chắc chắn đã chạy database/rls_policies.sql trên Supabase).');
         }
 
         $repo = RepositoryFactory::users();
         if ($repo->findByEmail($email) !== null) {
-            Response::redirect('/register', 'error', 'Email này đã tồn tại trong phiên làm việc.');
+            Response::redirect('/register', 'error', 'Email này đã tồn tại.');
         }
 
         $newUser = $repo->create([
@@ -142,6 +162,9 @@ final class AuthController
     {
         SessionStore::reset(true);
         $redirect = (string) $request->input('redirect', '/learn');
+        if (RepositoryFactory::isCloudDriver()) {
+            Response::redirect($redirect, 'info', 'Đang kết nối ' . RepositoryFactory::driverLabel() . ': dữ liệu trên đám mây được giữ an toàn (chỉ làm mới bộ nhớ phiên cục bộ).');
+        }
         Response::redirect($redirect, 'success', 'Đã khôi phục toàn bộ dữ liệu mẫu ban đầu!');
     }
 

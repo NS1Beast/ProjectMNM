@@ -28,6 +28,7 @@ $runSeed = !$onlySchema;
 
 $schemaPath = __DIR__ . '/schema.sql';
 $seedPath = __DIR__ . '/seed.sql';
+$rlsPath = __DIR__ . '/rls_policies.sql';
 
 if (!is_file($schemaPath) || !is_file($seedPath)) {
     fwrite(STDERR, "[LỖI] Không tìm thấy database/schema.sql hoặc database/seed.sql.\n");
@@ -56,6 +57,11 @@ if (Database::isConfigured()) {
             echo "-> Đang thực thi database/schema.sql (20 bảng + indexes)...\n";
             $pdo->exec((string) file_get_contents($schemaPath));
             echo "   [OK] Tạo cấu trúc 20 bảng thành công.\n";
+            if (is_file($rlsPath)) {
+                echo "-> Đang áp dụng database/rls_policies.sql (Row Level Security)...\n";
+                $pdo->exec((string) file_get_contents($rlsPath));
+                echo "   [OK] Đã bật RLS & chính sách bảo mật cho 20 bảng.\n";
+            }
         }
         if ($runSeed) {
             echo "-> Đang thực thi database/seed.sql...\n";
@@ -109,6 +115,11 @@ if ($accessToken !== '' && $projectRef !== '') {
             echo "-> Đang gửi database/schema.sql lên Supabase...\n";
             $runSqlViaApi((string) file_get_contents($schemaPath));
             echo "   [OK] Tạo cấu trúc 20 bảng thành công.\n";
+            if (is_file($rlsPath)) {
+                echo "-> Đang áp dụng database/rls_policies.sql (Row Level Security)...\n";
+                $runSqlViaApi((string) file_get_contents($rlsPath));
+                echo "   [OK] Đã bật RLS & chính sách bảo mật cho 20 bảng.\n";
+            }
         }
         if ($runSeed) {
             echo "-> Đang gửi database/seed.sql lên Supabase...\n";
