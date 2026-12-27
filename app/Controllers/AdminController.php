@@ -20,6 +20,13 @@ final class AdminController
         $socialRepo = RepositoryFactory::social();
         $userRepo = RepositoryFactory::users();
 
+        if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
+            $currRepo->warmCurriculum();
+        }
+        if ($ctxRepo instanceof \App\Repositories\Supabase\SupabaseContextRepository) {
+            $ctxRepo->warmAll();
+        }
+
         $exercises = $currRepo->allExercises();
         usort($exercises, static fn ($a, $b) => ((int) ($b['wrong_rate'] ?? 0)) <=> ((int) ($a['wrong_rate'] ?? 0)));
         $hardestExercises = array_slice($exercises, 0, 5);

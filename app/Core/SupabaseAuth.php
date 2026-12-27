@@ -159,7 +159,12 @@ final class SupabaseAuth
             CURLOPT_CUSTOMREQUEST => $method,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 12,
+            CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_ENCODING => '',
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+            CURLOPT_TCP_NODELAY => 1,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0,
         ];
         if ($body !== null) {
             $headers[] = 'Content-Type: application/json';

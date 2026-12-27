@@ -90,6 +90,11 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
           <div class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Bạn đang tạm ẩn khỏi Bảng xếp hạng</div>
           <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Chuỗi ngày học, điểm XP và Nhiệm vụ hằng ngày của bạn vẫn hoạt động hoàn toàn bình thường.</p>
         </div>
+      <?php elseif (empty($leagueMembers)): ?>
+        <div class="p-8 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-dashed border-[#BAE6FD] dark:border-[#1E3A5F] text-center space-y-2">
+          <div class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Chưa có học viên nào trên bảng xếp hạng tuần này</div>
+          <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Hoàn thành bài học đầu tiên để ghi tên bạn lên bảng xếp hạng nhé!</p>
+        </div>
       <?php else: ?>
         <div class="space-y-2">
           <?php foreach ($leagueMembers as $idx => $m):
@@ -128,14 +133,16 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
   <?php else: ?>
     <!-- TAB 2: BẠN BÈ & NHIỆM VỤ -->
     <div class="grid md:grid-cols-2 gap-5">
-      <?php if ($friendQuest):
-        $fqPct = (int) min(100, round(((int) $friendQuest['current_xp'] / max(1, (int) $friendQuest['target_xp'])) * 100));
-      ?>
-        <section class="rounded-3xl ocean-surface p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Nhiệm vụ đồng đội tuần này</h2>
+      <section class="rounded-3xl ocean-surface p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Nhiệm vụ đồng đội tuần này</h2>
+          <?php if ($friendQuest): ?>
             <span class="px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#7DD3FC] text-xs font-black num-tabular whitespace-nowrap">Còn <?= (int) $friendQuest['days_left'] ?> ngày</span>
-          </div>
+          <?php endif; ?>
+        </div>
+        <?php if ($friendQuest):
+          $fqPct = (int) min(100, round(((int) $friendQuest['current_xp'] / max(1, (int) $friendQuest['target_xp'])) * 100));
+        ?>
           <div class="p-4 rounded-2xl ocean-subtle space-y-3">
             <div class="flex items-center gap-2.5">
               <span class="w-10 h-10 rounded-full bg-white dark:bg-[#12263F] border-2 border-[#0284C7] flex items-center justify-center text-xl shrink-0"><?= $friendQuest['partner_avatar'] ?></span>
@@ -154,8 +161,13 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
             </div>
             <div class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Phần thưởng: <?= e($friendQuest['reward']) ?></div>
           </div>
-        </section>
-      <?php endif; ?>
+        <?php else: ?>
+          <div class="p-6 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-dashed border-[#BAE6FD] dark:border-[#1E3A5F] text-center space-y-1.5">
+            <div class="text-sm font-black text-[#0F2942] dark:text-[#F0F9FF]">Chưa có nhiệm vụ đồng đội</div>
+            <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Kết bạn với một học viên ở khung bên cạnh để tự động ghép cặp nhiệm vụ tuần cùng nhau.</p>
+          </div>
+        <?php endif; ?>
+      </section>
 
       <section class="rounded-3xl ocean-surface p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
@@ -163,6 +175,23 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
           <span class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Giữ chuỗi cùng bạn</span>
         </div>
 
+        <?php if (count($friends) < 5): ?>
+          <form method="POST" action="<?= e(url('/social/friends/add')) ?>" class="flex items-center gap-2">
+            <?= csrf_field() ?>
+            <input type="email" name="friend_email" required placeholder="Nhập email bạn học để kết bạn..."
+                   class="flex-1 min-w-0 h-9 px-3 rounded-2xl ocean-input text-xs font-bold">
+            <button type="submit" class="btn-cartoon btn-primary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap shrink-0">
+              Kết bạn
+            </button>
+          </form>
+        <?php endif; ?>
+
+        <?php if (empty($friends)): ?>
+          <div class="p-6 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-dashed border-[#BAE6FD] dark:border-[#1E3A5F] text-center space-y-1.5">
+            <div class="text-sm font-black text-[#0F2942] dark:text-[#F0F9FF]">Chưa có bạn đồng hành nào</div>
+            <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Nhập email của bạn bè trong nhóm để cùng giữ chuỗi ngày học và nhắc nhau mỗi ngày.</p>
+          </div>
+        <?php else: ?>
         <div class="space-y-2.5">
           <?php foreach ($friends as $fr): ?>
             <div class="p-3 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] flex items-center justify-between gap-2">
@@ -197,6 +226,7 @@ $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
             </div>
           <?php endforeach; ?>
         </div>
+        <?php endif; ?>
       </section>
     </div>
 

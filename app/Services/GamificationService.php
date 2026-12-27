@@ -67,13 +67,15 @@ final class GamificationService
         }
 
         // Cập nhật điểm tiến độ CEFR nội bộ (0–160) tăng nhẹ theo XP & độ chính xác
-        $cefrScore = (int) ($user['cefr_score'] ?? 20);
+        $cefrScore = (int) ($user['cefr_score'] ?? 0);
         $cefrGain = $accuracy !== null && $accuracy >= 80 ? 2 : ($xpEarned >= 15 ? 1 : 0);
         $cefrScore = min(160, $cefrScore + $cefrGain);
         $cefrBand = cefr_from_score($cefrScore);
 
         // Cập nhật Daily Quests (đo theo phút học, số thẻ SRS, độ chính xác)
-        $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
+        $quests = is_array($user['daily_quests'] ?? null) && $user['daily_quests'] !== []
+            ? $user['daily_quests']
+            : app_config('default_daily_quests', []);
         foreach ($quests as &$quest) {
             $type = $quest['metric'] ?? '';
             if ($type === 'study_minutes' && $studyMinutes > 0) {
@@ -89,15 +91,16 @@ final class GamificationService
         }
         unset($quest);
 
-        // Cập nhật biểu đồ kỹ năng
-        $skills = is_array($user['skills'] ?? null) ? $user['skills'] : [
-            'vocabulary' => 60,
-            'grammar' => 55,
-            'listening' => 50,
-            'reading' => 65,
-            'pronunciation' => 45,
-        ];
-        if (isset($skills[$skillKey])) {
+        // Cập nhật biểu đồ 5 kỹ năng từ dữ liệu thật (khởi đầu 0% nếu chưa có)
+        $defaultSkills = app_config('default_skills', [
+            'vocabulary' => 0,
+            'grammar' => 0,
+            'listening' => 0,
+            'reading' => 0,
+            'pronunciation' => 0,
+        ]);
+        $skills = is_array($user['skills'] ?? null) ? array_merge($defaultSkills, $user['skills']) : $defaultSkills;
+        if (array_key_exists($skillKey, $skills)) {
             $skills[$skillKey] = min(100, ((int) $skills[$skillKey]) + ($accuracy === null || $accuracy >= 70 ? 2 : 1));
         }
 
@@ -123,24 +126,9 @@ final class GamificationService
             'unlocked_suits' => $unlockedSuits,
         ]);
 
-        // Đồng bộ XP vào Bảng xếp hạng tuần & Friend Quest
-        $socialRepo = RepositoryFactory::social();
-        $social = $socialRepo->getSocialState();
-        if (isset($social['league_members']) && is_array($social['league_members'])) {
-            foreach ($social['league_members'] as &$member) {
-                if (($member['user_id'] ?? '') === $userId) {
-                    $member['weekly_xp'] = $weeklyXp;
-                }
-            }
-            unset($member);
-        }
-        if (isset($social['friend_quest']['current_xp'])) {
-            $social['friend_quest']['current_xp'] = min(
-                (int) ($social['friend_quest']['target_xp'] ?? 500),
-                ((int) $social['friend_quest']['current_xp']) + $xpEarned
-            );
-        }
-        $socialRepo->saveSocialState($social);
+        // Cộng tiến độ Nhiệm vụ đồng đội thật trong bảng public.friend_quests (nếu đang ghép cặp)
+        RepositoryFactory::social()->addFriendQuestXp($userId, $xpEarned);
+        \App\Repositories\Supabase\SupabaseSocialRepository::clearLeaderboardCache();
 
         return [
             'xp_earned' => $xpEarned,

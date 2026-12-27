@@ -4,16 +4,80 @@ declare(strict_types=1);
 
 namespace App\Repositories\Supabase;
 
+use App\Core\Cache;
 use App\Core\SupabaseClient;
 use App\Repositories\Contracts\LearningRepositoryInterface;
 
 final class SupabaseLearningRepository implements LearningRepositoryInterface
 {
+    private const SHARED_TTL = 300;
+    private const USER_TTL = 60;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)
     {
         $this->client = $client ?? new SupabaseClient();
+    }
+
+    /**
+     * Tải song song toàn bộ bảng cần cho /practice Hub chỉ trong 1 vòng mạng (curl_multi).
+     */
+    public function warmPracticeHub(string $userId): void
+    {
+        $batch = [];
+        if (Cache::sessionGet('mistakes.' . $userId) === null) {
+            $batch['mistakes'] = [
+                'table' => 'user_mistakes',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'updated_at.desc,id.asc'],
+            ];
+        }
+        if (Cache::sessionGet('srs.' . $userId) === null) {
+            $batch['srs'] = [
+                'table' => 'srs_cards',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'next_review_at.asc,id.asc'],
+            ];
+        }
+        if (!Cache::has('learn.system_vocab')) {
+            $batch['system_vocab'] = ['table' => 'system_vocab', 'query' => ['order' => 'id.asc']];
+        }
+        if (!Cache::has('learn.dictation')) {
+            $batch['dictation'] = ['table' => 'dictation_tracks', 'query' => ['order' => 'id.asc']];
+        }
+        if (!Cache::has('learn.reading')) {
+            $batch['reading'] = ['table' => 'reading_passages', 'query' => ['order' => 'id.asc']];
+        }
+        if (!Cache::has('learn.ipa')) {
+            $batch['ipa'] = ['table' => 'ipa_chart', 'query' => ['order' => 'order_index.asc,id.asc']];
+        }
+
+        if ($batch === []) {
+            return;
+        }
+
+        $res = $this->client->selectMany($batch);
+        if (isset($res['mistakes'])) {
+            Cache::sessionSet('mistakes.' . $userId, array_map([$this, 'hydrateMistake'], $res['mistakes']), self::USER_TTL);
+        }
+        if (isset($res['srs'])) {
+            Cache::sessionSet('srs.' . $userId, array_map([$this, 'hydrateSrsCard'], $res['srs']), self::USER_TTL);
+        }
+        if (isset($res['system_vocab'])) {
+            Cache::set('learn.system_vocab', array_map([$this, 'hydrateSystemVocab'], $res['system_vocab']), self::SHARED_TTL);
+        }
+        if (isset($res['dictation'])) {
+            Cache::set('learn.dictation', $res['dictation'], self::SHARED_TTL);
+        }
+        if (isset($res['reading'])) {
+            Cache::set('learn.reading', array_map([$this, 'hydrateReadingPassage'], $res['reading']), self::SHARED_TTL);
+        }
+        if (isset($res['ipa'])) {
+            $ipaRows = $res['ipa'];
+            foreach ($ipaRows as &$row) {
+                $row['order_index'] = (int) ($row['order_index'] ?? 1);
+            }
+            unset($row);
+            Cache::set('learn.ipa', $ipaRows, self::SHARED_TTL);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -22,11 +86,13 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
 
     public function progressForUser(string $userId): array
     {
-        $rows = $this->client->select('user_progress', [
-            'user_id' => SupabaseClient::eq($userId),
-            'order' => 'updated_at.asc',
-        ]);
-        return array_map([$this, 'hydrateProgress'], $rows);
+        return Cache::sessionRemember('progress.' . $userId, self::USER_TTL, function () use ($userId): array {
+            $rows = $this->client->select('user_progress', [
+                'user_id' => SupabaseClient::eq($userId),
+                'order' => 'updated_at.asc',
+            ]);
+            return array_map([$this, 'hydrateProgress'], $rows);
+        });
     }
 
     public function upsertLessonProgress(string $userId, string $lessonId, array $data): array
@@ -62,6 +128,7 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             'updated_at' => (string) $merged['updated_at'],
         ], 'user_id,lesson_id');
 
+        Cache::sessionForget('progress.' . $userId);
         return $this->hydrateProgress($row);
     }
 
@@ -71,15 +138,18 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
 
     public function mistakesForUser(string $userId, bool $onlyUnresolved = false): array
     {
-        $query = [
-            'user_id' => SupabaseClient::eq($userId),
-            'order' => 'updated_at.desc,id.asc',
-        ];
-        if ($onlyUnresolved) {
-            $query['resolved'] = 'eq.false';
+        $all = Cache::sessionRemember('mistakes.' . $userId, self::USER_TTL, function () use ($userId): array {
+            $rows = $this->client->select('user_mistakes', [
+                'user_id' => SupabaseClient::eq($userId),
+                'order' => 'updated_at.desc,id.asc',
+            ]);
+            return array_map([$this, 'hydrateMistake'], $rows);
+        });
+
+        if (!$onlyUnresolved) {
+            return $all;
         }
-        $rows = $this->client->select('user_mistakes', $query);
-        return array_map([$this, 'hydrateMistake'], $rows);
+        return array_values(array_filter($all, static fn (array $m): bool => empty($m['resolved'])));
     }
 
     public function recordMistake(string $userId, string $exerciseId, string $submittedAnswer): array
@@ -100,6 +170,7 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
                 'resolved_at' => null,
                 'updated_at' => $now,
             ]);
+            Cache::sessionForget('mistakes.' . $userId);
             return $updated !== null ? $this->hydrateMistake($updated) : $this->hydrateMistake($existing);
         }
 
@@ -114,6 +185,7 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+        Cache::sessionForget('mistakes.' . $userId);
         return $this->hydrateMistake($row);
     }
 
@@ -127,6 +199,9 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             'resolved_at' => $now,
             'updated_at' => $now,
         ]);
+        if ($row !== null && !empty($row['user_id'])) {
+            Cache::sessionForget('mistakes.' . $row['user_id']);
+        }
         return $row !== null ? $this->hydrateMistake($row) : null;
     }
 
@@ -136,14 +211,20 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
 
     public function allSystemVocab(): array
     {
-        $rows = $this->client->select('system_vocab', ['order' => 'id.asc']);
-        return array_map([$this, 'hydrateSystemVocab'], $rows);
+        return Cache::remember('learn.system_vocab', self::SHARED_TTL, function (): array {
+            $rows = $this->client->select('system_vocab', ['order' => 'id.asc']);
+            return array_map([$this, 'hydrateSystemVocab'], $rows);
+        });
     }
 
     public function findSystemVocab(string $id): ?array
     {
-        $row = $this->client->findOne('system_vocab', ['id' => SupabaseClient::eq($id)]);
-        return $row !== null ? $this->hydrateSystemVocab($row) : null;
+        foreach ($this->allSystemVocab() as $item) {
+            if (($item['id'] ?? '') === $id) {
+                return $item;
+            }
+        }
+        return null;
     }
 
     public function createSystemVocab(array $data): array
@@ -161,6 +242,7 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             'audio_url' => (string) ($data['audio_url'] ?? ''),
             'tags' => is_array($data['tags'] ?? null) ? array_values($data['tags']) : [],
         ]);
+        Cache::forget('learn.system_vocab');
         return $this->hydrateSystemVocab($row);
     }
 
@@ -170,27 +252,40 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
 
     public function srsCardsForUser(string $userId): array
     {
-        $rows = $this->client->select('srs_cards', [
-            'user_id' => SupabaseClient::eq($userId),
-            'order' => 'next_review_at.asc,id.asc',
-        ]);
-        return array_map([$this, 'hydrateSrsCard'], $rows);
+        return Cache::sessionRemember('srs.' . $userId, self::USER_TTL, function () use ($userId): array {
+            $rows = $this->client->select('srs_cards', [
+                'user_id' => SupabaseClient::eq($userId),
+                'order' => 'next_review_at.asc,id.asc',
+            ]);
+            return array_map([$this, 'hydrateSrsCard'], $rows);
+        });
     }
 
     public function findSrsCard(string $id): ?array
     {
+        $uid = $_SESSION['auth_user_id'] ?? null;
+        if (is_string($uid) && $uid !== '') {
+            $cached = Cache::sessionGet('srs.' . $uid);
+            if (is_array($cached)) {
+                foreach ($cached as $c) {
+                    if (($c['id'] ?? '') === $id) {
+                        return $c;
+                    }
+                }
+            }
+        }
         $row = $this->client->findOne('srs_cards', ['id' => SupabaseClient::eq($id)]);
         return $row !== null ? $this->hydrateSrsCard($row) : null;
     }
 
     public function findSrsBySource(string $userId, string $sourceType, string $sourceId): ?array
     {
-        $row = $this->client->findOne('srs_cards', [
-            'user_id' => SupabaseClient::eq($userId),
-            'source_type' => SupabaseClient::eq($sourceType),
-            'source_id' => SupabaseClient::eq($sourceId),
-        ]);
-        return $row !== null ? $this->hydrateSrsCard($row) : null;
+        foreach ($this->srsCardsForUser($userId) as $c) {
+            if (($c['source_type'] ?? '') === $sourceType && ($c['source_id'] ?? '') === $sourceId) {
+                return $c;
+            }
+        }
+        return null;
     }
 
     public function upsertSrsCard(array $card): array
@@ -198,10 +293,11 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
         $deckId = isset($card['deck_id']) && $card['deck_id'] !== '' ? (string) $card['deck_id'] : null;
         $lastRating = isset($card['last_rating']) && $card['last_rating'] !== '' ? (string) $card['last_rating'] : null;
         $lastReviewedAt = isset($card['last_reviewed_at']) && $card['last_reviewed_at'] !== '' ? (string) $card['last_reviewed_at'] : null;
+        $userId = (string) ($card['user_id'] ?? '');
 
         $row = $this->client->upsert('srs_cards', [
             'id' => (string) ($card['id'] ?? id_generate('srs')),
-            'user_id' => (string) ($card['user_id'] ?? ''),
+            'user_id' => $userId,
             'source_type' => (string) ($card['source_type'] ?? 'system_vocab'),
             'source_id' => (string) ($card['source_id'] ?? ''),
             'deck_id' => $deckId,
@@ -223,6 +319,9 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             'next_review_at' => (string) ($card['next_review_at'] ?? now_iso()),
         ], 'id');
 
+        if ($userId !== '') {
+            Cache::sessionForget('srs.' . $userId);
+        }
         return $this->hydrateSrsCard($row);
     }
 
@@ -232,6 +331,7 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             'user_id' => SupabaseClient::eq($userId),
             'deck_id' => SupabaseClient::eq($deckId),
         ]);
+        Cache::sessionForget('srs.' . $userId);
     }
 
     // -------------------------------------------------------------------------
@@ -240,29 +340,39 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
 
     public function allReadingPassages(): array
     {
-        $rows = $this->client->select('reading_passages', ['order' => 'id.asc']);
-        return array_map([$this, 'hydrateReadingPassage'], $rows);
+        return Cache::remember('learn.reading', self::SHARED_TTL, function (): array {
+            $rows = $this->client->select('reading_passages', ['order' => 'id.asc']);
+            return array_map([$this, 'hydrateReadingPassage'], $rows);
+        });
     }
 
     public function findReadingPassage(string $id): ?array
     {
-        $row = $this->client->findOne('reading_passages', ['id' => SupabaseClient::eq($id)]);
-        return $row !== null ? $this->hydrateReadingPassage($row) : null;
+        foreach ($this->allReadingPassages() as $item) {
+            if (($item['id'] ?? '') === $id) {
+                return $item;
+            }
+        }
+        return null;
     }
 
     public function allDictationTracks(): array
     {
-        return $this->client->select('dictation_tracks', ['order' => 'id.asc']);
+        return Cache::remember('learn.dictation', self::SHARED_TTL, function (): array {
+            return $this->client->select('dictation_tracks', ['order' => 'id.asc']);
+        });
     }
 
     public function allIpaChart(): array
     {
-        $rows = $this->client->select('ipa_chart', ['order' => 'order_index.asc,id.asc']);
-        foreach ($rows as &$row) {
-            $row['order_index'] = (int) ($row['order_index'] ?? 1);
-        }
-        unset($row);
-        return $rows;
+        return Cache::remember('learn.ipa', self::SHARED_TTL, function (): array {
+            $rows = $this->client->select('ipa_chart', ['order' => 'order_index.asc,id.asc']);
+            foreach ($rows as &$row) {
+                $row['order_index'] = (int) ($row['order_index'] ?? 1);
+            }
+            unset($row);
+            return $rows;
+        });
     }
 
     // -------------------------------------------------------------------------

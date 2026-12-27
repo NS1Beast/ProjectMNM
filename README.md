@@ -2,7 +2,7 @@
 
 **EngPlay** là nền tảng học tiếng Anh giao tiếp đa kỹ năng (**A1–B2**) kết hợp tính năng trọng tâm **Tự tạo bộ từ vựng cá nhân cho MỌI ngôn ngữ** (Tiếng Anh, Hàn, Nhật, Trung, Pháp, Đức, Ả Rập RTL, hoặc bất kỳ ngôn ngữ nào người dùng tự nhập).
 
-- **Trạng thái hiện tại:** Đã hoàn thiện toàn bộ khung MVC, nghiệp vụ 8 module (A–H), giao diện **Ocean Cartoon (Xanh Biển – Trắng + Dark Mode)** và dữ liệu mẫu chạy trên `$_SESSION` qua **Repository Pattern** — sẵn sàng cho nhóm kết nối **Supabase (PostgreSQL + Auth/Google OAuth + Storage)**.
+- **Trạng thái hiện tại:** Đã hoàn thiện toàn bộ khung MVC, nghiệp vụ 8 module (A–H), giao diện **Ocean Cartoon (Xanh Biển – Trắng + Dark Mode)** và kết nối 100% dữ liệu thật trên **Supabase Cloud (PostgreSQL + Supabase Auth JWT + Row Level Security)** — đã loại bỏ hoàn toàn dữ liệu ảo, bot giả và `JsonSession`.
 - **Nguyên tắc sản phẩm:** Miễn phí 100%, không trừ tim khi làm sai, không quảng cáo/cửa hàng trả phí, không phụ thuộc API AI trả phí.
 
 ---
@@ -10,7 +10,8 @@
 ## 1. Công nghệ & Kiến trúc
 
 - **Backend:** PHP 8.3 thuần (`strict_types=1`), kiến trúc **MVC gọn nhẹ** + PSR-4 Autoloader tự viết (không cần Composer hay bước build).
-- **Lưu trữ hiện tại:** **Repository Pattern** (`app/Repositories/Contracts/` + `app/Repositories/JsonSession/`), nạp 20 file dữ liệu mẫu `storage/seed/*.json` (chuẩn `snake_case`, ISO-8601, `payload` JSON tương thích `JSONB` PostgreSQL) vào `$_SESSION['engplay_db']`.
+- **Cơ sở dữ liệu:** **Supabase PostgreSQL** (21 bảng chuẩn hóa + `leaderboard_view` + 2 hàm RPC `SECURITY DEFINER` + Row Level Security) qua **Repository Pattern** (`app/Repositories/Contracts/` + 6 `Supabase*Repository` dùng PHP cURL HTTPS REST API — không cần cài `pdo_pgsql`).
+- **Xác thực:** **Supabase Auth** (đăng ký / đăng nhập Email + Password cấp JWT cho RLS; sẵn sàng gắn Google OAuth).
 - **Frontend:** Tailwind CSS Play CDN (v3, `darkMode: 'class'`), CSS variables trong `public/assets/css/app.css`, Vanilla JS (ES6), duy nhất 1 font **`Nunito`**, bộ icon SVG duotone (`views/partials/icons.php`).
 - **Âm thanh & Giọng nói:** Web Audio API (hiệu ứng đúng/sai/hoàn thành), Web Speech API `speechSynthesis` (hỗ trợ tốc độ `0.75x–1.25x`, tự fallback khi chưa có file MP3 `audio_url`), và `MediaRecorder` API (thu âm luyện Shadowing trực tiếp trên trình duyệt).
 
@@ -19,7 +20,7 @@
 ## 2. Hướng dẫn chạy nhanh (Dành cho thành viên nhóm)
 
 ### Yêu cầu
-- **PHP 8.3+** (khuyến nghị cài **Laragon** trên Windows). Không cần cài Node.js hay Composer.
+- **PHP 8.3+** có extension `curl` (mặc định bật sẵn trong **Laragon** trên Windows). Không cần cài Node.js, Composer hay `pdo_pgsql`.
 
 ### Cách 1: Chạy nhanh bằng dòng lệnh PHP (khuyên dùng khi dev)
 Mở terminal tại thư mục gốc dự án và chạy:
@@ -32,17 +33,12 @@ Sau đó mở trình duyệt tại: **http://127.0.0.1:8088/**
 - Copy/clone dự án vào thư mục web của Laragon (hoặc cấu hình Virtual Host).
 - Dự án có sẵn `.htaccess` ở cả thư mục gốc lẫn `public/` nên chạy ổn định dù Document Root trỏ vào `ProjectMNM/` hay `ProjectMNM/public/`.
 
-### Tài khoản demo có sẵn
-Bạn có thể bấm nút **Đăng nhập nhanh** trên trang chủ / `/login`, hoặc đăng nhập thủ công:
-
-| Vai trò | Email | Mật khẩu | Ghi chú |
-| :--- | :--- | :--- | :--- |
-| **Học viên** | `learner@engplay.local` | `123456` | Trình độ A2, có sẵn Streak, SRS & 2 bộ từ cá nhân (Hàn & Anh công sở) |
-| **Admin CMS** | `admin@engplay.local` | `123456` | Truy cập đầy đủ khu vực quản trị `/admin` |
-
-> **Mẹo test nhanh:** Trên thanh Topbar góc phải có nút **`Dev`** mở menu chứa 2 tiện ích:
-> 1. **Đổi sang Admin / Học viên** (không cần đăng xuất).
-> 2. **Khôi phục dữ liệu mẫu** (reset toàn bộ dữ liệu trong `$_SESSION` về trạng thái seed gốc).
+### Đăng ký & Phân quyền Quản trị
+- Học viên tự đăng ký tài khoản thật ngay tại `/register` (dữ liệu lưu trực tiếp lên Supabase Auth + `public.users`).
+- Để cấp quyền Quản trị viên (Admin CMS `/admin`) cho một tài khoản thật, chạy câu lệnh sau trong **Supabase SQL Editor**:
+  ```sql
+  UPDATE public.users SET role = 'admin' WHERE email = 'email_cua_ban@example.com';
+  ```
 
 ---
 
@@ -116,19 +112,21 @@ ProjectMNM/
 ├── .env.example                    # Mẫu cấu hình biến môi trường kết nối Supabase / PostgreSQL
 ├── .gitignore                      # Loại trừ .env và các tệp cấu hình cá nhân khỏi Git
 ├── database/
-│   ├── schema.sql                  # DDL khởi tạo 20 bảng PostgreSQL / Supabase + khóa ngoại & chỉ mục
-│   ├── seed.sql                    # Dữ liệu mẫu tiếng Việt đầy đủ cho 20 bảng (ON CONFLICT DO UPDATE)
-│   └── migrate.php                 # Công cụ dòng lệnh tự động tạo 20 bảng & nạp dữ liệu lên Supabase
+│   ├── schema.sql                  # DDL khởi tạo 21 bảng chuẩn hóa + leaderboard_view + 2 RPC & chỉ mục
+│   ├── rls_policies.sql            # Row Level Security (RLS) cho 21 bảng + quyền View/RPC
+│   ├── upgrade_v2_real_db.sql      # Migration 1 lần duy nhất nâng cấp DB hiện tại lên chuẩn v2 sạch dữ liệu ảo
+│   ├── seed.sql                    # Dữ liệu giáo trình thật (11 bảng nội dung học tập, không chứa user/bot ảo)
+│   └── migrate.php                 # Công cụ dòng lệnh khởi tạo schema, RLS & seed lên Supabase
 ├── config/
 │   ├── app.php                     # Cấu hình tập trung: tên ứng dụng, CEFR 0–160, SM-2, ngôn ngữ, Giải đấu
-│   └── supabase.php                # Cấu hình tập trung cho Supabase (đọc 100% từ .env, không hardcode khóa)
+│   └── supabase.php                # Cấu hình Supabase (Publishable Key công khai + RLS; Secret Key chỉ đọc từ .env)
 ├── public/
 │   ├── index.php                   # Front Controller & toàn bộ bảng đăng ký Route
 │   ├── .htaccess                   # Rewrite URL khi Document Root là public/
 │   └── assets/
 │       ├── css/app.css             # Biến màu Ocean Day / Ocean Night, nút 3D cartoon, flip 3D
 │       └── js/
-│           ├── app.js              # Dark Mode, Dev popover, Web Audio SFX, TTS, Toast, postJson
+│           ├── app.js              # Dark Mode, Web Audio SFX, TTS, Toast, postJson
 │           ├── lesson-player.js    # Engine 5 dạng bài tập, bình luận & báo lỗi đáp án
 │           ├── srs-engine.js       # Thẻ lật 3D SM-2 & phím tắt Space / 1-4
 │           ├── practice.js         # Mistakes, Dictation diff, Reading 1-tap, Shadowing, Rapid, Match
@@ -136,21 +134,18 @@ ProjectMNM/
 │           ├── context-player.js   # Stories, Radio sync transcript, Adventures branching tree
 │           └── admin.js            # Validator & xem trước JSON payload cho Admin CMS
 ├── app/
-│   ├── Core/                       # Autoloader, Env, Database, SupabaseClient, Helpers, Router, Request, Response, Auth, Csrf, SessionStore
+│   ├── Core/                       # Autoloader, Env, Database, SupabaseClient, SupabaseAuth, Helpers, Router, Request, Response, Auth, Csrf
 │   ├── Controllers/                # 11 Controllers (Auth, Profile, Placement, Learn, Lesson, Grammar, Practice, Deck, Context, Social, Admin)
 │   ├── Services/                   # Sm2Service, AnswerMatcherService, GamificationService, PlacementService, CsvService
 │   └── Repositories/
 │       ├── Contracts/              # 6 Interface độc lập CSDL (User, Curriculum, Learning, CustomDeck, Context, Social)
 │       ├── Supabase/               # Trọn bộ 6 Supabase*Repository chạy qua HTTPS REST API (cURL - không cần pdo_pgsql)
-│       ├── Postgres/               # 4 Postgres*Repository chạy qua PDO pgsql trực tiếp
-│       ├── JsonSession/            # Tầng dữ liệu dự phòng khi chưa cấu hình .env
-│       └── RepositoryFactory.php   # Tự động chọn: Supabase Cloud -> PostgreSQL PDO -> Phiên cục bộ
-├── views/
-│   ├── layouts/                    # app.php (Sidebar + Topbar + Right Rail ngữ cảnh), fullscreen.php, guest.php
-│   ├── partials/                   # icons.php (SVG + Mascot), sidebar, topbar, right-rail, mobile-nav, flash
-│   └── <module>/                   # Toàn bộ view PHP cho từng màn hình (auth, learn, lesson, grammar, practice, vocab, context, social, profile, admin)
-└── storage/
-    └── seed/                       # 20 file dữ liệu mẫu JSON chuẩn snake_case khớp PostgreSQL
+│       ├── Postgres/               # 4 Postgres*Repository chạy qua PDO pgsql trực tiếp (tùy chọn)
+│       └── RepositoryFactory.php   # Kết nối Supabase Cloud (mặc định) hoặc PostgreSQL PDO
+└── views/
+    ├── layouts/                    # app.php (Sidebar + Topbar + Right Rail ngữ cảnh), fullscreen.php, guest.php
+    ├── partials/                   # icons.php (SVG + Mascot), sidebar, topbar, right-rail, mobile-nav, flash
+    └── <module>/                   # Toàn bộ view PHP cho từng màn hình (auth, learn, lesson, grammar, practice, vocab, context, social, profile, admin)
 ```
 
 ---
@@ -159,14 +154,11 @@ ProjectMNM/
 
 ### Cơ chế kết nối an toàn & không cần chạy lệnh
 Dự án áp dụng mô hình **Supabase Publishable Key công khai + Row Level Security (RLS) + Supabase Auth JWT**:
-- `config/supabase.php` chứa sẵn `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) — đây là khóa công khai được Supabase thiết kế để dùng an toàn khi đã bật **RLS** (`database/rls_policies.sql`).
-- `SUPABASE_SECRET_KEY` **tuyệt đối không lưu trong mã nguồn** (nếu cần dùng cục bộ chỉ đặt trong `.env`, đã nằm trong `.gitignore`).
+- `config/supabase.php` chứa sẵn `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) — khóa công khai an toàn khi bật **RLS** (`database/rls_policies.sql`).
+- `SUPABASE_SECRET_KEY` **tuyệt đối không lưu trong mã nguồn** (nếu cần chạy script quản trị cục bộ chỉ đặt trong `.env`, đã nằm trong `.gitignore`).
 - **Thành viên mới chỉ cần `git pull` và mở web là tự kết nối ngay tới Supabase Cloud (RLS)** mà không cần tạo `.env`, không cần bật `pdo_pgsql`, không cần chạy bất kỳ lệnh nào!
 
-### Bước kích hoạt 1 lần duy nhất cho Nhóm trưởng (trên Supabase Dashboard)
-Để chế độ **Publishable Key + RLS** hoạt động cho mọi thành viên pull về không cần `.env`:
+### Bước nâng cấp Database 1 lần duy nhất cho Nhóm trưởng (trên Supabase Dashboard)
 1. Mở **Supabase Dashboard → SQL Editor → New Query**.
-2. Dán toàn bộ nội dung file [`database/rls_policies.sql`](database/rls_policies.sql) và bấm **Run** (chỉ cần chạy đúng **1 lần duy nhất**).
+2. Dán toàn bộ nội dung file [`database/upgrade_v2_real_db.sql`](database/upgrade_v2_real_db.sql) và bấm **Run** (chỉ cần chạy đúng **1 lần duy nhất** để hoàn tất nâng cấp 21 bảng chuẩn hóa, `leaderboard_view`, `friendships`, `friend_quests` và RLS).
 3. *(Tùy chọn)* Vào **Authentication → Providers → Email** và tắt **Confirm email** nếu muốn tài khoản đăng ký mới vào học ngay không cần xác minh hộp thư.
-
-> Nếu muốn chạy chế độ cục bộ không cần Internet, tạo `.env` và đặt `DB_CONNECTION=session`. Nếu muốn chạy PDO PostgreSQL trực tiếp, bật `pdo_pgsql` và điền `DATABASE_URL` vào `.env`.

@@ -83,7 +83,7 @@ $skillLabels = [
       <h2 class="font-black text-base sm:text-lg text-[#0F2942] dark:text-[#F0F9FF]">Biểu đồ 5 kỹ năng</h2>
       <div class="space-y-3">
         <?php foreach ($skillLabels as $key => $meta):
-          $val = (int) ($skills[$key] ?? 50);
+          $val = (int) ($skills[$key] ?? 0);
         ?>
           <div>
             <div class="flex justify-between text-xs font-extrabold mb-1">

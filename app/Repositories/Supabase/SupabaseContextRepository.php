@@ -4,16 +4,45 @@ declare(strict_types=1);
 
 namespace App\Repositories\Supabase;
 
+use App\Core\Cache;
 use App\Core\SupabaseClient;
 use App\Repositories\Contracts\ContextRepositoryInterface;
 
 final class SupabaseContextRepository implements ContextRepositoryInterface
 {
+    private const TTL = 300;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)
     {
         $this->client = $client ?? new SupabaseClient();
+    }
+
+    public function warmAll(): void
+    {
+        $batch = [];
+        if (!Cache::has('ctx.stories')) {
+            $batch['stories'] = ['table' => 'stories', 'query' => ['order' => 'id.asc']];
+        }
+        if (!Cache::has('ctx.radios')) {
+            $batch['radios'] = ['table' => 'radio_episodes', 'query' => ['order' => 'id.asc']];
+        }
+        if (!Cache::has('ctx.adventures')) {
+            $batch['adventures'] = ['table' => 'adventures', 'query' => ['order' => 'id.asc']];
+        }
+        if ($batch === []) {
+            return;
+        }
+        $res = $this->client->selectMany($batch);
+        if (isset($res['stories'])) {
+            Cache::set('ctx.stories', array_map([$this, 'hydrateStory'], $res['stories']), self::TTL);
+        }
+        if (isset($res['radios'])) {
+            Cache::set('ctx.radios', array_map([$this, 'hydrateRadio'], $res['radios']), self::TTL);
+        }
+        if (isset($res['adventures'])) {
+            Cache::set('ctx.adventures', array_map([$this, 'hydrateAdventure'], $res['adventures']), self::TTL);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -22,14 +51,20 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
 
     public function allStories(): array
     {
-        $rows = $this->client->select('stories', ['order' => 'id.asc']);
-        return array_map([$this, 'hydrateStory'], $rows);
+        return Cache::remember('ctx.stories', self::TTL, function (): array {
+            $rows = $this->client->select('stories', ['order' => 'id.asc']);
+            return array_map([$this, 'hydrateStory'], $rows);
+        });
     }
 
     public function findStory(string $id): ?array
     {
-        $row = $this->client->findOne('stories', ['id' => SupabaseClient::eq($id)]);
-        return $row !== null ? $this->hydrateStory($row) : null;
+        foreach ($this->allStories() as $item) {
+            if (($item['id'] ?? '') === $id) {
+                return $item;
+            }
+        }
+        return null;
     }
 
     public function createStory(array $data): array
@@ -44,6 +79,7 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
             'steps' => is_array($data['steps'] ?? null) ? $data['steps'] : [],
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        Cache::forget('ctx.stories');
         return $this->hydrateStory($row);
     }
 
@@ -51,11 +87,13 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
     {
         $payload = $this->pick($changes, ['title', 'subtitle', 'cefr_level', 'emoji', 'estimated_minutes', 'steps'], ['estimated_minutes']);
         $row = $this->client->update('stories', ['id' => SupabaseClient::eq($id)], $payload);
+        Cache::forget('ctx.stories');
         return $row !== null ? $this->hydrateStory($row) : null;
     }
 
     public function deleteStory(string $id): bool
     {
+        Cache::forget('ctx.stories');
         return $this->client->delete('stories', ['id' => SupabaseClient::eq($id)]);
     }
 
@@ -65,14 +103,20 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
 
     public function allRadioEpisodes(): array
     {
-        $rows = $this->client->select('radio_episodes', ['order' => 'id.asc']);
-        return array_map([$this, 'hydrateRadio'], $rows);
+        return Cache::remember('ctx.radios', self::TTL, function (): array {
+            $rows = $this->client->select('radio_episodes', ['order' => 'id.asc']);
+            return array_map([$this, 'hydrateRadio'], $rows);
+        });
     }
 
     public function findRadioEpisode(string $id): ?array
     {
-        $row = $this->client->findOne('radio_episodes', ['id' => SupabaseClient::eq($id)]);
-        return $row !== null ? $this->hydrateRadio($row) : null;
+        foreach ($this->allRadioEpisodes() as $item) {
+            if (($item['id'] ?? '') === $id) {
+                return $item;
+            }
+        }
+        return null;
     }
 
     public function createRadioEpisode(array $data): array
@@ -90,6 +134,7 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
             'questions' => is_array($data['questions'] ?? null) ? $data['questions'] : [],
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        Cache::forget('ctx.radios');
         return $this->hydrateRadio($row);
     }
 
@@ -97,11 +142,13 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
     {
         $payload = $this->pick($changes, ['title', 'host', 'cefr_level', 'duration_label', 'audio_url', 'speech_locale', 'description', 'transcript', 'questions'], []);
         $row = $this->client->update('radio_episodes', ['id' => SupabaseClient::eq($id)], $payload);
+        Cache::forget('ctx.radios');
         return $row !== null ? $this->hydrateRadio($row) : null;
     }
 
     public function deleteRadioEpisode(string $id): bool
     {
+        Cache::forget('ctx.radios');
         return $this->client->delete('radio_episodes', ['id' => SupabaseClient::eq($id)]);
     }
 
@@ -111,14 +158,20 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
 
     public function allAdventures(): array
     {
-        $rows = $this->client->select('adventures', ['order' => 'id.asc']);
-        return array_map([$this, 'hydrateAdventure'], $rows);
+        return Cache::remember('ctx.adventures', self::TTL, function (): array {
+            $rows = $this->client->select('adventures', ['order' => 'id.asc']);
+            return array_map([$this, 'hydrateAdventure'], $rows);
+        });
     }
 
     public function findAdventure(string $id): ?array
     {
-        $row = $this->client->findOne('adventures', ['id' => SupabaseClient::eq($id)]);
-        return $row !== null ? $this->hydrateAdventure($row) : null;
+        foreach ($this->allAdventures() as $item) {
+            if (($item['id'] ?? '') === $id) {
+                return $item;
+            }
+        }
+        return null;
     }
 
     public function createAdventure(array $data): array
@@ -133,6 +186,7 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
             'nodes' => is_array($data['nodes'] ?? null) ? $data['nodes'] : new \stdClass(),
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        Cache::forget('ctx.adventures');
         return $this->hydrateAdventure($row);
     }
 
@@ -140,11 +194,13 @@ final class SupabaseContextRepository implements ContextRepositoryInterface
     {
         $payload = $this->pick($changes, ['title', 'cefr_level', 'emoji', 'description', 'start_node_id', 'nodes'], []);
         $row = $this->client->update('adventures', ['id' => SupabaseClient::eq($id)], $payload);
+        Cache::forget('ctx.adventures');
         return $row !== null ? $this->hydrateAdventure($row) : null;
     }
 
     public function deleteAdventure(string $id): bool
     {
+        Cache::forget('ctx.adventures');
         return $this->client->delete('adventures', ['id' => SupabaseClient::eq($id)]);
     }
 

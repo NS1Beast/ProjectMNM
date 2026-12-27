@@ -16,6 +16,9 @@ final class ContextController
     {
         Auth::requireAuth();
         $repo = RepositoryFactory::context();
+        if ($repo instanceof \App\Repositories\Supabase\SupabaseContextRepository) {
+            $repo->warmAll();
+        }
         Response::view('context/index', [
             'pageTitle' => 'Ngữ cảnh thực tế — Truyện hội thoại, Đài phát thanh & Nhập vai',
             'currentPath' => '/context',

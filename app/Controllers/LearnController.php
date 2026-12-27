@@ -17,6 +17,9 @@ final class LearnController
         $currRepo = RepositoryFactory::curriculum();
         $learnRepo = RepositoryFactory::learning();
 
+        if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
+            $currRepo->warmCurriculum($user['id']);
+        }
         $units = $currRepo->allUnits();
         $progressRows = $learnRepo->progressForUser($user['id']);
         $progressMap = [];

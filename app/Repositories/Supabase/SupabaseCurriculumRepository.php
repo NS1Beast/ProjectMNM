@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repositories\Supabase;
 
+use App\Core\Cache;
 use App\Core\SupabaseClient;
 use App\Repositories\Contracts\CurriculumRepositoryInterface;
 
 final class SupabaseCurriculumRepository implements CurriculumRepositoryInterface
 {
+    private const TTL = 300; // 5 phút (xóa ngay lập tức khi Admin thêm/sửa/xóa)
     private SupabaseClient $client;
-    private static ?array $unitsCache = null;
-    private static ?array $lessonsCache = null;
-    private static ?array $exercisesCache = null;
-    private static ?array $grammarCache = null;
 
     public function __construct(?SupabaseClient $client = null)
     {
@@ -22,10 +20,55 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
 
     public static function clearCache(): void
     {
-        self::$unitsCache = null;
-        self::$lessonsCache = null;
-        self::$exercisesCache = null;
-        self::$grammarCache = null;
+        Cache::forget('curr.units');
+        Cache::forget('curr.lessons');
+        Cache::forget('curr.exercises');
+        Cache::forget('curr.grammar');
+    }
+
+    /**
+     * Tải song song toàn bộ giáo trình (và tiến độ học viên nếu truyền userId) chỉ trong 1 vòng mạng (curl_multi).
+     */
+    public function warmCurriculum(?string $userId = null): void
+    {
+        $batch = [];
+        if (!Cache::has('curr.units')) {
+            $batch['units'] = ['table' => 'units', 'query' => ['order' => 'order_index.asc,id.asc']];
+        }
+        if (!Cache::has('curr.lessons')) {
+            $batch['lessons'] = ['table' => 'lessons', 'query' => ['order' => 'order_index.asc,id.asc']];
+        }
+        if (!Cache::has('curr.exercises')) {
+            $batch['exercises'] = ['table' => 'exercises', 'query' => ['order' => 'lesson_id.asc,order_index.asc,id.asc']];
+        }
+        if ($userId !== null && $userId !== '' && Cache::sessionGet('progress.' . $userId) === null) {
+            $batch['progress'] = [
+                'table' => 'user_progress',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'updated_at.asc'],
+            ];
+        }
+        if ($batch === []) {
+            return;
+        }
+        $res = $this->client->selectMany($batch);
+        if (isset($res['units'])) {
+            Cache::set('curr.units', array_map([$this, 'hydrateUnit'], $res['units']), self::TTL);
+        }
+        if (isset($res['lessons'])) {
+            Cache::set('curr.lessons', array_map([$this, 'hydrateLesson'], $res['lessons']), self::TTL);
+        }
+        if (isset($res['exercises'])) {
+            Cache::set('curr.exercises', array_map([$this, 'hydrateExercise'], $res['exercises']), self::TTL);
+        }
+        if (isset($res['progress']) && $userId !== null && $userId !== '') {
+            $rows = array_map(static function (array $row): array {
+                $row['best_accuracy'] = (int) ($row['best_accuracy'] ?? 0);
+                $row['attempts'] = (int) ($row['attempts'] ?? 0);
+                $row['legendary_completed'] = (bool) ($row['legendary_completed'] ?? false);
+                return $row;
+            }, $res['progress']);
+            Cache::sessionSet('progress.' . $userId, $rows, 60);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -34,12 +77,10 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allUnits(): array
     {
-        if (self::$unitsCache !== null) {
-            return self::$unitsCache;
-        }
-        $rows = $this->client->select('units', ['order' => 'order_index.asc,id.asc']);
-        self::$unitsCache = array_map([$this, 'hydrateUnit'], $rows);
-        return self::$unitsCache;
+        return Cache::remember('curr.units', self::TTL, function (): array {
+            $rows = $this->client->select('units', ['order' => 'order_index.asc,id.asc']);
+            return array_map([$this, 'hydrateUnit'], $rows);
+        });
     }
 
     public function findUnit(string $id): ?array
@@ -61,14 +102,14 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
             'subtitle' => (string) ($data['subtitle'] ?? ''),
             'cefr_level' => (string) ($data['cefr_level'] ?? 'A1'),
             'niche_tag' => (string) ($data['niche_tag'] ?? 'daily_life'),
-            'color' => (string) ($data['color'] ?? 'emerald'),
+            'color' => (string) ($data['color'] ?? 'sky'),
             'emoji' => (string) ($data['emoji'] ?? '📘'),
             'guidebook_summary' => (string) ($data['guidebook_summary'] ?? ''),
             'key_phrases' => is_array($data['key_phrases'] ?? null) ? $data['key_phrases'] : [],
             'grammar_slugs' => is_array($data['grammar_slugs'] ?? null) ? $data['grammar_slugs'] : [],
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
-        self::clearCache();
+        Cache::forget('curr.units');
         return $this->hydrateUnit($row);
     }
 
@@ -76,7 +117,7 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
     {
         $payload = $this->pick($changes, ['order_index', 'title', 'subtitle', 'cefr_level', 'niche_tag', 'color', 'emoji', 'guidebook_summary', 'key_phrases', 'grammar_slugs'], ['order_index']);
         $row = $this->client->update('units', ['id' => SupabaseClient::eq($id)], $payload);
-        self::clearCache();
+        Cache::forget('curr.units');
         return $row !== null ? $this->hydrateUnit($row) : null;
     }
 
@@ -92,12 +133,10 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allLessons(): array
     {
-        if (self::$lessonsCache !== null) {
-            return self::$lessonsCache;
-        }
-        $rows = $this->client->select('lessons', ['order' => 'order_index.asc,id.asc']);
-        self::$lessonsCache = array_map([$this, 'hydrateLesson'], $rows);
-        return self::$lessonsCache;
+        return Cache::remember('curr.lessons', self::TTL, function (): array {
+            $rows = $this->client->select('lessons', ['order' => 'order_index.asc,id.asc']);
+            return array_map([$this, 'hydrateLesson'], $rows);
+        });
     }
 
     public function lessonsByUnit(string $unitId): array
@@ -132,7 +171,7 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
             'icon' => (string) ($data['icon'] ?? '⭐'),
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
-        self::clearCache();
+        Cache::forget('curr.lessons');
         return $this->hydrateLesson($row);
     }
 
@@ -140,13 +179,14 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
     {
         $payload = $this->pick($changes, ['unit_id', 'order_index', 'title', 'subtitle', 'cefr_level', 'xp_reward', 'estimated_minutes', 'icon'], ['order_index', 'xp_reward', 'estimated_minutes']);
         $row = $this->client->update('lessons', ['id' => SupabaseClient::eq($id)], $payload);
-        self::clearCache();
+        Cache::forget('curr.lessons');
         return $row !== null ? $this->hydrateLesson($row) : null;
     }
 
     public function deleteLesson(string $id): bool
     {
-        self::clearCache();
+        Cache::forget('curr.lessons');
+        Cache::forget('curr.exercises');
         return $this->client->delete('lessons', ['id' => SupabaseClient::eq($id)]);
     }
 
@@ -156,12 +196,10 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allExercises(): array
     {
-        if (self::$exercisesCache !== null) {
-            return self::$exercisesCache;
-        }
-        $rows = $this->client->select('exercises', ['order' => 'lesson_id.asc,order_index.asc,id.asc']);
-        self::$exercisesCache = array_map([$this, 'hydrateExercise'], $rows);
-        return self::$exercisesCache;
+        return Cache::remember('curr.exercises', self::TTL, function (): array {
+            $rows = $this->client->select('exercises', ['order' => 'lesson_id.asc,order_index.asc,id.asc']);
+            return array_map([$this, 'hydrateExercise'], $rows);
+        });
     }
 
     public function exercisesByLesson(string $lessonId): array
@@ -208,7 +246,7 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
             'wrong_rate' => (int) ($data['wrong_rate'] ?? 0),
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
-        self::clearCache();
+        Cache::forget('curr.exercises');
         return $this->hydrateExercise($row);
     }
 
@@ -216,14 +254,33 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
     {
         $payload = $this->pick($changes, ['lesson_id', 'order_index', 'type', 'cefr_level', 'prompt', 'grammar_tags', 'audio_url', 'payload', 'wrong_rate'], ['order_index', 'wrong_rate']);
         $row = $this->client->update('exercises', ['id' => SupabaseClient::eq($id)], $payload);
-        self::clearCache();
+        Cache::forget('curr.exercises');
         return $row !== null ? $this->hydrateExercise($row) : null;
     }
 
     public function deleteExercise(string $id): bool
     {
-        self::clearCache();
+        Cache::forget('curr.exercises');
         return $this->client->delete('exercises', ['id' => SupabaseClient::eq($id)]);
+    }
+
+    public function recordExerciseAttempt(string $id, bool $isCorrect): void
+    {
+        // Tránh gọi lặp RPC đã báo chưa tồn tại (404) trong 120s
+        if (Cache::get('schema.missing.rpc_attempt') === true) {
+            return;
+        }
+        try {
+            $this->client->rpc('record_exercise_attempt', [
+                'p_exercise_id' => $id,
+                'p_is_correct' => $isCorrect,
+            ]);
+            Cache::forget('curr.exercises');
+        } catch (\Throwable $e) {
+            if (str_contains($e->getMessage(), 'HTTP 404')) {
+                Cache::set('schema.missing.rpc_attempt', true, 120);
+            }
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -232,12 +289,10 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
 
     public function allGrammarRules(): array
     {
-        if (self::$grammarCache !== null) {
-            return self::$grammarCache;
-        }
-        $rows = $this->client->select('grammar_rules', ['order' => 'id.asc']);
-        self::$grammarCache = array_map([$this, 'hydrateGrammar'], $rows);
-        return self::$grammarCache;
+        return Cache::remember('curr.grammar', self::TTL, function (): array {
+            $rows = $this->client->select('grammar_rules', ['order' => 'id.asc']);
+            return array_map([$this, 'hydrateGrammar'], $rows);
+        });
     }
 
     public function findGrammarById(string $id): ?array
@@ -273,7 +328,7 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
             'vietnamese_common_mistakes' => is_array($data['vietnamese_common_mistakes'] ?? null) ? $data['vietnamese_common_mistakes'] : [],
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
-        self::clearCache();
+        Cache::forget('curr.grammar');
         return $this->hydrateGrammar($row);
     }
 
@@ -281,13 +336,13 @@ final class SupabaseCurriculumRepository implements CurriculumRepositoryInterfac
     {
         $payload = $this->pick($changes, ['slug', 'title', 'cefr_level', 'summary', 'formula', 'examples', 'vietnamese_common_mistakes'], []);
         $row = $this->client->update('grammar_rules', ['id' => SupabaseClient::eq($id)], $payload);
-        self::clearCache();
+        Cache::forget('curr.grammar');
         return $row !== null ? $this->hydrateGrammar($row) : null;
     }
 
     public function deleteGrammarRule(string $id): bool
     {
-        self::clearCache();
+        Cache::forget('curr.grammar');
         return $this->client->delete('grammar_rules', ['id' => SupabaseClient::eq($id)]);
     }
 

@@ -17,7 +17,6 @@ use App\Core\Autoloader;
 use App\Core\Env;
 use App\Core\Request;
 use App\Core\Router;
-use App\Core\SessionStore;
 
 $baseDir = dirname(__DIR__);
 require_once $baseDir . '/app/Core/Autoloader.php';
@@ -31,19 +30,15 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-SessionStore::boot();
-
 $router = new Router();
 
-// Module A: Landing, Auth, Role Switch, Reset, Daily Quests, Profile
+// Module A: Landing, Auth, Daily Quests, Profile
 $router->get('/', [AuthController::class, 'landing']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->post('/logout', [AuthController::class, 'logout']);
-$router->post('/switch-role', [AuthController::class, 'switchRole']);
-$router->post('/reset-data', [AuthController::class, 'resetData']);
 $router->post('/quests/claim', [AuthController::class, 'claimQuest']);
 
 $router->get('/profile', [ProfileController::class, 'index']);
@@ -109,6 +104,7 @@ $router->post('/api/context/complete', [ContextController::class, 'completeConte
 
 // Module G: Social, League, Friends, Friend Quests
 $router->get('/social', [SocialController::class, 'index']);
+$router->post('/social/friends/add', [SocialController::class, 'addFriend']);
 $router->post('/social/nudge', [SocialController::class, 'nudgeFriend']);
 $router->post('/social/toggle-league', [SocialController::class, 'toggleLeague']);
 

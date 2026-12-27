@@ -1,12 +1,7 @@
 -- ============================================================================
--- EngPlay — Row Level Security (RLS) Policies cho Supabase Publishable Key
+-- EngPlay — Row Level Security (RLS) Policies v2 cho Supabase Publishable Key
 -- ============================================================================
--- Mục đích:
---   Cho phép ứng dụng kết nối trực tiếp bằng SUPABASE_PUBLISHABLE_KEY công khai
---   kèm JWT của người dùng đăng nhập qua Supabase Auth (không cần lộ SECRET_KEY).
---
--- Cách chạy (chỉ cần chạy ĐÚNG 1 LẦN duy nhất):
---   Mở Supabase Dashboard -> SQL Editor -> New Query -> dán toàn bộ file này -> Run.
+-- Bảo vệ toàn bộ 21 bảng + cấp quyền an toàn cho leaderboard_view và RPC.
 -- ============================================================================
 
 BEGIN;
@@ -38,7 +33,7 @@ AS $$
 $$;
 
 -- ----------------------------------------------------------------------------
--- 2. Bật RLS cho toàn bộ 20 bảng
+-- 2. Bật RLS cho toàn bộ 21 bảng
 -- ----------------------------------------------------------------------------
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.units ENABLE ROW LEVEL SECURITY;
@@ -57,7 +52,8 @@ ALTER TABLE public.ipa_chart ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.stories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.radio_episodes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.adventures ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.social ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.friendships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.friend_quests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.error_reports ENABLE ROW LEVEL SECURITY;
 
@@ -121,7 +117,6 @@ CREATE POLICY "users_update_own_or_admin"
 -- ----------------------------------------------------------------------------
 -- 5. Nhóm bảng Dữ liệu học tập cá nhân (5 bảng):
 --    custom_decks, custom_cards, srs_cards, user_progress, user_mistakes
---    - Chỉ chủ sở hữu (user_id = current_app_user_id()) hoặc Admin được thao tác
 -- ----------------------------------------------------------------------------
 DO $$
 DECLARE
@@ -142,27 +137,40 @@ BEGIN
 END $$;
 
 -- ----------------------------------------------------------------------------
--- 6. Nhóm bảng Cộng đồng & Báo lỗi (social, comments, error_reports)
+-- 6. Nhóm bảng Bạn bè, Nhiệm vụ đồng đội, Bình luận & Báo lỗi (4 bảng)
 -- ----------------------------------------------------------------------------
 
--- social: người dùng đăng nhập được xem & cập nhật XP bảng xếp hạng / Nudge
-DROP POLICY IF EXISTS "social_auth_select" ON public.social;
-DROP POLICY IF EXISTS "social_auth_upsert" ON public.social;
-DROP POLICY IF EXISTS "social_auth_update" ON public.social;
+-- friendships: chỉ 2 người trong cặp bạn bè (hoặc Admin) được xem/thêm/cập nhật/xóa
+DROP POLICY IF EXISTS "friendships_member_all" ON public.friendships;
+CREATE POLICY "friendships_member_all"
+    ON public.friendships FOR ALL TO authenticated
+    USING (
+        user_id = public.current_app_user_id()
+        OR friend_id = public.current_app_user_id()
+        OR public.is_app_admin()
+    )
+    WITH CHECK (
+        user_id = public.current_app_user_id()
+        OR friend_id = public.current_app_user_id()
+        OR public.is_app_admin()
+    );
 
-CREATE POLICY "social_auth_select"
-    ON public.social FOR SELECT TO authenticated
-    USING (true);
+-- friend_quests: chỉ 2 đồng đội trong nhiệm vụ (hoặc Admin) được xem/tạo/cập nhật XP
+DROP POLICY IF EXISTS "friend_quests_member_all" ON public.friend_quests;
+CREATE POLICY "friend_quests_member_all"
+    ON public.friend_quests FOR ALL TO authenticated
+    USING (
+        user_a_id = public.current_app_user_id()
+        OR user_b_id = public.current_app_user_id()
+        OR public.is_app_admin()
+    )
+    WITH CHECK (
+        user_a_id = public.current_app_user_id()
+        OR user_b_id = public.current_app_user_id()
+        OR public.is_app_admin()
+    );
 
-CREATE POLICY "social_auth_upsert"
-    ON public.social FOR INSERT TO authenticated
-    WITH CHECK (true);
-
-CREATE POLICY "social_auth_update"
-    ON public.social FOR UPDATE TO authenticated
-    USING (true) WITH CHECK (true);
-
--- comments: mọi học viên đăng nhập đọc bình luận và tự đăng bình luận dưới user_id của mình
+-- comments: học viên đăng nhập đọc bình luận và tự đăng/xóa bình luận của mình
 DROP POLICY IF EXISTS "comments_auth_select" ON public.comments;
 DROP POLICY IF EXISTS "comments_auth_insert" ON public.comments;
 DROP POLICY IF EXISTS "comments_owner_delete" ON public.comments;
@@ -179,7 +187,7 @@ CREATE POLICY "comments_owner_delete"
     ON public.comments FOR DELETE TO authenticated
     USING (user_id = public.current_app_user_id() OR public.is_app_admin());
 
--- error_reports: học viên gửi báo lỗi và xem báo lỗi của mình; Admin xem & cập nhật tất cả
+-- error_reports: học viên gửi & xem báo lỗi của mình; Admin xem & xử lý tất cả
 DROP POLICY IF EXISTS "reports_select_own_or_admin" ON public.error_reports;
 DROP POLICY IF EXISTS "reports_auth_insert" ON public.error_reports;
 DROP POLICY IF EXISTS "reports_admin_update" ON public.error_reports;
@@ -196,5 +204,12 @@ CREATE POLICY "reports_admin_update"
     ON public.error_reports FOR UPDATE TO authenticated
     USING (public.is_app_admin())
     WITH CHECK (public.is_app_admin());
+
+-- ----------------------------------------------------------------------------
+-- 7. Cấp quyền cho View công khai & RPC Functions
+-- ----------------------------------------------------------------------------
+GRANT SELECT ON public.leaderboard_view TO authenticated;
+GRANT EXECUTE ON FUNCTION public.find_friend_by_email(TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.record_exercise_attempt(TEXT, BOOLEAN) TO authenticated;
 
 COMMIT;

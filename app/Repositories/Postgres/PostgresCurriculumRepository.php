@@ -276,6 +276,28 @@ final class PostgresCurriculumRepository implements CurriculumRepositoryInterfac
         return $stmt->rowCount() > 0;
     }
 
+    public function recordExerciseAttempt(string $id, bool $isCorrect): void
+    {
+        try {
+            $wrongInc = $isCorrect ? 0 : 1;
+            $stmt = $this->pdo->prepare(
+                'UPDATE public.exercises
+                 SET total_attempts = total_attempts + 1,
+                     wrong_attempts = wrong_attempts + :wrong_inc,
+                     wrong_rate = ROUND(((wrong_attempts + :wrong_inc2)::numeric * 100.0) / (total_attempts + 1))::integer
+                 WHERE id = :id'
+            );
+            $stmt->execute([
+                ':wrong_inc' => $wrongInc,
+                ':wrong_inc2' => $wrongInc,
+                ':id' => $id,
+            ]);
+            self::$exercisesCache = null;
+        } catch (\Throwable) {
+            // Bỏ qua an toàn nếu cột total_attempts/wrong_attempts chưa được nâng cấp
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Grammar Rules
     // -------------------------------------------------------------------------

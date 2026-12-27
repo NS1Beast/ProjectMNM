@@ -20,6 +20,9 @@ final class PracticeController
         $learnRepo = RepositoryFactory::learning();
         $sm2 = new Sm2Service();
 
+        if ($learnRepo instanceof \App\Repositories\Supabase\SupabaseLearningRepository) {
+            $learnRepo->warmPracticeHub($user['id']);
+        }
         $unresolvedMistakes = $learnRepo->mistakesForUser($user['id'], true);
         $srsCards = $learnRepo->srsCardsForUser($user['id']);
         $dueSrs = array_values(array_filter($srsCards, static fn ($c) => $sm2->isDue($c)));

@@ -26,15 +26,25 @@ final class DeckController
         $tagFilter = strtolower(trim((string) $request->query('tag', '')));
         $search = mb_strtolower(trim((string) $request->query('q', '')), 'UTF-8');
 
+        if ($deckRepo instanceof \App\Repositories\Supabase\SupabaseCustomDeckRepository) {
+            $deckRepo->warmForUser($user['id']);
+        }
         $allDecks = $deckRepo->decksForUser($user['id']);
+        $allCards = $deckRepo->cardsForUser($user['id']);
+        $cardCountsByDeck = [];
+        foreach ($allCards as $card) {
+            $dId = (string) ($card['deck_id'] ?? '');
+            if ($dId !== '') {
+                $cardCountsByDeck[$dId] = ($cardCountsByDeck[$dId] ?? 0) + 1;
+            }
+        }
         $allSrs = $learnRepo->srsCardsForUser($user['id']);
         $dueSrsCount = count(array_filter($allSrs, static fn ($c) => $sm2->isDue($c)));
 
         $availableLanguages = [];
         $availableTags = [];
         foreach ($allDecks as &$deck) {
-            $cards = $deckRepo->cardsForDeck($deck['id']);
-            $deck['card_count'] = count($cards);
+            $deck['card_count'] = (int) ($cardCountsByDeck[$deck['id']] ?? 0);
             $deckDue = count(array_filter($allSrs, static fn ($c) => ($c['deck_id'] ?? null) === $deck['id'] && $sm2->isDue($c)));
             $deck['srs_due_count'] = $deckDue;
 

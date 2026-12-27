@@ -193,3 +193,26 @@ function is_nav_active(string $currentPath, string $targetPrefix): bool
     }
     return $currentPath === $targetPrefix || str_starts_with($currentPath, $targetPrefix . '/');
 }
+
+function avatar_emoji_for_suit(?string $suitId): string
+{
+    $id = trim((string) $suitId);
+    foreach (app_config('avatar_suits', []) as $suit) {
+        if (($suit['id'] ?? '') === $id) {
+            return (string) ($suit['emoji'] ?? '🦉');
+        }
+    }
+    return '🦉';
+}
+
+function league_tier_for_xp(int $xpTotal): string
+{
+    $tiers = app_config('league_tiers', []);
+    $code = 'bronze';
+    foreach ($tiers as $tier) {
+        if ($xpTotal >= (int) ($tier['min_xp'] ?? 0)) {
+            $code = (string) ($tier['code'] ?? 'bronze');
+        }
+    }
+    return $code;
+}

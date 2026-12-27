@@ -51,6 +51,7 @@ $isSubPage = !in_array($currentPath, ['/learn', '/practice', '/vocab', '/context
       } catch (e) {}
     })();
   </script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">

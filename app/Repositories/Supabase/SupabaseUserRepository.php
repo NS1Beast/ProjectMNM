@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Repositories\Supabase;
 
+use App\Core\Cache;
 use App\Core\SupabaseClient;
 use App\Repositories\Contracts\UserRepositoryInterface;
 
 final class SupabaseUserRepository implements UserRepositoryInterface
 {
+    private const USER_TTL = 60;
     private SupabaseClient $client;
     /** @var array<string, ?array> */
     private static array $byIdCache = [];
@@ -19,10 +21,17 @@ final class SupabaseUserRepository implements UserRepositoryInterface
         $this->client = $client ?? new SupabaseClient();
     }
 
-    public static function clearCache(): void
+    public static function clearCache(?string $userId = null): void
     {
         self::$byIdCache = [];
         self::$allCache = null;
+        if ($userId !== null && $userId !== '') {
+            Cache::sessionForget('user.' . $userId);
+        }
+        $authId = $_SESSION['auth_user_id'] ?? null;
+        if (is_string($authId) && $authId !== '') {
+            Cache::sessionForget('user.' . $authId);
+        }
     }
 
     public function all(): array
@@ -45,9 +54,22 @@ final class SupabaseUserRepository implements UserRepositoryInterface
         if (array_key_exists($id, self::$byIdCache)) {
             return self::$byIdCache[$id];
         }
+
+        // Dùng session cache ngắn (60s) cho người dùng đang đăng nhập (xóa ngay khi update/logout)
+        if (($_SESSION['auth_user_id'] ?? null) === $id) {
+            $cached = Cache::sessionGet('user.' . $id);
+            if (is_array($cached)) {
+                self::$byIdCache[$id] = $cached;
+                return $cached;
+            }
+        }
+
         $row = $this->client->findOne('users', ['id' => SupabaseClient::eq($id)]);
         $hydrated = $row !== null ? $this->hydrate($row) : null;
         self::$byIdCache[$id] = $hydrated;
+        if ($hydrated !== null && ($_SESSION['auth_user_id'] ?? null) === $id) {
+            Cache::sessionSet('user.' . $id, $hydrated, self::USER_TTL);
+        }
         return $hydrated;
     }
 
@@ -90,7 +112,7 @@ final class SupabaseUserRepository implements UserRepositoryInterface
             'password' => (string) ($data['password'] ?? ''),
             'role' => in_array($data['role'] ?? 'learner', ['learner', 'admin'], true) ? $data['role'] : 'learner',
             'cefr_level' => (string) ($data['cefr_level'] ?? 'A1'),
-            'cefr_score' => (int) ($data['cefr_score'] ?? 15),
+            'cefr_score' => (int) ($data['cefr_score'] ?? 0),
             'xp_total' => (int) ($data['xp_total'] ?? 0),
             'weekly_xp' => (int) ($data['weekly_xp'] ?? 0),
             'streak_days' => (int) ($data['streak_days'] ?? 0),
@@ -111,8 +133,9 @@ final class SupabaseUserRepository implements UserRepositoryInterface
         ];
 
         $inserted = $this->client->insert('users', $payload);
-        self::clearCache();
-        return $this->hydrate($inserted);
+        $hydrated = $this->hydrate($inserted);
+        self::clearCache((string) $hydrated['id']);
+        return $hydrated;
     }
 
     public function update(string $id, array $changes): ?array
@@ -144,13 +167,21 @@ final class SupabaseUserRepository implements UserRepositoryInterface
         }
 
         $row = $this->client->update('users', ['id' => SupabaseClient::eq($id)], $payload);
-        self::clearCache();
-        return $row !== null ? $this->hydrate($row) : null;
+        self::clearCache($id);
+        if ($row === null) {
+            return null;
+        }
+        $hydrated = $this->hydrate($row);
+        self::$byIdCache[$id] = $hydrated;
+        if (($_SESSION['auth_user_id'] ?? null) === $id) {
+            Cache::sessionSet('user.' . $id, $hydrated, self::USER_TTL);
+        }
+        return $hydrated;
     }
 
     private function hydrate(array $row): array
     {
-        $row['cefr_score'] = (int) ($row['cefr_score'] ?? 15);
+        $row['cefr_score'] = (int) ($row['cefr_score'] ?? 0);
         $row['xp_total'] = (int) ($row['xp_total'] ?? 0);
         $row['weekly_xp'] = (int) ($row['weekly_xp'] ?? 0);
         $row['streak_days'] = (int) ($row['streak_days'] ?? 0);
@@ -165,6 +196,7 @@ final class SupabaseUserRepository implements UserRepositoryInterface
         $row['streak_history'] = is_array($row['streak_history'] ?? null) ? $row['streak_history'] : [];
         $row['daily_quests'] = is_array($row['daily_quests'] ?? null) ? $row['daily_quests'] : [];
         $row['skills'] = is_array($row['skills'] ?? null) ? $row['skills'] : [];
+        $row['league_tier_code'] = (string) ($row['league_tier_code'] ?? league_tier_for_xp($row['xp_total']));
         return $row;
     }
 }

@@ -53,47 +53,6 @@ $isAdmin = ($user['role'] ?? 'learner') === 'admin';
         <span data-theme-label class="hidden md:inline text-[#0F2942] dark:text-[#F0F9FF]">Tối</span>
       </button>
 
-      <!-- Nút Dev nhỏ mở Popover (Đổi Role & Khôi phục dữ liệu mẫu) -->
-      <div class="relative">
-        <button type="button" data-popover-toggle="dev-popover" class="btn-cartoon btn-soft h-9 px-2.5 sm:px-3 rounded-2xl text-xs font-black whitespace-nowrap" title="Công cụ kiểm thử nhanh">
-          <?= engplay_icon('wrench', 'w-3.5 h-3.5') ?>
-          <span>Kiểm thử</span>
-        </button>
-
-        <div id="dev-popover" data-popover-menu class="hidden absolute right-0 mt-2 w-64 rounded-3xl ocean-surface p-3.5 space-y-2.5 z-50 animate-pop">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-black text-[#476582] dark:text-[#94A3B8]">Tiện ích kiểm thử</span>
-            <span class="px-2 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[10px] font-black text-[#0369A1] dark:text-[#7DD3FC] whitespace-nowrap">
-              <?= $isAdmin ? 'Quản trị viên' : 'Học viên' ?>
-            </span>
-          </div>
-
-          <?php $isCloud = \App\Repositories\RepositoryFactory::isCloudDriver(); ?>
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border <?= $isCloud ? 'bg-emerald-50 dark:bg-emerald-950/40 border-[#10B981]/50 text-[#10B981]' : 'bg-[#F0F7FF] dark:bg-[#0B192C] border-[#BAE6FD] dark:border-[#1E3A5F] text-[#476582] dark:text-[#94A3B8]' ?> text-[11px] font-extrabold">
-            <span>Nguồn dữ liệu:</span>
-            <span><?= e(\App\Repositories\RepositoryFactory::driverLabel()) ?></span>
-          </div>
-
-          <form method="POST" action="<?= e(url('/switch-role')) ?>">
-            <?= csrf_field() ?>
-            <input type="hidden" name="redirect" value="<?= e($currentPath) ?>">
-            <button type="submit" class="btn-cartoon btn-primary w-full h-9 px-3 rounded-2xl text-xs font-black whitespace-nowrap">
-              <?= engplay_icon('admin', 'w-4 h-4') ?>
-              <span>Đổi sang <?= $isAdmin ? 'Học viên' : 'Quản trị viên' ?></span>
-            </button>
-          </form>
-
-          <form method="POST" action="<?= e(url('/reset-data')) ?>" onsubmit="return confirm('Khôi phục toàn bộ dữ liệu mẫu ban đầu?');">
-            <?= csrf_field() ?>
-            <input type="hidden" name="redirect" value="<?= e($currentPath) ?>">
-            <button type="submit" class="btn-cartoon btn-secondary w-full h-9 px-3 rounded-2xl text-xs font-extrabold text-[#EF4444] whitespace-nowrap">
-              <?= engplay_icon('refresh', 'w-4 h-4') ?>
-              <span>Khôi phục dữ liệu mẫu</span>
-            </button>
-          </form>
-        </div>
-      </div>
-
       <!-- Menu phụ trên Mobile (< lg) chứa Ngữ pháp, Xếp hạng, Quản trị -->
       <div class="relative mobile-only lg:hidden">
         <button type="button" data-popover-toggle="mobile-more-popover" class="btn-cartoon btn-secondary h-9 w-9 rounded-2xl text-[#0F2942] dark:text-[#F0F9FF]" aria-label="Menu mở rộng">

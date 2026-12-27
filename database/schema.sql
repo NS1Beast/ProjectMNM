@@ -1,12 +1,12 @@
 -- ============================================================================
--- EngPlay — PostgreSQL / Supabase Schema (20 bảng cốt lõi)
+-- EngPlay — PostgreSQL / Supabase Schema v2 (21 bảng chuẩn hóa + View + RPC)
 -- Đồ án môn Phát triển phần mềm mã nguồn mở (HUTECH)
 -- Tương thích Supabase PostgreSQL 15+ (idempotent: chạy lại nhiều lần an toàn)
 -- ============================================================================
 
 BEGIN;
 
--- 1. users: Hồ sơ học viên & quản trị viên (hỗ trợ liên kết auth.users của Supabase)
+-- 1. users: Hồ sơ học viên & quản trị viên (liên kết trực tiếp auth.users của Supabase)
 CREATE TABLE IF NOT EXISTS public.users (
     id                  TEXT PRIMARY KEY,
     auth_uid            UUID UNIQUE NULL,
@@ -15,9 +15,10 @@ CREATE TABLE IF NOT EXISTS public.users (
     password            TEXT NOT NULL DEFAULT '',
     role                TEXT NOT NULL DEFAULT 'learner' CHECK (role IN ('learner', 'admin')),
     cefr_level          TEXT NOT NULL DEFAULT 'A1',
-    cefr_score          INTEGER NOT NULL DEFAULT 15,
+    cefr_score          INTEGER NOT NULL DEFAULT 0,
     xp_total            INTEGER NOT NULL DEFAULT 0,
     weekly_xp           INTEGER NOT NULL DEFAULT 0,
+    league_tier_code    TEXT NOT NULL DEFAULT 'bronze',
     streak_days         INTEGER NOT NULL DEFAULT 0,
     streak_freezes      INTEGER NOT NULL DEFAULT 1,
     perfect_weeks       INTEGER NOT NULL DEFAULT 0,
@@ -43,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.units (
     subtitle          TEXT NOT NULL DEFAULT '',
     cefr_level        TEXT NOT NULL DEFAULT 'A1',
     niche_tag         TEXT NOT NULL DEFAULT 'daily_life',
-    color             TEXT NOT NULL DEFAULT 'emerald',
+    color             TEXT NOT NULL DEFAULT 'sky',
     emoji             TEXT NOT NULL DEFAULT '📘',
     guidebook_summary TEXT NOT NULL DEFAULT '',
     key_phrases       JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -67,17 +68,19 @@ CREATE TABLE IF NOT EXISTS public.lessons (
 
 -- 4. exercises: Câu hỏi tương tác (mcq, translate, tile_order, fill_blank, listen_select)
 CREATE TABLE IF NOT EXISTS public.exercises (
-    id           TEXT PRIMARY KEY,
-    lesson_id    TEXT NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
-    order_index  INTEGER NOT NULL DEFAULT 1,
-    type         TEXT NOT NULL DEFAULT 'mcq',
-    cefr_level   TEXT NOT NULL DEFAULT 'A1',
-    prompt       TEXT NOT NULL,
-    grammar_tags JSONB NOT NULL DEFAULT '[]'::jsonb,
-    audio_url    TEXT NOT NULL DEFAULT '',
-    payload      JSONB NOT NULL DEFAULT '{}'::jsonb,
-    wrong_rate   INTEGER NOT NULL DEFAULT 0,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id             TEXT PRIMARY KEY,
+    lesson_id      TEXT NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+    order_index    INTEGER NOT NULL DEFAULT 1,
+    type           TEXT NOT NULL DEFAULT 'mcq',
+    cefr_level     TEXT NOT NULL DEFAULT 'A1',
+    prompt         TEXT NOT NULL,
+    grammar_tags   JSONB NOT NULL DEFAULT '[]'::jsonb,
+    audio_url      TEXT NOT NULL DEFAULT '',
+    payload        JSONB NOT NULL DEFAULT '{}'::jsonb,
+    total_attempts INTEGER NOT NULL DEFAULT 0,
+    wrong_attempts INTEGER NOT NULL DEFAULT 0,
+    wrong_rate     INTEGER NOT NULL DEFAULT 0,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- 5. grammar_rules: Thư viện chủ điểm ngữ pháp tiếng Việt
@@ -103,7 +106,7 @@ CREATE TABLE IF NOT EXISTS public.system_vocab (
     cefr_level          TEXT NOT NULL DEFAULT 'A2',
     example_sentence    TEXT NOT NULL DEFAULT '',
     example_translation TEXT NOT NULL DEFAULT '',
-    weak_score          INTEGER NOT NULL DEFAULT 50,
+    weak_score          INTEGER NOT NULL DEFAULT 0,
     audio_url           TEXT NOT NULL DEFAULT '',
     tags                JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -118,7 +121,7 @@ CREATE TABLE IF NOT EXISTS public.custom_decks (
     target_language_label TEXT NOT NULL DEFAULT 'Tiếng Anh',
     source_language_code  TEXT NOT NULL DEFAULT 'vi',
     text_direction        TEXT NOT NULL DEFAULT 'ltr',
-    color                 TEXT NOT NULL DEFAULT 'emerald',
+    color                 TEXT NOT NULL DEFAULT 'sky',
     emoji                 TEXT NOT NULL DEFAULT '📚',
     description           TEXT NOT NULL DEFAULT '',
     tags                  JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -270,34 +273,52 @@ CREATE TABLE IF NOT EXISTS public.adventures (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 18. social: Trạng thái Bảng xếp hạng tuần, Giải đấu Kim cương, Bạn bè & Friend Quest
-CREATE TABLE IF NOT EXISTS public.social (
-    id                 TEXT PRIMARY KEY DEFAULT 'global',
-    current_tier_code  TEXT NOT NULL DEFAULT 'diamond',
-    diamond_tournament JSONB NOT NULL DEFAULT '{}'::jsonb,
-    league_members     JSONB NOT NULL DEFAULT '[]'::jsonb,
-    friends            JSONB NOT NULL DEFAULT '[]'::jsonb,
-    friend_quest       JSONB NOT NULL DEFAULT '{}'::jsonb,
-    updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+-- 18. friendships: Quan hệ bạn bè thật & Friend Streaks (thay thế blob social cũ)
+CREATE TABLE IF NOT EXISTS public.friendships (
+    id             TEXT PRIMARY KEY,
+    user_id        TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    friend_id      TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    status         TEXT NOT NULL DEFAULT 'accepted' CHECK (status IN ('pending', 'accepted')),
+    streak_days    INTEGER NOT NULL DEFAULT 1,
+    last_nudged_at TIMESTAMPTZ NULL,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (user_id <> friend_id),
+    UNIQUE (user_id, friend_id)
 );
 
--- 19. comments: Bình luận thảo luận dưới từng câu hỏi bài tập
+-- 19. friend_quests: Nhiệm vụ đồng đội theo tuần cho từng cặp học viên
+CREATE TABLE IF NOT EXISTS public.friend_quests (
+    id          TEXT PRIMARY KEY,
+    user_a_id   TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    user_b_id   TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    title       TEXT NOT NULL,
+    current_xp  INTEGER NOT NULL DEFAULT 0,
+    target_xp   INTEGER NOT NULL DEFAULT 300,
+    reward      TEXT NOT NULL DEFAULT 'Nhân đôi XP (30 phút) + Huy hiệu Đồng đội',
+    week_start  DATE NOT NULL DEFAULT CURRENT_DATE,
+    ends_at     TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '7 days'),
+    completed   BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (user_a_id <> user_b_id)
+);
+
+-- 20. comments: Bình luận thảo luận dưới từng câu hỏi bài tập (có FK ràng buộc user_id)
 CREATE TABLE IF NOT EXISTS public.comments (
     id          TEXT PRIMARY KEY,
     exercise_id TEXT NOT NULL REFERENCES public.exercises(id) ON DELETE CASCADE,
     parent_id   TEXT NULL REFERENCES public.comments(id) ON DELETE CASCADE,
-    user_id     TEXT NOT NULL,
+    user_id     TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
     user_name   TEXT NOT NULL,
     user_avatar TEXT NOT NULL DEFAULT '🦉',
     body        TEXT NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 20. error_reports: Báo lỗi đáp án từ học viên gửi về Admin CMS
+-- 21. error_reports: Báo lỗi đáp án từ học viên gửi về Admin CMS (có FK ràng buộc user_id)
 CREATE TABLE IF NOT EXISTS public.error_reports (
     id          TEXT PRIMARY KEY,
     exercise_id TEXT NOT NULL REFERENCES public.exercises(id) ON DELETE CASCADE,
-    user_id     TEXT NOT NULL,
+    user_id     TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
     user_name   TEXT NOT NULL,
     reason      TEXT NOT NULL,
     detail      TEXT NOT NULL,
@@ -308,8 +329,67 @@ CREATE TABLE IF NOT EXISTS public.error_reports (
 );
 
 -- ============================================================================
+-- View công khai an toàn cho Bảng xếp hạng (KHÔNG lộ email / password dưới RLS)
+-- ============================================================================
+CREATE OR REPLACE VIEW public.leaderboard_view AS
+SELECT
+    u.id,
+    u.name,
+    u.avatar_suit_id,
+    u.cefr_level,
+    u.weekly_xp,
+    u.xp_total,
+    u.league_tier_code,
+    u.league_opt_in,
+    (u.streak_history ? TO_CHAR(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')) AS studied_today
+FROM public.users u
+WHERE u.league_opt_in = TRUE;
+
+-- ============================================================================
+-- RPC Functions (SECURITY DEFINER) hoạt động an toàn dưới RLS
+-- ============================================================================
+
+-- Tìm bạn học theo email chính xác (chỉ trả về id/name/avatar, không lộ danh sách users)
+CREATE OR REPLACE FUNCTION public.find_friend_by_email(target_email TEXT)
+RETURNS TABLE (id TEXT, name TEXT, avatar_suit_id TEXT)
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT u.id, u.name, u.avatar_suit_id
+    FROM public.users u
+    WHERE LOWER(u.email) = LOWER(TRIM(target_email))
+      AND auth.uid() IS NOT NULL
+    LIMIT 1;
+$$;
+
+-- Ghi nhận lượt làm câu hỏi thực tế & tự động tính lại wrong_rate thật
+CREATE OR REPLACE FUNCTION public.record_exercise_attempt(p_exercise_id TEXT, p_is_correct BOOLEAN)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    IF auth.uid() IS NULL THEN
+        RETURN;
+    END IF;
+    UPDATE public.exercises
+    SET total_attempts = total_attempts + 1,
+        wrong_attempts = wrong_attempts + CASE WHEN p_is_correct THEN 0 ELSE 1 END,
+        wrong_rate = ROUND(
+            ((wrong_attempts + CASE WHEN p_is_correct THEN 0 ELSE 1 END)::numeric * 100.0)
+            / (total_attempts + 1)
+        )::integer
+    WHERE id = p_exercise_id;
+END;
+$$;
+
+-- ============================================================================
 -- Chỉ mục tối ưu truy vấn (Indexes)
 -- ============================================================================
+CREATE INDEX IF NOT EXISTS idx_users_leaderboard ON public.users(league_opt_in, weekly_xp DESC, xp_total DESC);
 CREATE INDEX IF NOT EXISTS idx_units_order ON public.units(order_index);
 CREATE INDEX IF NOT EXISTS idx_lessons_unit_order ON public.lessons(unit_id, order_index);
 CREATE INDEX IF NOT EXISTS idx_exercises_lesson_order ON public.exercises(lesson_id, order_index);
@@ -321,6 +401,9 @@ CREATE INDEX IF NOT EXISTS idx_srs_cards_user_due ON public.srs_cards(user_id, n
 CREATE INDEX IF NOT EXISTS idx_srs_cards_deck ON public.srs_cards(user_id, deck_id);
 CREATE INDEX IF NOT EXISTS idx_user_progress_user ON public.user_progress(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_mistakes_user ON public.user_mistakes(user_id, resolved);
+CREATE INDEX IF NOT EXISTS idx_friendships_user ON public.friendships(user_id, status);
+CREATE INDEX IF NOT EXISTS idx_friendships_friend ON public.friendships(friend_id, status);
+CREATE INDEX IF NOT EXISTS idx_friend_quests_users ON public.friend_quests(user_a_id, user_b_id, completed);
 CREATE INDEX IF NOT EXISTS idx_comments_exercise ON public.comments(exercise_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_error_reports_status ON public.error_reports(status, created_at DESC);
 

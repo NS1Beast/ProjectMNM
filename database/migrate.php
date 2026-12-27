@@ -39,7 +39,7 @@ $tables = [
     'users', 'units', 'lessons', 'exercises', 'grammar_rules',
     'system_vocab', 'custom_decks', 'custom_cards', 'srs_cards', 'user_progress',
     'user_mistakes', 'reading_passages', 'dictation_tracks', 'ipa_chart', 'stories',
-    'radio_episodes', 'adventures', 'social', 'comments', 'error_reports',
+    'radio_episodes', 'adventures', 'friendships', 'friend_quests', 'comments', 'error_reports',
 ];
 
 $accessToken = trim((string) Env::get('SUPABASE_ACCESS_TOKEN', ''));

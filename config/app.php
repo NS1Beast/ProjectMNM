@@ -27,18 +27,45 @@ return [
         'easy_bonus' => 1.3,
     ],
 
-    // 10 hạng đấu tuần (Đồng -> Kim cương) + Giải đấu Kim cương 3 vòng
+    // 10 hạng đấu tuần (Đồng -> Kim cương) + ngưỡng XP tích lũy thăng hạng tự động
     'league_tiers' => [
-        ['id' => 1,  'code' => 'bronze',   'name' => 'Hạng Đồng',           'emoji' => '🥉', 'color' => 'amber'],
-        ['id' => 2,  'code' => 'silver',   'name' => 'Hạng Bạc',            'emoji' => '🥈', 'color' => 'slate'],
-        ['id' => 3,  'code' => 'gold',     'name' => 'Hạng Vàng',           'emoji' => '🥇', 'color' => 'yellow'],
-        ['id' => 4,  'code' => 'sapphire', 'name' => 'Hạng Lam Ngọc',       'emoji' => '💠', 'color' => 'sky'],
-        ['id' => 5,  'code' => 'ruby',     'name' => 'Hạng Hồng Ngọc',      'emoji' => '♦️', 'color' => 'rose'],
-        ['id' => 6,  'code' => 'emerald',  'name' => 'Hạng Ngọc Lục Bảo',   'emoji' => '💚', 'color' => 'emerald'],
-        ['id' => 7,  'code' => 'amethyst', 'name' => 'Hạng Thạch Anh Tím',  'emoji' => '🔮', 'color' => 'violet'],
-        ['id' => 8,  'code' => 'pearl',    'name' => 'Hạng Ngọc Trai',      'emoji' => '🦪', 'color' => 'pink'],
-        ['id' => 9,  'code' => 'obsidian', 'name' => 'Hạng Hắc Diện Thạch', 'emoji' => '🖤', 'color' => 'zinc'],
-        ['id' => 10, 'code' => 'diamond',  'name' => 'Hạng Kim Cương',      'emoji' => '💎', 'color' => 'cyan'],
+        ['id' => 1,  'code' => 'bronze',   'name' => 'Hạng Đồng',           'emoji' => '🥉', 'min_xp' => 0],
+        ['id' => 2,  'code' => 'silver',   'name' => 'Hạng Bạc',            'emoji' => '🥈', 'min_xp' => 100],
+        ['id' => 3,  'code' => 'gold',     'name' => 'Hạng Vàng',           'emoji' => '🥇', 'min_xp' => 250],
+        ['id' => 4,  'code' => 'sapphire', 'name' => 'Hạng Lam Ngọc',       'emoji' => '💠', 'min_xp' => 450],
+        ['id' => 5,  'code' => 'ruby',     'name' => 'Hạng Hồng Ngọc',      'emoji' => '♦️', 'min_xp' => 700],
+        ['id' => 6,  'code' => 'emerald',  'name' => 'Hạng Ngọc Lục Bảo',   'emoji' => '💚', 'min_xp' => 1000],
+        ['id' => 7,  'code' => 'amethyst', 'name' => 'Hạng Thạch Anh Tím',  'emoji' => '🔮', 'min_xp' => 1400],
+        ['id' => 8,  'code' => 'pearl',    'name' => 'Hạng Ngọc Trai',      'emoji' => '🦪', 'min_xp' => 1900],
+        ['id' => 9,  'code' => 'obsidian', 'name' => 'Hạng Hắc Diện Thạch', 'emoji' => '🖤', 'min_xp' => 2500],
+        ['id' => 10, 'code' => 'diamond',  'name' => 'Hạng Kim Cương',      'emoji' => '💎', 'min_xp' => 3200],
+    ],
+
+    // Cấu hình vòng đấu Giải Kim Cương (tính theo tuần hiện tại trong năm)
+    'league_tournament' => [
+        'total_rounds' => 3,
+        'top_advance_count' => 5,
+        'round_names' => [
+            'Vòng 1: Tứ kết',
+            'Vòng 2: Bán kết',
+            'Vòng 3: Chung kết Kim cương',
+        ],
+    ],
+
+    // Mẫu nhiệm vụ hằng ngày khởi tạo cho học viên mới
+    'default_daily_quests' => [
+        ['id' => 'dq-1', 'title' => 'Học tập chủ động 15 phút', 'metric' => 'study_minutes', 'current' => 0, 'target' => 15, 'reward' => 'Nhân đôi XP (15 phút)', 'completed' => false, 'claimed' => false],
+        ['id' => 'dq-2', 'title' => 'Ôn tập 5 thẻ ghi nhớ SRS', 'metric' => 'srs_reviews', 'current' => 0, 'target' => 5, 'reward' => 'Nhân đôi XP (15 phút)', 'completed' => false, 'claimed' => false],
+        ['id' => 'dq-3', 'title' => 'Hoàn thành 1 bài học ≥ 80% chính xác', 'metric' => 'accuracy_sessions', 'current' => 0, 'target' => 1, 'reward' => 'Nhân đôi XP (15 phút)', 'completed' => false, 'claimed' => false],
+    ],
+
+    // Điểm 5 kỹ năng khởi đầu cho học viên mới (tăng dần từ hoạt động học thật)
+    'default_skills' => [
+        'vocabulary' => 0,
+        'grammar' => 0,
+        'listening' => 0,
+        'reading' => 0,
+        'pronunciation' => 0,
     ],
 
     // Danh sách ngôn ngữ gợi ý cho Bộ từ vựng cá nhân (người dùng vẫn có thể tự nhập ngôn ngữ bất kỳ)

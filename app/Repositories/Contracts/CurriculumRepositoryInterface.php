@@ -26,6 +26,7 @@ interface CurriculumRepositoryInterface
     public function createExercise(array $data): array;
     public function updateExercise(string $id, array $changes): ?array;
     public function deleteExercise(string $id): bool;
+    public function recordExerciseAttempt(string $id, bool $isCorrect): void;
 
     public function allGrammarRules(): array;
     public function findGrammarById(string $id): ?array;

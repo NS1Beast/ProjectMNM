@@ -19,8 +19,8 @@
              class="w-full h-11 px-4 rounded-2xl ocean-input text-sm font-bold">
     </div>
     <div>
-      <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1.5">Mật khẩu (từ 4 ký tự)</label>
-      <input type="password" name="password" required minlength="4" placeholder="••••••••"
+      <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1.5">Mật khẩu (từ 6 ký tự)</label>
+      <input type="password" name="password" required minlength="6" placeholder="••••••••"
              class="w-full h-11 px-4 rounded-2xl ocean-input text-sm font-bold">
     </div>
     <button type="submit" class="btn-cartoon btn-primary w-full h-11 rounded-2xl text-sm font-black">

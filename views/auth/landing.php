@@ -12,22 +12,13 @@
       Lộ trình A1–B2 sinh động kiểu trò chơi, ôn tập thông minh bằng SRS, nghe chép chính tả, đọc truyện tra từ 1 chạm và kho thẻ từ cá nhân cho Tiếng Anh, Hàn, Nhật hay bất kỳ ngôn ngữ nào bạn muốn.
     </p>
     <div class="flex flex-wrap gap-3 pt-1">
-      <form method="POST" action="<?= e(url('/login')) ?>">
-        <?= csrf_field() ?>
-        <input type="hidden" name="demo_user_id" value="u-learner-001">
-        <button type="submit" class="btn-cartoon btn-primary h-12 px-6 rounded-2xl text-sm sm:text-base font-black whitespace-nowrap">
-          <?= engplay_icon('play', 'w-4 h-4') ?>
-          <span>Vào học ngay (Học viên mẫu)</span>
-        </button>
-      </form>
-      <form method="POST" action="<?= e(url('/login')) ?>">
-        <?= csrf_field() ?>
-        <input type="hidden" name="demo_user_id" value="u-admin-001">
-        <button type="submit" class="btn-cartoon btn-secondary h-12 px-5 rounded-2xl text-sm font-black whitespace-nowrap">
-          <?= engplay_icon('admin', 'w-4 h-4 text-[#0284C7] dark:text-[#38BDF8]') ?>
-          <span>Xem thử Quản trị</span>
-        </button>
-      </form>
+      <a href="<?= e(url('/register')) ?>" class="btn-cartoon btn-primary h-12 px-6 rounded-2xl text-sm sm:text-base font-black whitespace-nowrap">
+        <?= engplay_icon('play', 'w-4 h-4') ?>
+        <span>Bắt đầu học miễn phí</span>
+      </a>
+      <a href="<?= e(url('/login')) ?>" class="btn-cartoon btn-secondary h-12 px-5 rounded-2xl text-sm font-black whitespace-nowrap">
+        <span>Tôi đã có tài khoản</span>
+      </a>
     </div>
   </div>
 

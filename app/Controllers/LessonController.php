@@ -34,8 +34,14 @@ final class LessonController
             $grammarBySlug[$gr['slug']] = ['slug' => $gr['slug'], 'title' => $gr['title']];
         }
 
+        $commentsByEx = ($socialRepo instanceof \App\Repositories\Supabase\SupabaseSocialRepository)
+            ? $socialRepo->commentsGroupedByExercises(array_column($exercises, 'id'))
+            : null;
+
         foreach ($exercises as &$ex) {
-            $ex['comments'] = $socialRepo->commentsForExercise($ex['id']);
+            $ex['comments'] = $commentsByEx !== null
+                ? ($commentsByEx[$ex['id']] ?? [])
+                : $socialRepo->commentsForExercise($ex['id']);
             $ex['grammar_links'] = [];
             foreach (($ex['grammar_tags'] ?? []) as $slug) {
                 if (isset($grammarBySlug[$slug])) {
@@ -84,6 +90,8 @@ final class LessonController
             $isCorrect = $matcher->matchesAccepted((string) $submitted, $accepted);
             $correctDisplay = (string) ($accepted[0] ?? ($payload['expected_sentence'] ?? ''));
         }
+
+        RepositoryFactory::curriculum()->recordExerciseAttempt($exerciseId, $isCorrect);
 
         if (!$isCorrect) {
             RepositoryFactory::learning()->recordMistake($user['id'], $exerciseId, is_scalar($submitted) ? (string) $submitted : '');
@@ -191,13 +199,7 @@ final class LessonController
             return;
         }
 
-        $suitEmoji = '🦉';
-        foreach (app_config('avatar_suits', []) as $s) {
-            if ($s['id'] === ($user['avatar_suit_id'] ?? '')) {
-                $suitEmoji = $s['emoji'];
-                break;
-            }
-        }
+        $suitEmoji = avatar_emoji_for_suit((string) ($user['avatar_suit_id'] ?? 'starter-owl'));
 
         $comment = RepositoryFactory::social()->addComment([
             'id' => id_generate('cmt'),

@@ -2,9 +2,8 @@
 use App\Repositories\RepositoryFactory;
 
 $quests = is_array($user['daily_quests'] ?? null) ? $user['daily_quests'] : [];
-$socialState = RepositoryFactory::social()->getSocialState();
-$topMembers = is_array($socialState['league_members'] ?? null) ? $socialState['league_members'] : [];
-foreach ($topMembers as &$tm) {
+$top3 = RepositoryFactory::social()->leaderboard(3);
+foreach ($top3 as &$tm) {
     if (($tm['user_id'] ?? '') === ($user['id'] ?? '')) {
         $tm['weekly_xp'] = (int) ($user['weekly_xp'] ?? $tm['weekly_xp'] ?? 0);
         $tm['name'] = (string) ($user['name'] ?? $tm['name'] ?? 'Bạn');
@@ -12,8 +11,6 @@ foreach ($topMembers as &$tm) {
     }
 }
 unset($tm);
-usort($topMembers, static fn ($a, $b) => ((int) ($b['weekly_xp'] ?? 0)) <=> ((int) ($a['weekly_xp'] ?? 0)));
-$top3 = array_slice($topMembers, 0, 3);
 ?>
 <aside class="hidden xl:block w-[296px] shrink-0 space-y-5 sticky top-20">
   <?php if ($boostActive): ?>
