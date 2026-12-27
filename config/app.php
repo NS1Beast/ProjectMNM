@@ -100,4 +100,11 @@ return [
         'secret_key' => env_val('SUPABASE_SECRET_KEY', ''),
         'jwks_url' => env_val('SUPABASE_JWKS_URL', ''),
     ],
+
+    'google_oauth' => [
+        'enabled' => filter_var(env_val('GOOGLE_OAUTH_ENABLED', 'false'), FILTER_VALIDATE_BOOLEAN),
+        'client_id' => env_val('GOOGLE_CLIENT_ID', ''),
+        'client_secret' => env_val('GOOGLE_CLIENT_SECRET', ''),
+        'redirect_uri' => env_val('GOOGLE_OAUTH_REDIRECT_URI', ''),
+    ],
 ];

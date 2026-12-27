@@ -36,6 +36,8 @@ $router = new Router();
 $router->get('/', [AuthController::class, 'landing']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
+$router->get('/auth/google', [AuthController::class, 'googleLogin']);
+$router->get('/auth/google/callback', [AuthController::class, 'googleCallback']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->post('/logout', [AuthController::class, 'logout']);

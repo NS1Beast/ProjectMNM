@@ -10,6 +10,8 @@ use App\Core\Response;
 use App\Core\SupabaseAuth;
 use App\Repositories\RepositoryFactory;
 use App\Services\GamificationService;
+use App\Services\GoogleOAuthService;
+use RuntimeException;
 
 final class AuthController
 {
@@ -44,6 +46,76 @@ final class AuthController
             Response::redirect('/login', 'error', 'Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.');
         }
         Response::redirect('/learn', 'success', 'Đăng nhập thành công! Chúc bạn học vui vẻ.');
+    }
+
+    public function googleLogin(Request $request, array $params): void
+    {
+        $service = new GoogleOAuthService();
+        if (!$service->isEnabled()) {
+            Response::redirect('/login', 'error', 'Google OAuth chưa được cấu hình.');
+        }
+
+        $state = bin2hex(random_bytes(24));
+        $_SESSION['_google_oauth_state'] = [
+            'value' => $state,
+            'expires_at' => time() + 600,
+        ];
+
+        try {
+            Response::redirect($service->authorizationUrl($state));
+        } catch (RuntimeException) {
+            unset($_SESSION['_google_oauth_state']);
+            Response::redirect('/login', 'error', 'Google OAuth chưa được cấu hình đầy đủ.');
+        }
+    }
+
+    public function googleCallback(Request $request, array $params): void
+    {
+        $oauthError = trim((string) $request->query('error', ''));
+        if ($oauthError !== '') {
+            unset($_SESSION['_google_oauth_state']);
+            Response::redirect('/login', 'error', 'Google OAuth đã bị huỷ hoặc không được cấp quyền.');
+        }
+
+        $state = (string) $request->query('state', '');
+        $savedState = $_SESSION['_google_oauth_state'] ?? null;
+        unset($_SESSION['_google_oauth_state']);
+        if (
+            !is_array($savedState)
+            || (int) ($savedState['expires_at'] ?? 0) < time()
+            || !is_string($savedState['value'] ?? null)
+            || $state === ''
+            || !hash_equals((string) $savedState['value'], $state)
+        ) {
+            Response::redirect('/login', 'error', 'Phiên Google OAuth không hợp lệ hoặc đã hết hạn.');
+        }
+
+        $code = trim((string) $request->query('code', ''));
+        if ($code === '') {
+            Response::redirect('/login', 'error', 'Không nhận được mã xác thực từ Google.');
+        }
+
+        try {
+            $service = new GoogleOAuthService();
+            $token = $service->exchangeCode($code);
+            $profile = $service->profile((string) $token['access_token']);
+            $email = strtolower(trim((string) $profile['email']));
+            $name = trim((string) ($profile['name'] ?? ''));
+            $repo = RepositoryFactory::users();
+            $isNew = $repo->findByEmail($email) === null;
+            $user = Auth::resolveOrCreateProfile('', $email, $name);
+
+            if ($user === null || !Auth::loginById((string) $user['id'])) {
+                Response::redirect('/login', 'error', 'Không thể khởi tạo hồ sơ đăng nhập Google.');
+            }
+
+            if ($isNew || empty($user['placement_completed'])) {
+                Response::redirect('/placement', 'success', 'Đăng nhập Google thành công! Hãy làm bài kiểm tra đầu vào.');
+            }
+            Response::redirect('/learn', 'success', 'Đăng nhập Google thành công!');
+        } catch (RuntimeException) {
+            Response::redirect('/login', 'error', 'Không thể đăng nhập bằng Google. Vui lòng thử lại.');
+        }
     }
 
     public function showRegister(Request $request, array $params): void

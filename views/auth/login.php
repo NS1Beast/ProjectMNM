@@ -6,6 +6,12 @@
     <p class="text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Tiếp tục chuỗi ngày học và kho từ vựng của bạn</p>
   </div>
 
+  <a href="<?= e(url('/auth/google')) ?>"
+     class="btn-cartoon btn-secondary w-full h-11 rounded-2xl text-sm font-black flex items-center justify-center gap-2">
+    <span class="w-5 h-5 rounded-full bg-white text-[#4285F4] flex items-center justify-center font-black">G</span>
+    <span>Tiếp tục với Google</span>
+  </a>
+
   <form method="POST" action="<?= e(url('/login')) ?>" class="space-y-4">
     <?= csrf_field() ?>
     <div>
