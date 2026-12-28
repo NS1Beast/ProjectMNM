@@ -235,3 +235,8 @@ function league_tier_for_xp(int $xpTotal): string
     }
     return $code;
 }
+
+function format_vnd(int $amount): string
+{
+    return number_format(max(0, $amount), 0, ',', '.') . 'đ';
+}

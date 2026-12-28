@@ -12,6 +12,7 @@ use App\Repositories\Contracts\CurriculumRepositoryInterface;
 use App\Repositories\Contracts\CustomDeckRepositoryInterface;
 use App\Repositories\Contracts\LearningRepositoryInterface;
 use App\Repositories\Contracts\SocialRepositoryInterface;
+use App\Repositories\Contracts\StoreRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Postgres\PostgresContextRepository;
 use App\Repositories\Postgres\PostgresCurriculumRepository;
@@ -22,6 +23,7 @@ use App\Repositories\Supabase\SupabaseCurriculumRepository;
 use App\Repositories\Supabase\SupabaseCustomDeckRepository;
 use App\Repositories\Supabase\SupabaseLearningRepository;
 use App\Repositories\Supabase\SupabaseSocialRepository;
+use App\Repositories\Supabase\SupabaseStoreRepository;
 use App\Repositories\Supabase\SupabaseUserRepository;
 use RuntimeException;
 
@@ -122,5 +124,10 @@ final class RepositoryFactory
     public static function social(): SocialRepositoryInterface
     {
         return new SupabaseSocialRepository();
+    }
+
+    public static function store(): StoreRepositoryInterface
+    {
+        return new SupabaseStoreRepository();
     }
 }

@@ -13,6 +13,7 @@ use App\Controllers\PlacementController;
 use App\Controllers\PracticeController;
 use App\Controllers\ProfileController;
 use App\Controllers\SocialController;
+use App\Controllers\StoreController;
 use App\Core\Autoloader;
 use App\Core\Env;
 use App\Core\Request;
@@ -119,5 +120,14 @@ $router->post('/admin/content/save', [AdminController::class, 'saveContent']);
 $router->post('/admin/content/delete', [AdminController::class, 'deleteContent']);
 $router->get('/admin/import', [AdminController::class, 'importView']);
 $router->post('/admin/import', [AdminController::class, 'importPreviewOrCommit']);
+
+// Module I: Store, Server-side Pricing Recalculation & 2-Admin Maker-Checker
+$router->get('/store', [StoreController::class, 'index']);
+$router->post('/api/store/quote', [StoreController::class, 'quoteApi']);
+$router->post('/store/checkout', [StoreController::class, 'checkout']);
+$router->get('/admin/pricing', [StoreController::class, 'adminPricing']);
+$router->post('/admin/pricing/promotions', [StoreController::class, 'adminCreatePromotion']);
+$router->post('/admin/pricing/promotions/{id}/review', [StoreController::class, 'adminReviewPromotion']);
+$router->post('/admin/pricing/orders/{id}/review', [StoreController::class, 'adminReviewOrder']);
 
 $router->dispatch(new Request());

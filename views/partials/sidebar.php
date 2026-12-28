@@ -6,6 +6,7 @@ $navItems = [
     ['path' => '/context',  'label' => 'Ngữ cảnh',    'icon' => 'context'],
     ['path' => '/grammar',  'label' => 'Ngữ pháp',    'icon' => 'grammar'],
     ['path' => '/social',   'label' => 'Xếp hạng',    'icon' => 'social'],
+    ['path' => '/store',    'label' => 'Cửa hàng',    'icon' => 'store'],
     ['path' => '/profile',  'label' => 'Hồ sơ',       'icon' => 'profile'],
 ];
 if (($user['role'] ?? 'learner') === 'admin') {

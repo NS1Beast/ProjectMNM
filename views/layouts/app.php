@@ -27,11 +27,12 @@ $headerTitle = match (true) {
     str_starts_with($currentPath, '/context') => 'Ngữ cảnh',
     str_starts_with($currentPath, '/grammar') => 'Ngữ pháp',
     str_starts_with($currentPath, '/social') => 'Xếp hạng',
+    str_starts_with($currentPath, '/store') => 'Cửa hàng',
     str_starts_with($currentPath, '/profile') => 'Hồ sơ',
     str_starts_with($currentPath, '/admin') => 'Quản trị',
     default => $rawTitle,
 };
-$isSubPage = !in_array($currentPath, ['/learn', '/practice', '/vocab', '/context', '/grammar', '/social', '/profile', '/admin'], true);
+$isSubPage = !in_array($currentPath, ['/learn', '/practice', '/vocab', '/context', '/grammar', '/social', '/store', '/profile', '/admin'], true);
 ?>
 <!DOCTYPE html>
 <html lang="vi">

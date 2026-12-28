@@ -9,6 +9,7 @@
     </div>
     <div class="flex flex-wrap gap-2 shrink-0">
       <a href="<?= e(url('/admin')) ?>" class="btn-cartoon btn-secondary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">Tổng quan</a>
+      <a href="<?= e(url('/admin/pricing')) ?>" class="btn-cartoon h-9 px-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-white/30 text-white text-xs font-black whitespace-nowrap">Duyệt giá &amp; KM</a>
       <a href="<?= e(url('/admin/content')) ?>" class="btn-cartoon h-9 px-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-white/30 text-white text-xs font-black whitespace-nowrap">Quản lý nội dung</a>
       <a href="<?= e(url('/admin/import')) ?>" class="btn-cartoon h-9 px-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-white/30 text-white text-xs font-black whitespace-nowrap">Nhập CSV</a>
     </div>

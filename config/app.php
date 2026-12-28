@@ -94,6 +94,14 @@ return [
 
     'deck_colors' => ['emerald', 'sky', 'amber', 'rose', 'violet', 'indigo'],
 
+    // Quy tắc tính lại giá, khuyến mãi ở Server & ngưỡng phát hiện giảm giá bất thường (Maker-Checker)
+    'pricing' => [
+        'combo_min_items' => 2,
+        'combo_discount_percent' => 10,
+        'abnormal_discount_percent' => 40.0,
+        'abnormal_discount_amount' => 300000,
+    ],
+
     'supabase' => [
         'url' => env_val('SUPABASE_URL', ''),
         'publishable_key' => env_val('SUPABASE_PUBLISHABLE_KEY', ''),
