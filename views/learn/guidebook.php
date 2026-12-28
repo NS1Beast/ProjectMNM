@@ -5,7 +5,7 @@
       <?= engplay_icon('arrow-left', 'w-4 h-4') ?>
       <span>Quay lại Lộ trình</span>
     </a>
-    <?= engplay_cefr_pill((string) ($unit['cefr_level'] ?? 'A1')) ?>
+    <?= engplay_cefr_pill((string) ($unit['cefr_level'] ?? 'TOPIK 1')) ?>
   </div>
 
   <div class="rounded-3xl ocean-surface p-6 space-y-2.5">
@@ -21,19 +21,24 @@
   <div class="rounded-3xl ocean-surface p-5 sm:p-6 space-y-4">
     <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Mẫu câu trọng tâm</h2>
     <div class="space-y-3">
-      <?php foreach (($unit['key_phrases'] ?? []) as $phrase): ?>
+      <?php foreach (($unit['key_phrases'] ?? []) as $phrase):
+        $koText = (string) ($phrase['ko'] ?? ($phrase['en'] ?? ''));
+      ?>
         <div class="p-4 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="font-extrabold text-[#0F2942] dark:text-[#F0F9FF] text-sm sm:text-base"><?= e($phrase['en']) ?></div>
-            <div class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5"><?= e($phrase['vi']) ?></div>
+            <div class="font-extrabold text-[#0F2942] dark:text-[#F0F9FF] text-sm sm:text-base term-multilang"><?= e($koText) ?></div>
+            <?php if (!empty($phrase['reading'])): ?>
+              <div class="text-xs font-bold text-[#0284C7] dark:text-[#38BDF8] mt-0.5"><?= e($phrase['reading']) ?></div>
+            <?php endif; ?>
+            <div class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5"><?= e($phrase['vi'] ?? '') ?></div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-speak="<?= e($phrase['en']) ?>" data-locale="en-US" data-rate="1"
+            <button type="button" data-speak="<?= e($koText) ?>" data-locale="ko-KR" data-rate="1"
                     class="btn-cartoon btn-primary h-9 px-3 rounded-xl text-xs font-black whitespace-nowrap">
               <?= engplay_icon('volume', 'w-4 h-4') ?>
               <span class="num-tabular">1x</span>
             </button>
-            <button type="button" data-speak="<?= e($phrase['en']) ?>" data-locale="en-US" data-rate="0.75"
+            <button type="button" data-speak="<?= e($koText) ?>" data-locale="ko-KR" data-rate="0.75"
                     class="btn-cartoon btn-secondary h-9 px-3 rounded-xl text-xs font-black whitespace-nowrap num-tabular">
               0.75x
             </button>

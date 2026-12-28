@@ -105,7 +105,7 @@ final class AdminController
             $data = [
                 'title' => trim((string) $request->input('title', 'Chặng học mới')),
                 'subtitle' => trim((string) $request->input('subtitle', '')),
-                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'A1'))),
+                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'TOPIK 1'))),
                 'niche_tag' => trim((string) $request->input('niche_tag', 'daily_life')),
                 'color' => trim((string) $request->input('color', 'emerald')),
                 'emoji' => trim((string) $request->input('emoji', '📘')),
@@ -126,7 +126,7 @@ final class AdminController
                 'unit_id' => trim((string) $request->input('unit_id', 'unit-01')),
                 'title' => trim((string) $request->input('title', 'Bài học mới')),
                 'subtitle' => trim((string) $request->input('subtitle', '')),
-                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'A1'))),
+                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'TOPIK 1'))),
                 'xp_reward' => max(10, (int) $request->input('xp_reward', 25)),
                 'estimated_minutes' => max(1, (int) $request->input('estimated_minutes', 4)),
                 'order_index' => max(1, (int) $request->input('order_index', count($currRepo->allLessons()) + 1)),
@@ -149,7 +149,7 @@ final class AdminController
             $data = [
                 'lesson_id' => trim((string) $request->input('lesson_id', 'les-01')),
                 'type' => trim((string) $request->input('type', 'mcq')),
-                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'A1'))),
+                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'TOPIK 1'))),
                 'prompt' => trim((string) $request->input('prompt', 'Câu hỏi mới')),
                 'audio_url' => trim((string) $request->input('audio_url', '')),
                 'grammar_tags' => $tags,
@@ -173,7 +173,7 @@ final class AdminController
             $data = [
                 'slug' => $slug,
                 'title' => trim((string) $request->input('title', 'Ngữ pháp mới')),
-                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'A1'))),
+                'cefr_level' => strtoupper(trim((string) $request->input('cefr_level', 'TOPIK 1'))),
                 'summary' => trim((string) $request->input('summary', '')),
                 'formula' => trim((string) $request->input('formula', '')),
                 'vietnamese_common_mistakes' => $mistakes,
@@ -193,7 +193,7 @@ final class AdminController
                 Response::redirect('/admin/content?section=' . $section, 'error', 'JSON cấu trúc nội dung ngữ cảnh không hợp lệ.');
             }
             $decoded['title'] = trim((string) $request->input('title', (string) ($decoded['title'] ?? 'Nội dung mới')));
-            $decoded['cefr_level'] = strtoupper(trim((string) $request->input('cefr_level', (string) ($decoded['cefr_level'] ?? 'A2'))));
+            $decoded['cefr_level'] = strtoupper(trim((string) $request->input('cefr_level', (string) ($decoded['cefr_level'] ?? 'TOPIK 2'))));
 
             if ($section === 'stories') {
                 if ($id !== '') {
@@ -281,7 +281,7 @@ final class AdminController
                         'reading' => $row['reading'] ?? '',
                         'part_of_speech' => $row['part_of_speech'] ?? 'danh từ',
                         'meaning' => $row['meaning'],
-                        'cefr_level' => strtoupper($row['cefr_level'] ?? 'A2'),
+                        'cefr_level' => strtoupper($row['cefr_level'] ?? 'TOPIK 2'),
                         'example_sentence' => $row['example_sentence'] ?? '',
                         'example_translation' => $row['example_translation'] ?? '',
                         'weak_score' => max(0, min(100, (int) ($row['weak_score'] ?? 0))),
@@ -302,7 +302,7 @@ final class AdminController
                         'lesson_id' => $row['lesson_id'] ?: 'les-01',
                         'order_index' => count($currRepo->allExercises()) + 1,
                         'type' => 'mcq',
-                        'cefr_level' => strtoupper($row['cefr_level'] ?? 'A1'),
+                        'cefr_level' => strtoupper($row['cefr_level'] ?? 'TOPIK 1'),
                         'prompt' => $row['prompt'],
                         'grammar_tags' => [],
                         'audio_url' => '',

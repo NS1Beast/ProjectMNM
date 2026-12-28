@@ -35,7 +35,7 @@
 
     <div>
       <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">Hoặc dán trực tiếp nội dung CSV:</label>
-      <textarea name="csv_text" rows="5" class="w-full p-3.5 rounded-2xl ocean-input font-mono text-xs" placeholder="term,reading,part_of_speech,meaning,cefr_level,example_sentence&#10;collaborate,/kəˈlæb.ə.reɪt/,động từ,cộng tác cùng nhau,B1,Our teams collaborate across two time zones.&#10;feedback,/ˈfiːd.bæk/,danh từ,phản hồi góp ý,A2,Thanks for your constructive feedback."></textarea>
+      <textarea name="csv_text" rows="5" class="w-full p-3.5 rounded-2xl ocean-input font-mono text-xs" placeholder="term,reading,part_of_speech,meaning,cefr_level,example_sentence&#10;약속,yak-sok,danh từ,cuộc hẹn / lời hứa,TOPIK 1,오늘 친구와 약속이 있어요.&#10;출근하다,chul-geun-ha-da,động từ,đi làm,TOPIK 2,매일 아침 8시에 출근해요."></textarea>
     </div>
 
     <button type="submit" class="btn-cartoon btn-primary h-10 px-6 rounded-2xl text-xs font-black whitespace-nowrap">

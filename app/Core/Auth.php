@@ -140,11 +140,11 @@ final class Auth
             $created = $repo->create([
                 'id' => id_generate('u'),
                 'auth_uid' => $authUid !== '' ? $authUid : null,
-                'name' => $name !== '' ? $name : 'Học viên EngPlay',
+                'name' => $name !== '' ? $name : 'Học viên HanPlay',
                 'email' => $email,
                 'password' => '',
                 'role' => 'learner',
-                'cefr_level' => 'A1',
+                'cefr_level' => 'TOPIK 1',
                 'cefr_score' => 0,
                 'xp_total' => 0,
                 'weekly_xp' => 0,

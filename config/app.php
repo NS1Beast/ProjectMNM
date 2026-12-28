@@ -3,20 +3,20 @@
 declare(strict_types=1);
 
 return [
-    'name' => 'EngPlay',
-    'tagline' => 'Học tiếng Anh đa kỹ năng & Kho từ vựng cá nhân mọi ngôn ngữ',
+    'name' => 'HanPlay',
+    'tagline' => 'Học tiếng Hàn đa kỹ năng & Kho từ vựng cá nhân mọi ngôn ngữ',
     'timezone' => 'Asia/Ho_Chi_Minh',
-    'schema_version' => '2026.12.25.2',
+    'schema_version' => '2026.12.28.1',
     'default_locale' => 'vi',
 
-    // Thang điểm tiến độ nội bộ kiểu ứng dụng (0-160), KHÔNG phải điểm thi chứng chỉ quốc tế
+    // Thang điểm tiến độ nội bộ kiểu ứng dụng (0-160) ánh xạ TOPIK 1–6, KHÔNG phải điểm thi chứng chỉ TOPIK chính thức
     'cefr_scale' => [
-        ['level' => 'A1', 'min' => 0,   'max' => 29,  'label' => 'Sơ cấp',         'color' => 'emerald'],
-        ['level' => 'A2', 'min' => 30,  'max' => 59,  'label' => 'Căn bản',        'color' => 'sky'],
-        ['level' => 'B1', 'min' => 60,  'max' => 99,  'label' => 'Trung cấp',      'color' => 'indigo'],
-        ['level' => 'B2', 'min' => 100, 'max' => 129, 'label' => 'Trung cao cấp',  'color' => 'violet'],
-        ['level' => 'C1', 'min' => 130, 'max' => 149, 'label' => 'Cao cấp',        'color' => 'amber'],
-        ['level' => 'C2', 'min' => 150, 'max' => 160, 'label' => 'Thành thạo',     'color' => 'rose'],
+        ['level' => 'TOPIK 1', 'min' => 0,   'max' => 29,  'label' => 'Sơ cấp 1',    'color' => 'sky'],
+        ['level' => 'TOPIK 2', 'min' => 30,  'max' => 59,  'label' => 'Sơ cấp 2',    'color' => 'sky'],
+        ['level' => 'TOPIK 3', 'min' => 60,  'max' => 99,  'label' => 'Trung cấp 1', 'color' => 'sky'],
+        ['level' => 'TOPIK 4', 'min' => 100, 'max' => 129, 'label' => 'Trung cấp 2', 'color' => 'sky'],
+        ['level' => 'TOPIK 5', 'min' => 130, 'max' => 149, 'label' => 'Cao cấp 1',   'color' => 'sky'],
+        ['level' => 'TOPIK 6', 'min' => 150, 'max' => 160, 'label' => 'Cao cấp 2',   'color' => 'sky'],
     ],
 
     // Tham số mặc định cho thuật toán SRS SM-2
@@ -70,8 +70,8 @@ return [
 
     // Danh sách ngôn ngữ gợi ý cho Bộ từ vựng cá nhân (người dùng vẫn có thể tự nhập ngôn ngữ bất kỳ)
     'language_presets' => [
-        ['code' => 'en', 'label' => 'Tiếng Anh',         'speech_locale' => 'en-US', 'dir' => 'ltr', 'emoji' => '🇬🇧'],
         ['code' => 'ko', 'label' => 'Tiếng Hàn',         'speech_locale' => 'ko-KR', 'dir' => 'ltr', 'emoji' => '🇰🇷'],
+        ['code' => 'en', 'label' => 'Tiếng Anh',         'speech_locale' => 'en-US', 'dir' => 'ltr', 'emoji' => '🇬🇧'],
         ['code' => 'ja', 'label' => 'Tiếng Nhật',        'speech_locale' => 'ja-JP', 'dir' => 'ltr', 'emoji' => '🇯🇵'],
         ['code' => 'zh', 'label' => 'Tiếng Trung',       'speech_locale' => 'zh-CN', 'dir' => 'ltr', 'emoji' => '🇨🇳'],
         ['code' => 'fr', 'label' => 'Tiếng Pháp',        'speech_locale' => 'fr-FR', 'dir' => 'ltr', 'emoji' => '🇫🇷'],

@@ -6,10 +6,10 @@
       <span>Miễn phí hoàn toàn · Hỗ trợ mọi ngôn ngữ</span>
     </div>
     <h1 class="font-black text-4xl sm:text-5xl text-[#0F2942] dark:text-[#F0F9FF] leading-tight">
-      Học tiếng Anh đa kỹ năng &amp; <span class="text-[#0284C7] dark:text-[#38BDF8]">Tự tạo bộ từ vựng</span> mọi ngôn ngữ
+      Học tiếng Hàn đa kỹ năng &amp; <span class="text-[#0284C7] dark:text-[#38BDF8]">Tự tạo bộ từ vựng</span> mọi ngôn ngữ
     </h1>
     <p class="text-[#476582] dark:text-[#94A3B8] text-base sm:text-lg font-semibold leading-relaxed">
-      Lộ trình A1–B2 sinh động kiểu trò chơi, ôn tập thông minh bằng SRS, nghe chép chính tả, đọc truyện tra từ 1 chạm và kho thẻ từ cá nhân cho Tiếng Anh, Hàn, Nhật hay bất kỳ ngôn ngữ nào bạn muốn.
+      Lộ trình TOPIK 1–4 sinh động kiểu trò chơi, ôn tập thông minh bằng SRS, nghe chép chính tả tiếng Hàn, đọc truyện tra từ 1 chạm và kho thẻ từ cá nhân cho Tiếng Hàn, Anh, Nhật hay bất kỳ ngôn ngữ nào bạn muốn.
     </p>
     <div class="flex flex-wrap gap-3 pt-1">
       <a href="<?= e(url('/register')) ?>" class="btn-cartoon btn-primary h-12 px-6 rounded-2xl text-sm sm:text-base font-black whitespace-nowrap">
@@ -26,9 +26,9 @@
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <?= engplay_mascot('w-9 h-9') ?>
-        <span class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Điểm nổi bật trên EngPlay</span>
+        <span class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Điểm nổi bật trên HanPlay</span>
       </div>
-      <?= engplay_cefr_pill('A1–B2') ?>
+      <?= engplay_cefr_pill('TOPIK 1–4') ?>
     </div>
     <div class="grid sm:grid-cols-2 gap-3">
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
@@ -44,7 +44,7 @@
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
         <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center"><?= engplay_icon('practice', 'w-5 h-5') ?></span>
         <div class="font-black text-sm text-[#0F2942] dark:text-[#F0F9FF]">Luyện tập đa kỹ năng</div>
-        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Ôn lỗi sai, nghe chép chính tả, đọc tra từ 1 chạm, phát âm IPA &amp; luyện nói nhại.</p>
+        <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Ôn lỗi sai, nghe chép chính tả, đọc tra từ 1 chạm, phát âm Hangul &amp; luyện nói nhại.</p>
       </div>
       <div class="p-4 rounded-2xl ocean-subtle space-y-1.5">
         <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center"><?= engplay_icon('context', 'w-5 h-5') ?></span>

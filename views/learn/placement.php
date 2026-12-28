@@ -11,7 +11,7 @@
         <span data-icon-moon><?= engplay_icon('moon', 'w-4 h-4') ?></span>
       </button>
       <span class="px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border-2 border-[#BAE6FD] dark:border-[#1E3A5F] text-[#0369A1] dark:text-[#7DD3FC] text-xs font-black whitespace-nowrap">
-        Kiểm tra đầu vào · A1–B2
+        Kiểm tra đầu vào · TOPIK 1–4
       </span>
     </div>
   </div>

@@ -20,14 +20,19 @@
     </div>
 
     <div class="space-y-2.5">
-      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Ví dụ đối chiếu Anh – Việt</h2>
-      <?php foreach (($rule['examples'] ?? []) as $ex): ?>
+      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Ví dụ đối chiếu Hàn – Việt</h2>
+      <?php foreach (($rule['examples'] ?? []) as $ex):
+        $koLine = (string) ($ex['ko'] ?? ($ex['en'] ?? ''));
+      ?>
         <div class="p-3.5 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] flex items-center justify-between gap-3">
           <div>
-            <div class="font-extrabold text-[#0F2942] dark:text-[#F0F9FF] text-sm"><?= e($ex['en']) ?></div>
-            <div class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5"><?= e($ex['vi']) ?></div>
+            <div class="font-extrabold text-[#0F2942] dark:text-[#F0F9FF] text-sm term-multilang"><?= e($koLine) ?></div>
+            <?php if (!empty($ex['reading'])): ?>
+              <div class="text-[11px] font-bold text-[#0284C7] dark:text-[#38BDF8] mt-0.5"><?= e($ex['reading']) ?></div>
+            <?php endif; ?>
+            <div class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] mt-0.5"><?= e($ex['vi'] ?? '') ?></div>
           </div>
-          <button type="button" data-speak="<?= e($ex['en']) ?>" data-locale="en-US" class="btn-cartoon btn-soft h-9 px-3 rounded-xl text-xs font-black whitespace-nowrap shrink-0">
+          <button type="button" data-speak="<?= e($koLine) ?>" data-locale="ko-KR" class="btn-cartoon btn-soft h-9 px-3 rounded-xl text-xs font-black whitespace-nowrap shrink-0">
             <?= engplay_icon('volume', 'w-4 h-4') ?>
             <span>Nghe</span>
           </button>

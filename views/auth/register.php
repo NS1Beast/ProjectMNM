@@ -3,7 +3,7 @@
   <div class="text-center space-y-2">
     <div class="flex justify-center"><?= engplay_mascot('w-14 h-14') ?></div>
     <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF]">Tạo tài khoản miễn phí</h1>
-    <p class="text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Học tiếng Anh A1–B2 và tạo bộ từ cá nhân không giới hạn</p>
+    <p class="text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Học tiếng Hàn TOPIK 1–4 và tạo bộ từ cá nhân không giới hạn</p>
   </div>
 
   <form method="POST" action="<?= e(url('/register')) ?>" class="space-y-4">

@@ -46,7 +46,7 @@ $matchJson = json_encode([
             <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#7DD3FC] text-[11px] font-black num-tabular whitespace-nowrap shrink-0">Ưu tiên <?= (int) ($w['weak_score'] ?? 50) ?>%</span>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <button type="button" data-speak="<?= e($w['term']) ?>" data-locale="en-US" class="btn-cartoon btn-soft h-8 px-3 rounded-xl text-xs font-black whitespace-nowrap">
+            <button type="button" data-speak="<?= e($w['term']) ?>" data-locale="ko-KR" class="btn-cartoon btn-soft h-8 px-3 rounded-xl text-xs font-black whitespace-nowrap">
               <?= engplay_icon('volume', 'w-3.5 h-3.5') ?>
               <span>Nghe</span>
             </button>

@@ -93,10 +93,10 @@ if (!function_exists('engplay_cefr_pill')) {
     {
         $lv = strtoupper(trim($level));
         $cls = match ($lv) {
-            'A1' => 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-900/60 dark:text-sky-200 dark:border-sky-700',
-            'A2' => 'bg-sky-200/80 text-sky-900 border-sky-400 dark:bg-sky-800/70 dark:text-sky-100 dark:border-sky-600',
-            'B1' => 'bg-[#0284C7] text-white border-[#0369A1] dark:bg-sky-600 dark:border-sky-400',
-            'B2' => 'bg-[#0369A1] text-white border-[#0C4A6E] dark:bg-sky-500 dark:text-slate-950 dark:border-sky-300',
+            'TOPIK 1', 'A1' => 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-900/60 dark:text-sky-200 dark:border-sky-700',
+            'TOPIK 2', 'A2' => 'bg-sky-200/80 text-sky-900 border-sky-400 dark:bg-sky-800/70 dark:text-sky-100 dark:border-sky-600',
+            'TOPIK 3', 'B1' => 'bg-[#0284C7] text-white border-[#0369A1] dark:bg-sky-600 dark:border-sky-400',
+            'TOPIK 4', 'B2' => 'bg-[#0369A1] text-white border-[#0C4A6E] dark:bg-sky-500 dark:text-slate-950 dark:border-sky-300',
             default => 'bg-[#0C4A6E] text-white border-[#082F49] dark:bg-sky-400 dark:text-slate-950 dark:border-sky-200',
         };
         return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold whitespace-nowrap num-tabular ' . $cls . '">' . e($lv) . '</span>';

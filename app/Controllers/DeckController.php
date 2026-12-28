@@ -360,7 +360,7 @@ final class DeckController
                 ['すみません', 'Su-mi-ma-sen', 'cụm từ', 'Xin lỗi / Cho tôi hỏi', 'すみません、駅はどこですか？', 'Xin lỗi, nhà ga ở đâu vậy ạ?', 'du-lich', 'Dùng rất phổ biến ở Nhật'],
             ]
         );
-        Response::csvDownload('engplay-custom-deck-template.csv', $csv);
+        Response::csvDownload('hanplay-custom-deck-template.csv', $csv);
     }
 
     public function exportCsv(Request $request, array $params): void

@@ -14,7 +14,7 @@
       <div data-dictation-card
            data-track-id="<?= e($t['id']) ?>"
            data-text="<?= e($t['text']) ?>"
-           data-locale="<?= e($t['speech_locale'] ?? 'en-US') ?>"
+           data-locale="<?= e($t['speech_locale'] ?? 'ko-KR') ?>"
            data-audio-url="<?= e($t['audio_url'] ?? '') ?>"
            data-endpoint="<?= e(url('/api/practice/dictation/check')) ?>"
            class="rounded-3xl ocean-surface p-5 space-y-4">
@@ -36,7 +36,7 @@
           </div>
         </div>
 
-        <textarea data-dict-input rows="2" placeholder="Gõ lại câu tiếng Anh bạn vừa nghe..."
+        <textarea data-dict-input rows="2" placeholder="Gõ lại câu tiếng Hàn bạn vừa nghe..."
                   class="w-full p-3.5 rounded-2xl ocean-input text-sm font-bold"></textarea>
 
         <div>

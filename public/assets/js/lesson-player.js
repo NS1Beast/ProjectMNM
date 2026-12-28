@@ -94,7 +94,7 @@
           <div class="p-4 rounded-2xl ocean-subtle font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">
             “${escHtml(payload.source_text || '')}”
           </div>
-          <textarea id="lp-translate-input" rows="3" placeholder="${escHtml(payload.placeholder || 'Nhập câu dịch tiếng Anh...')}"
+          <textarea id="lp-translate-input" rows="3" placeholder="${escHtml(payload.placeholder || 'Nhập câu tiếng Hàn của bạn...')}"
             class="w-full p-4 rounded-2xl ocean-input text-base font-bold"></textarea>
         </div>
       `;
@@ -160,7 +160,7 @@
       <div class="animate-pop space-y-4">
         <div class="flex items-center gap-2">
           <span class="px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border border-[#BAE6FD] dark:border-[#1E3A5F] text-[#0369A1] dark:text-[#7DD3FC] text-xs font-black">${escHtml(typeLabels[ex.type] || ex.type)}</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#0284C7] text-white text-xs font-black">${escHtml(ex.cefr_level || 'A1')}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#0284C7] text-white text-xs font-black">${escHtml(ex.cefr_level || 'TOPIK 1')}</span>
         </div>
         <h2 class="font-black text-xl sm:text-2xl text-[#0F2942] dark:text-[#F0F9FF] leading-snug">${escHtml(ex.prompt)}</h2>
         ${bodyHtml}
@@ -188,7 +188,7 @@
 
       if (ex.type === 'listen_select') {
         const audioText = payload.audio_text || '';
-        const locale = payload.speech_locale || 'en-US';
+        const locale = payload.speech_locale || 'ko-KR';
         const audioUrl = ex.audio_url || '';
         document.getElementById('lp-play-normal')?.addEventListener('click', () => EngPlay.speak(audioText, locale, 1.0, audioUrl));
         document.getElementById('lp-play-slow')?.addEventListener('click', () => EngPlay.speak(audioText, locale, 0.75, audioUrl));

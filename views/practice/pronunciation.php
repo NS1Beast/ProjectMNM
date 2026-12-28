@@ -5,13 +5,13 @@
       <?= engplay_icon('arrow-left', 'w-3.5 h-3.5') ?>
       <span>Quay lại Luyện tập</span>
     </a>
-    <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF] mt-1">Phát âm IPA &amp; Luyện nói nhại</h1>
-    <p class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Nghe chuẩn/chậm từng âm IPA dễ nhầm và tự thu âm giọng để so sánh trực tiếp.</p>
+    <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF] mt-1">Phát âm Hangul &amp; Luyện nói nhại</h1>
+    <p class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Nghe chuẩn/chậm từng nguyên âm, phụ âm, quy tắc biến âm tiếng Hàn và tự thu âm giọng để so sánh trực tiếp.</p>
   </div>
 
-  <!-- Bảng IPA -->
+  <!-- Bảng Hangul & Biến âm -->
   <div class="rounded-3xl ocean-surface p-5 space-y-4">
-    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Bảng âm IPA trọng tâm</h2>
+    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Bảng phát âm Hangul &amp; Biến âm trọng tâm</h2>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       <?php foreach ($ipaChart as $item): ?>
         <div class="p-4 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] space-y-2 flex flex-col justify-between">
@@ -25,8 +25,8 @@
             <div class="text-[11px] font-bold text-[#476582] dark:text-[#94A3B8] mt-1">So sánh: <?= e($item['contrast']) ?></div>
           </div>
           <div class="flex gap-1.5 pt-2">
-            <button type="button" data-speak="<?= e($item['example']) ?>" data-locale="en-US" data-rate="1" class="btn-cartoon btn-primary flex-1 h-8 rounded-xl text-xs font-black num-tabular">1x</button>
-            <button type="button" data-speak="<?= e($item['example']) ?>" data-locale="en-US" data-rate="0.7" class="btn-cartoon btn-secondary flex-1 h-8 rounded-xl text-xs font-black num-tabular">0.7x</button>
+            <button type="button" data-speak="<?= e($item['example']) ?>" data-locale="ko-KR" data-rate="1" class="btn-cartoon btn-primary flex-1 h-8 rounded-xl text-xs font-black num-tabular">1x</button>
+            <button type="button" data-speak="<?= e($item['example']) ?>" data-locale="ko-KR" data-rate="0.7" class="btn-cartoon btn-secondary flex-1 h-8 rounded-xl text-xs font-black num-tabular">0.7x</button>
           </div>
         </div>
       <?php endforeach; ?>
@@ -51,11 +51,11 @@
           <div class="text-xs font-bold text-[#0284C7] dark:text-[#38BDF8]"><?= e($line['ipa']) ?></div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" data-speak="<?= e($line['text']) ?>" data-locale="en-US" data-rate="1" class="btn-cartoon btn-primary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">
+            <button type="button" data-speak="<?= e($line['text']) ?>" data-locale="ko-KR" data-rate="1" class="btn-cartoon btn-primary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">
               <?= engplay_icon('volume', 'w-4 h-4') ?>
               <span>Giọng mẫu 1x</span>
             </button>
-            <button type="button" data-speak="<?= e($line['text']) ?>" data-locale="en-US" data-rate="0.75" class="btn-cartoon btn-secondary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap num-tabular">
+            <button type="button" data-speak="<?= e($line['text']) ?>" data-locale="ko-KR" data-rate="0.75" class="btn-cartoon btn-secondary h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap num-tabular">
               Chậm 0.75x
             </button>
             <button type="button" data-rec-start class="btn-cartoon btn-danger h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">

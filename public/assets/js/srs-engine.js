@@ -50,7 +50,7 @@
       <div class="space-y-5 animate-pop">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]">
           <span class="px-3 py-1 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border border-[#BAE6FD] dark:border-[#1E3A5F] text-[#0369A1] dark:text-[#7DD3FC]">
-            ${esc(card.language_label || 'Tiếng Anh')} · ${card.source_type === 'custom_card' ? 'Bộ từ cá nhân' : 'Từ hệ thống'}
+            ${esc(card.language_label || 'Tiếng Hàn')} · ${card.source_type === 'custom_card' ? 'Bộ từ cá nhân' : 'Từ hệ thống'}
           </span>
           <div class="flex items-center gap-2 num-tabular">
             <span>Lặp: <strong>${card.repetitions ?? 0}</strong></span>

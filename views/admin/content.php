@@ -16,31 +16,31 @@ $defaultJsonSample = match ($section) {
         'explanation' => 'Giải thích ngắn gọn bằng tiếng Việt.',
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
     'stories' => json_encode([
-        'subtitle' => 'Hội thoại mẫu ngắn',
+        'subtitle' => 'Hội thoại tiếng Hàn mẫu ngắn',
         'estimated_minutes' => 3,
         'steps' => [
-            ['type' => 'line', 'speaker' => 'Alex', 'avatar' => '🧑', 'text' => 'Hello, welcome to EngPlay!', 'vi' => 'Xin chào, chào mừng tới EngPlay!'],
+            ['type' => 'line', 'speaker' => '민수 (Min-su)', 'avatar' => '🧑', 'text' => '안녕하세요! HanPlay에 오신 것을 환영합니다.', 'vi' => 'Xin chào! Chào mừng bạn đến với HanPlay.'],
         ],
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
     'radios' => json_encode([
-        'host' => 'MC Jenny',
+        'host' => 'MC 지수 (Ji-su)',
         'duration_label' => '01:00',
-        'description' => 'Tập radio mẫu',
-        'transcript' => [['id' => 't1', 'time' => '00:00', 'speaker' => 'Jenny', 'text' => 'Welcome to our podcast!', 'vi' => 'Chào mừng tới podcast!']],
+        'description' => 'Tập radio tiếng Hàn mẫu',
+        'transcript' => [['id' => 't1', 'time' => '00:00', 'speaker' => '지수', 'text' => '안녕하세요, 오늘도 즐겁게 한국어를 공부해요!', 'vi' => 'Xin chào, hôm nay chúng ta lại vui vẻ học tiếng Hàn nhé!']],
         'questions' => [],
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
     'adventures' => json_encode([
-        'description' => 'Kịch bản rẽ nhánh mẫu',
+        'description' => 'Kịch bản nhập vai tiếng Hàn mẫu',
         'start_node_id' => 'n1',
         'nodes' => [
             'n1' => [
                 'title' => 'Khởi đầu',
-                'scene' => 'Bạn bước vào quán cà phê.',
-                'npc_name' => 'Barista',
-                'npc_line' => 'What would you like?',
-                'choices' => [['label' => 'An iced coffee, please.', 'feedback' => 'Tuyệt vời!', 'xp' => 15, 'next_node_id' => 'n2']],
+                'scene' => 'Bạn bước vào quán cà phê ở Seoul.',
+                'npc_name' => 'Nhân viên quán',
+                'npc_line' => '어서 오세요! 무엇을 주문하시겠어요?',
+                'choices' => [['label' => '아이스 아메리카노 한 잔 주세요.', 'feedback' => 'Rất tự nhiên và lịch sự!', 'xp' => 15, 'next_node_id' => 'n2']],
             ],
-            'n2' => ['title' => 'Kết thúc', 'scene' => 'Bạn nhận ly cà phê thơm ngon.', 'npc_name' => 'Barista', 'npc_line' => 'Enjoy!', 'is_ending' => true],
+            'n2' => ['title' => 'Kết thúc', 'scene' => 'Bạn nhận ly Americano đá mát lạnh.', 'npc_name' => 'Nhân viên quán', 'npc_line' => '맛있게 드세요!', 'is_ending' => true],
         ],
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
     default => '{}',
@@ -110,14 +110,14 @@ $listData = match ($section) {
           </select>
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">CEFR</label>
+          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Cấp độ TOPIK</label>
           <select name="cefr_level" class="w-full h-10 px-3 rounded-2xl ocean-input text-xs font-bold">
-            <option>A1</option><option>A2</option><option>B1</option><option>B2</option>
+            <option>TOPIK 1</option><option>TOPIK 2</option><option>TOPIK 3</option><option>TOPIK 4</option><option>TOPIK 5</option><option>TOPIK 6</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Mã chủ điểm ngữ pháp</label>
-          <input type="text" name="grammar_tags" placeholder="present-simple-s-es" class="w-full h-10 px-3.5 rounded-2xl ocean-input text-xs font-bold">
+          <input type="text" name="grammar_tags" placeholder="particle-eun-neun-i-ga" class="w-full h-10 px-3.5 rounded-2xl ocean-input text-xs font-bold">
         </div>
       <?php else: ?>
         <div class="sm:col-span-2">
@@ -125,9 +125,9 @@ $listData = match ($section) {
           <input type="text" name="title" required placeholder="Nhập tiêu đề..." class="w-full h-10 px-3.5 rounded-2xl ocean-input text-sm font-bold">
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Trình độ CEFR</label>
+          <label class="block text-xs font-extrabold text-[#476582] dark:text-[#94A3B8] mb-1">Trình độ TOPIK</label>
           <select name="cefr_level" class="w-full h-10 px-3 rounded-2xl ocean-input text-xs font-bold">
-            <option>A1</option><option>A2</option><option>B1</option><option>B2</option>
+            <option>TOPIK 1</option><option>TOPIK 2</option><option>TOPIK 3</option><option>TOPIK 4</option><option>TOPIK 5</option><option>TOPIK 6</option>
           </select>
         </div>
       <?php endif; ?>

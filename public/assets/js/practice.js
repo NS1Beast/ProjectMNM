@@ -45,7 +45,7 @@
   // 2. DICTATION ENGINE
   document.querySelectorAll('[data-dictation-card]').forEach((card) => {
     const text = card.getAttribute('data-text') || '';
-    const locale = card.getAttribute('data-locale') || 'en-US';
+    const locale = card.getAttribute('data-locale') || 'ko-KR';
     const audioUrl = card.getAttribute('data-audio-url') || '';
     const trackId = card.getAttribute('data-track-id') || '';
     const endpoint = card.getAttribute('data-endpoint') || '';
@@ -139,7 +139,7 @@
 
     document.getElementById('pop-close')?.addEventListener('click', () => popover.classList.add('hidden'));
     popSpeakBtn?.addEventListener('click', () => {
-      if (activeEntry) EngPlay.speak(activeEntry.term, 'en-US', 1.0);
+      if (activeEntry) EngPlay.speak(activeEntry.term, 'ko-KR', 1.0);
     });
 
     async function saveActiveWord(target) {
@@ -240,7 +240,7 @@
 
       stageEl.innerHTML = `
         <div class="animate-pop space-y-4 text-left">
-          <div class="text-xs font-black text-[#0284C7] dark:text-[#38BDF8] num-tabular">${ex.cefr_level || 'A1'} · Câu #${idx + 1}</div>
+          <div class="text-xs font-black text-[#0284C7] dark:text-[#38BDF8] num-tabular">${ex.cefr_level || 'TOPIK 1'} · Câu #${idx + 1}</div>
           <h2 class="font-black text-xl text-[#0F2942] dark:text-[#F0F9FF]">${ex.prompt}</h2>
           ${ex.type === 'fill_blank' ? `<p class="text-base font-extrabold text-[#0F2942] dark:text-[#F0F9FF] ocean-subtle p-3.5 rounded-2xl">${payload.sentence_before} _____ ${payload.sentence_after}</p>` : ''}
           <div class="grid sm:grid-cols-2 gap-2.5">

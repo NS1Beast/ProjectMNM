@@ -47,9 +47,9 @@
           </div>
           <button type="button" class="btn-cartoon btn-soft h-9 w-9 rounded-xl text-xs font-black shrink-0">🔊</button>
         `;
-        el.querySelector('button').addEventListener('click', () => EngPlay.speak(step.text, 'en-US', 1.0));
+        el.querySelector('button').addEventListener('click', () => EngPlay.speak(step.text, 'ko-KR', 1.0));
         feed.appendChild(el);
-        EngPlay.speak(step.text, 'en-US', 1.0);
+        EngPlay.speak(step.text, 'ko-KR', 1.0);
         if (cursor >= steps.length) nextBtn.textContent = 'Hoàn thành truyện';
       } else if (step.type === 'question') {
         waitingQuestion = true;
@@ -134,7 +134,7 @@
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(line.text);
-        utter.lang = ep.speech_locale || 'en-US';
+        utter.lang = ep.speech_locale || 'ko-KR';
         utter.rate = parseFloat(speedSel?.value || '1') || 1;
         utter.onend = () => {
           if (playing) playFrom(idx + 1);
@@ -282,7 +282,7 @@
         </div>
       `;
 
-      document.getElementById('adv-speak-npc')?.addEventListener('click', () => EngPlay.speak(node.npc_line, 'en-US', 1.0));
+      document.getElementById('adv-speak-npc')?.addEventListener('click', () => EngPlay.speak(node.npc_line, 'ko-KR', 1.0));
 
       let pickedAlready = false;
       stage.querySelectorAll('[data-adv-choice]').forEach((btn) => {

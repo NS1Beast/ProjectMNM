@@ -1,7 +1,11 @@
 <?php
 require_once app_base_dir() . '/views/partials/icons.php';
-// Phân tầng sắc độ Xanh Biển theo cấp độ A1 -> B2 (không tô cầu vồng)
+// Phân tầng sắc độ Xanh Biển theo cấp độ TOPIK 1 -> TOPIK 4 (không tô cầu vồng)
 $unitBannerStyles = [
+    'TOPIK 1' => 'bg-[#0EA5E9] border-[#0284C7] shadow-[0_5px_0_#0284C7]',
+    'TOPIK 2' => 'bg-[#0284C7] border-[#0369A1] shadow-[0_5px_0_#0369A1]',
+    'TOPIK 3' => 'bg-[#0369A1] border-[#0C4A6E] shadow-[0_5px_0_#0C4A6E]',
+    'TOPIK 4' => 'bg-[#0C4A6E] border-[#082F49] shadow-[0_5px_0_#082F49]',
     'A1' => 'bg-[#0EA5E9] border-[#0284C7] shadow-[0_5px_0_#0284C7]',
     'A2' => 'bg-[#0284C7] border-[#0369A1] shadow-[0_5px_0_#0369A1]',
     'B1' => 'bg-[#0369A1] border-[#0C4A6E] shadow-[0_5px_0_#0C4A6E]',
@@ -17,7 +21,7 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
         <?= engplay_icon('learn', 'w-5 h-5') ?>
       </div>
       <div class="min-w-0">
-        <h1 class="font-black text-lg sm:text-xl text-[#0F2942] dark:text-[#F0F9FF] leading-tight">Lộ trình Tiếng Anh A1–B2</h1>
+        <h1 class="font-black text-lg sm:text-xl text-[#0F2942] dark:text-[#F0F9FF] leading-tight">Lộ trình Tiếng Hàn TOPIK 1–4</h1>
         <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Chạm vào từng mốc tròn để bắt đầu học · Hoàn toàn miễn phí</p>
       </div>
     </div>
@@ -43,8 +47,8 @@ $zigZagOffsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', '-transla
     <?php
       $firstUnlockedMarked = false;
       foreach ($units as $unit):
-        $lv = strtoupper((string) ($unit['cefr_level'] ?? 'A1'));
-        $bannerCls = $unitBannerStyles[$lv] ?? $unitBannerStyles['A1'];
+        $lv = strtoupper((string) ($unit['cefr_level'] ?? 'TOPIK 1'));
+        $bannerCls = $unitBannerStyles[$lv] ?? $unitBannerStyles['TOPIK 1'];
     ?>
       <section class="space-y-6">
         <!-- Unit Banner sắc độ Xanh Biển -->

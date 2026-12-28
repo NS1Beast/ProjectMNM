@@ -31,7 +31,7 @@ $dictJson = json_encode($activePassage['dictionary'] ?? [], JSON_UNESCAPED_UNICO
             <?= engplay_cefr_pill((string) ($activePassage['cefr_level'] ?? 'A2')) ?>
             <span class="text-xs font-extrabold text-[#476582] dark:text-[#94A3B8]"><?= e($activePassage['topic']) ?></span>
           </div>
-          <button type="button" data-speak="<?= e(implode(' ', $activePassage['paragraphs'] ?? [])) ?>" data-locale="en-US" class="btn-cartoon btn-soft h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">
+          <button type="button" data-speak="<?= e(implode(' ', $activePassage['paragraphs'] ?? [])) ?>" data-locale="ko-KR" class="btn-cartoon btn-soft h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap">
             <?= engplay_icon('volume', 'w-4 h-4') ?>
             <span>Nghe cả bài</span>
           </button>
@@ -39,7 +39,7 @@ $dictJson = json_encode($activePassage['dictionary'] ?? [], JSON_UNESCAPED_UNICO
         <h2 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF]"><?= e($activePassage['title']) ?></h2>
         <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] italic"><?= e($activePassage['summary']) ?></p>
 
-        <div class="space-y-4 text-base sm:text-lg leading-loose text-[#0F2942] dark:text-[#F0F9FF] font-semibold">
+        <div class="space-y-4 text-base sm:text-lg leading-loose text-[#0F2942] dark:text-[#F0F9FF] font-semibold term-multilang">
           <?php
             $dictKeys = array_keys($activePassage['dictionary'] ?? []);
             foreach (($activePassage['paragraphs'] ?? []) as $para):
@@ -51,11 +51,22 @@ $dictJson = json_encode($activePassage['dictionary'] ?? [], JSON_UNESCAPED_UNICO
                     echo $tok;
                     continue;
                 }
-                $cleanWord = strtolower(trim(preg_replace('/[^a-zA-Z\'-]/', '', $tok) ?? ''));
-                $hasEntry = in_array($cleanWord, $dictKeys, true);
+                $cleanWord = mb_strtolower(trim(preg_replace('/[^\p{L}\p{N}\'-]/u', '', $tok) ?? ''), 'UTF-8');
+                $matchedKey = '';
+                if (in_array($cleanWord, $dictKeys, true)) {
+                    $matchedKey = $cleanWord;
+                } else {
+                    foreach ($dictKeys as $dk) {
+                        if ($dk !== '' && mb_strpos($cleanWord, mb_strtolower((string) $dk, 'UTF-8'), 0, 'UTF-8') === 0) {
+                            $matchedKey = (string) $dk;
+                            break;
+                        }
+                    }
+                }
+                $hasEntry = $matchedKey !== '';
               ?>
-                <span data-word-token="<?= e($cleanWord ?: trim($tok)) ?>"
-                      data-word-key="<?= e($cleanWord) ?>"
+                <span data-word-token="<?= e($matchedKey !== '' ? $matchedKey : ($cleanWord !== '' ? $cleanWord : trim($tok))) ?>"
+                      data-word-key="<?= e($matchedKey !== '' ? $matchedKey : $cleanWord) ?>"
                       class="cursor-pointer rounded-lg px-0.5 transition hover:bg-[#BAE6FD] dark:hover:bg-[#1B3657] <?= $hasEntry ? 'underline decoration-[#0EA5E9] decoration-2 underline-offset-4 font-extrabold' : '' ?>"><?= e($tok) ?></span>
               <?php endforeach; ?>
             </p>
@@ -74,7 +85,7 @@ $dictJson = json_encode($activePassage['dictionary'] ?? [], JSON_UNESCAPED_UNICO
         </div>
 
         <p id="pop-meaning" class="text-sm font-bold text-[#0F2942] dark:text-[#F0F9FF] ocean-subtle p-3.5 rounded-2xl">
-          Chạm bất kỳ từ nào trong bài đọc để xem nghĩa tiếng Việt, phiên âm IPA và lưu vào SRS hoặc bộ từ cá nhân.
+          Chạm bất kỳ từ tiếng Hàn nào trong bài đọc để xem nghĩa tiếng Việt, phiên âm Latin và lưu vào SRS hoặc bộ từ cá nhân.
         </p>
         <p id="pop-example" class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] italic"></p>
 

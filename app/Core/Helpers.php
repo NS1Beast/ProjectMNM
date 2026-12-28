@@ -132,18 +132,18 @@ function cefr_from_score(int $score): array
             return $band;
         }
     }
-    return $scale[0] ?? ['level' => 'A1', 'min' => 0, 'max' => 29, 'label' => 'Sơ cấp', 'color' => 'emerald'];
+    return $scale[0] ?? ['level' => 'TOPIK 1', 'min' => 0, 'max' => 29, 'label' => 'Sơ cấp 1', 'color' => 'sky'];
 }
 
 function cefr_badge_classes(string $level): string
 {
     return match (strtoupper($level)) {
-        'A1' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-        'A2' => 'bg-sky-100 text-sky-800 border-sky-300',
-        'B1' => 'bg-indigo-100 text-indigo-800 border-indigo-300',
-        'B2' => 'bg-violet-100 text-violet-800 border-violet-300',
-        'C1' => 'bg-amber-100 text-amber-800 border-amber-300',
-        'C2' => 'bg-rose-100 text-rose-800 border-rose-300',
+        'TOPIK 1', 'A1' => 'bg-sky-100 text-sky-800 border-sky-300',
+        'TOPIK 2', 'A2' => 'bg-sky-200 text-sky-900 border-sky-400',
+        'TOPIK 3', 'B1' => 'bg-sky-600 text-white border-sky-700',
+        'TOPIK 4', 'B2' => 'bg-sky-700 text-white border-sky-800',
+        'TOPIK 5', 'C1' => 'bg-sky-800 text-white border-sky-900',
+        'TOPIK 6', 'C2' => 'bg-sky-900 text-white border-sky-950',
         default => 'bg-slate-100 text-slate-700 border-slate-300',
     };
 }

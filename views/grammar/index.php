@@ -3,13 +3,13 @@
   <div class="rounded-3xl ocean-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="space-y-1">
       <h1 class="font-black text-2xl sm:text-3xl text-[#0F2942] dark:text-[#F0F9FF]">Thư viện Ngữ pháp</h1>
-      <p class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Cấu trúc dễ hiểu, ví dụ đối chiếu Anh–Việt và lỗi người Việt hay gặp.</p>
+      <p class="text-xs sm:text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Cấu trúc tiếng Hàn dễ hiểu, ví dụ đối chiếu Hàn–Việt và lỗi người Việt hay gặp.</p>
     </div>
 
     <!-- Toàn bộ nút lọc nằm trên 1 hàng ngang duy nhất -->
     <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-      <?php foreach (['' => 'Tất cả', 'A1' => 'A1', 'A2' => 'A2', 'B1' => 'B1', 'B2' => 'B2'] as $lv => $lbl): ?>
-        <a href="<?= e(url('/grammar' . ($lv ? '?level=' . $lv : ''))) ?>"
+      <?php foreach (['' => 'Tất cả', 'TOPIK 1' => 'TOPIK 1', 'TOPIK 2' => 'TOPIK 2', 'TOPIK 3' => 'TOPIK 3', 'TOPIK 4' => 'TOPIK 4'] as $lv => $lbl): ?>
+        <a href="<?= e(url('/grammar' . ($lv ? '?level=' . urlencode($lv) : ''))) ?>"
            class="btn-cartoon h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap shrink-0 <?= $activeLevel === $lv ? 'btn-primary' : 'btn-secondary' ?>">
           <?= e($lbl) ?>
         </a>

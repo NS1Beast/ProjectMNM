@@ -160,7 +160,7 @@ final class PracticeController
 
         foreach ($queue as &$card) {
             $card['previews'] = $sm2->previewRatings($card);
-            $card['speech_locale'] = speech_locale_for_lang((string) ($card['language_code'] ?? 'en'));
+            $card['speech_locale'] = speech_locale_for_lang((string) ($card['language_code'] ?? 'ko'));
         }
         unset($card);
 
@@ -221,8 +221,8 @@ final class PracticeController
                 'source_type' => 'system_vocab',
                 'source_id' => $vocab['id'],
                 'deck_id' => null,
-                'language_code' => 'en',
-                'language_label' => 'Tiếng Anh',
+                'language_code' => 'ko',
+                'language_label' => 'Tiếng Hàn',
                 'text_direction' => 'ltr',
                 'term' => $vocab['term'],
                 'reading' => $vocab['reading'] ?? '',
@@ -367,8 +367,8 @@ final class PracticeController
                 'source_type' => 'reading',
                 'source_id' => $sourceId,
                 'deck_id' => null,
-                'language_code' => 'en',
-                'language_label' => 'Tiếng Anh',
+                'language_code' => 'ko',
+                'language_label' => 'Tiếng Hàn',
                 'text_direction' => 'ltr',
                 'term' => $term,
                 'reading' => $reading,
@@ -397,7 +397,7 @@ final class PracticeController
         $shadowingLines = array_map(
             static fn (array $track): array => [
                 'id' => (string) ($track['id'] ?? ''),
-                'level' => (string) ($track['cefr_level'] ?? 'A1'),
+                'level' => (string) ($track['cefr_level'] ?? 'TOPIK 1'),
                 'text' => (string) ($track['text'] ?? ''),
                 'ipa' => (string) ($track['ipa'] ?? ''),
                 'vi' => (string) ($track['vietnamese'] ?? ''),
@@ -406,7 +406,7 @@ final class PracticeController
         );
 
         Response::view('practice/pronunciation', [
-            'pageTitle' => 'Phát âm IPA & Luyện nói nhại',
+            'pageTitle' => 'Phát âm Hangul & Luyện nói nhại',
             'currentPath' => '/practice',
             'ipaChart' => $ipa,
             'shadowingLines' => $shadowingLines,

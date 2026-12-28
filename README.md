@@ -1,6 +1,6 @@
-# 🦉 EngPlay — Website Học Tiếng Anh Đa Kỹ Năng & Bộ Từ Vựng Cá Nhân Đa Ngôn Ngữ
+# 🦉 HanPlay — Website Học Tiếng Hàn Đa Kỹ Năng & Bộ Từ Vựng Cá Nhân Đa Ngôn Ngữ
 
-**EngPlay** là nền tảng học tiếng Anh giao tiếp đa kỹ năng (**A1–B2**) kết hợp tính năng trọng tâm **Tự tạo bộ từ vựng cá nhân cho MỌI ngôn ngữ** (Tiếng Anh, Hàn, Nhật, Trung, Pháp, Đức, Ả Rập RTL, hoặc bất kỳ ngôn ngữ nào người dùng tự nhập).
+**HanPlay** là nền tảng học tiếng Hàn giao tiếp đa kỹ năng (**TOPIK 1–4**, thang tiến độ 0–160 ánh xạ TOPIK 1–6) kết hợp tính năng trọng tâm **Tự tạo bộ từ vựng cá nhân cho MỌI ngôn ngữ** (Tiếng Hàn, Anh, Nhật, Trung, Pháp, Đức, Ả Rập RTL, hoặc bất kỳ ngôn ngữ nào người dùng tự nhập).
 
 - **Trạng thái hiện tại:** Đã hoàn thiện toàn bộ khung MVC, nghiệp vụ 8 module (A–H), giao diện **Ocean Cartoon (Xanh Biển – Trắng + Dark Mode)** và kết nối 100% dữ liệu thật trên **Supabase Cloud (PostgreSQL + Supabase Auth JWT + Row Level Security)** — đã loại bỏ hoàn toàn dữ liệu ảo, bot giả và `JsonSession`.
 - **Nguyên tắc sản phẩm:** Miễn phí 100%, không trừ tim khi làm sai, không quảng cáo/cửa hàng trả phí, không phụ thuộc API AI trả phí.
@@ -22,12 +22,13 @@
 ### Yêu cầu
 - **PHP 8.3+** có extension `curl` (mặc định bật sẵn trong **Laragon** trên Windows). Không cần cài Node.js, Composer hay `pdo_pgsql`.
 
-### Cách 1: Chạy nhanh bằng dòng lệnh PHP (khuyên dùng khi dev)
-Mở terminal tại thư mục gốc dự án và chạy:
+### Cách 1: Chạy nhanh bằng 1 cú nháy đúp (Windows — khuyên dùng)
+Nháy đúp vào file **`start-hanplay.bat`** ở thư mục gốc dự án — tự tìm PHP Laragon, chọn cổng trống và tự mở trình duyệt tại **http://127.0.0.1:8088/**.
+
+Hoặc chạy thủ công bằng dòng lệnh:
 ```powershell
 php -S 127.0.0.1:8088 -t public
 ```
-Sau đó mở trình duyệt tại: **http://127.0.0.1:8088/**
 
 ### Cách 2: Chạy bằng Laragon (Apache)
 - Copy/clone dự án vào thư mục web của Laragon (hoặc cấu hình Virtual Host).

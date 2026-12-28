@@ -1,7 +1,7 @@
 <?php
 require_once app_base_dir() . '/views/partials/icons.php';
 
-$appName = (string) app_config('name', 'EngPlay');
+$appName = (string) app_config('name', 'HanPlay');
 $pageTitle = isset($pageTitle) ? ($pageTitle . ' · ' . $appName) : $appName;
 $flashes = flash_pull();
 ?>

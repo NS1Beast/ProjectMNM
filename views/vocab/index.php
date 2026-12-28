@@ -121,10 +121,10 @@
     <!-- Sổ tay từ vựng hệ thống -->
     <div class="rounded-3xl ocean-surface p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Sổ tay từ vựng Tiếng Anh</h2>
+        <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Sổ tay từ vựng Tiếng Hàn</h2>
         <div class="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar">
-          <?php foreach (['' => 'Tất cả', 'A2' => 'A2', 'B1' => 'B1', 'B2' => 'B2'] as $lv => $lbl): ?>
-            <a href="<?= e(url('/vocab?tab=system' . ($lv ? '&cefr=' . $lv : ''))) ?>" class="btn-cartoon h-8 px-3 rounded-xl text-xs font-black whitespace-nowrap <?= $cefrFilter === $lv ? 'btn-primary' : 'btn-secondary' ?>"><?= e($lbl) ?></a>
+          <?php foreach (['' => 'Tất cả', 'TOPIK 1' => 'TOPIK 1', 'TOPIK 2' => 'TOPIK 2', 'TOPIK 3' => 'TOPIK 3', 'TOPIK 4' => 'TOPIK 4'] as $lv => $lbl): ?>
+            <a href="<?= e(url('/vocab?tab=system' . ($lv ? '&cefr=' . urlencode($lv) : ''))) ?>" class="btn-cartoon h-8 px-3 rounded-xl text-xs font-black whitespace-nowrap <?= $cefrFilter === $lv ? 'btn-primary' : 'btn-secondary' ?>"><?= e($lbl) ?></a>
           <?php endforeach; ?>
         </div>
       </div>
@@ -143,7 +143,7 @@
             <div class="text-sm font-extrabold text-[#0F2942] dark:text-[#F0F9FF]"><?= e($w['meaning']) ?></div>
             <div class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8] italic">“<?= e($w['example_sentence'] ?? '') ?>”</div>
             <div class="flex items-center justify-between pt-1">
-              <button type="button" data-speak="<?= e($w['term']) ?>" data-locale="en-US" class="btn-cartoon btn-soft h-8 px-3 rounded-xl text-xs font-black whitespace-nowrap">
+              <button type="button" data-speak="<?= e($w['term']) ?>" data-locale="ko-KR" class="btn-cartoon btn-soft h-8 px-3 rounded-xl text-xs font-black whitespace-nowrap">
                 <?= engplay_icon('volume', 'w-3.5 h-3.5') ?>
                 <span>Nghe</span>
               </button>

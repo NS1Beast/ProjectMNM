@@ -39,8 +39,8 @@ $isAdmin = ($user['role'] ?? 'learner') === 'admin';
         <span><?= (int) ($user['xp_total'] ?? 0) ?> <span class="hidden sm:inline">XP</span></span>
       </span>
 
-      <!-- Pill CEFR 0-160 -->
-      <a href="<?= e(url('/profile')) ?>" class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border-2 border-[#0284C7] dark:border-[#38BDF8] text-xs font-black text-[#0369A1] dark:text-[#7DD3FC] num-tabular whitespace-nowrap hover:brightness-95 transition" title="Điểm tiến độ EngPlay (0–160)">
+      <!-- Pill TOPIK 0-160 -->
+      <a href="<?= e(url('/profile')) ?>" class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] border-2 border-[#0284C7] dark:border-[#38BDF8] text-xs font-black text-[#0369A1] dark:text-[#7DD3FC] num-tabular whitespace-nowrap hover:brightness-95 transition" title="Điểm tiến độ HanPlay (0–160)">
         <span><?= e($cefrBand['level']) ?></span>
         <span class="opacity-50">·</span>
         <span><?= $cefrScore ?>/160</span>

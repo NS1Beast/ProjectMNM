@@ -70,12 +70,12 @@ $skillLabels = [
         </div>
 
         <div class="grid grid-cols-6 text-[10px] font-black text-center text-[#476582] dark:text-[#94A3B8] num-tabular">
-          <span>A1<br>0–29</span><span>A2<br>30–59</span><span>B1<br>60–99</span><span>B2<br>100–129</span><span>C1<br>130–149</span><span>C2<br>150–160</span>
+          <span>TOPIK 1<br>0–29</span><span>TOPIK 2<br>30–59</span><span>TOPIK 3<br>60–99</span><span>TOPIK 4<br>100–129</span><span>TOPIK 5<br>130–149</span><span>TOPIK 6<br>150–160</span>
         </div>
       </div>
 
       <div class="p-3.5 rounded-2xl ocean-subtle text-xs font-semibold text-[#0369A1] dark:text-[#7DD3FC] leading-relaxed">
-        Thang điểm 0–160 ước lượng tiến độ học tập nội bộ trên EngPlay theo khung tham khảo A1–C2, <strong>không phải điểm thi chứng chỉ quốc tế</strong>.
+        Thang điểm 0–160 ước lượng tiến độ học tiếng Hàn nội bộ trên HanPlay theo khung tham khảo TOPIK 1–6, <strong>không phải điểm thi chứng chỉ TOPIK chính thức</strong>.
       </div>
     </div>
 

@@ -21,7 +21,7 @@ final class AuthController
             Response::redirect('/learn');
         }
         Response::view('auth/landing', [
-            'pageTitle' => 'Học tiếng Anh đa kỹ năng & Từ vựng mọi ngôn ngữ',
+            'pageTitle' => 'Học tiếng Hàn đa kỹ năng & Từ vựng mọi ngôn ngữ',
             'currentPath' => '/',
         ], 'guest');
     }
@@ -166,7 +166,7 @@ final class AuthController
             'email' => $email,
             'password' => password_hash($password, PASSWORD_DEFAULT),
             'role' => 'learner',
-            'cefr_level' => 'A1',
+            'cefr_level' => 'TOPIK 1',
             'cefr_score' => 0,
             'xp_total' => 0,
             'weekly_xp' => 0,

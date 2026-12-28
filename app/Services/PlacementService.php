@@ -8,7 +8,10 @@ use App\Repositories\RepositoryFactory;
 
 final class PlacementService
 {
-    private const LEVEL_ORDER = ['A1' => 1, 'A2' => 2, 'B1' => 3, 'B2' => 4, 'C1' => 5, 'C2' => 6];
+    private const LEVEL_ORDER = [
+        'TOPIK 1' => 1, 'TOPIK 2' => 2, 'TOPIK 3' => 3, 'TOPIK 4' => 4, 'TOPIK 5' => 5, 'TOPIK 6' => 6,
+        'A1' => 1, 'A2' => 2, 'B1' => 3, 'B2' => 4, 'C1' => 5, 'C2' => 6,
+    ];
 
     /**
      * Xây dựng bộ câu hỏi kiểm tra trình độ đầu vào trực tiếp từ ngân hàng câu hỏi (exercises) trong CSDL,
@@ -55,7 +58,7 @@ final class PlacementService
         $correct = 0;
         $rawPoints = 0;
         $maxPoints = 0;
-        $highestQuestionLevel = 'A1';
+        $highestQuestionLevel = 'TOPIK 1';
         $details = [];
 
         foreach ($questions as $q) {
@@ -106,7 +109,7 @@ final class PlacementService
         $unlockedUnitTitles = [];
 
         foreach ($currRepo->allUnits() as $unit) {
-            $unitRank = self::LEVEL_ORDER[$unit['cefr_level'] ?? 'A1'] ?? 1;
+            $unitRank = self::LEVEL_ORDER[$unit['cefr_level'] ?? 'TOPIK 1'] ?? 1;
             if ($unitRank <= $targetRank) {
                 $unlockedUnitTitles[] = $unit['title'];
                 foreach ($currRepo->lessonsByUnit($unit['id']) as $lesson) {
@@ -147,7 +150,7 @@ final class PlacementService
     {
         $type = (string) ($ex['type'] ?? '');
         $payload = is_array($ex['payload'] ?? null) ? $ex['payload'] : [];
-        $cefr = strtoupper((string) ($ex['cefr_level'] ?? 'A1'));
+        $cefr = strtoupper((string) ($ex['cefr_level'] ?? 'TOPIK 1'));
         $points = $this->pointsForLevel($cefr);
 
         if ($type === 'mcq') {

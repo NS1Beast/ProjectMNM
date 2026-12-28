@@ -101,8 +101,8 @@
           <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#7DD3FC] text-[11px] font-black num-tabular whitespace-nowrap"><?= (int) $counts['ipa'] ?> âm</span>
         </div>
         <div class="space-y-1">
-          <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Phát âm &amp; Luyện nói nhại</h3>
-          <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Bảng âm IPA dễ nhớ và thu âm tự so sánh giọng.</p>
+          <h3 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Phát âm Hangul &amp; Nói nhại</h3>
+          <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Bảng âm Hangul, quy tắc biến âm và thu âm so sánh giọng.</p>
         </div>
       </a>
     </div>

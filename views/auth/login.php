@@ -2,7 +2,7 @@
 <div class="max-w-md mx-auto rounded-3xl ocean-surface p-6 sm:p-8 space-y-6">
   <div class="text-center space-y-2">
     <div class="flex justify-center"><?= engplay_mascot('w-14 h-14') ?></div>
-    <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF]">Đăng nhập <?= e(app_config('name', 'EngPlay')) ?></h1>
+    <h1 class="font-black text-2xl text-[#0F2942] dark:text-[#F0F9FF]">Đăng nhập <?= e(app_config('name', 'HanPlay')) ?></h1>
     <p class="text-sm font-semibold text-[#476582] dark:text-[#94A3B8]">Tiếp tục chuỗi ngày học và kho từ vựng của bạn</p>
   </div>
 
