@@ -102,9 +102,13 @@ return [
     ],
 
     'google_oauth' => [
+        // auto: tự chọn Direct OAuth (nếu đủ GOOGLE_CLIENT_ID + SECRET) hoặc Supabase PKCE (nếu Google Provider bật trên Supabase)
+        // supabase: bắt buộc đi qua Supabase Auth PKCE (không cần GOOGLE_CLIENT_SECRET trong .env)
+        // direct: đi qua Google OAuth trực tiếp rồi đổi id_token sang Supabase JWT
+        'mode' => strtolower(trim((string) env_val('GOOGLE_OAUTH_MODE', 'auto'))),
         'enabled' => filter_var(env_val('GOOGLE_OAUTH_ENABLED', 'false'), FILTER_VALIDATE_BOOLEAN),
-        'client_id' => env_val('GOOGLE_CLIENT_ID', ''),
-        'client_secret' => env_val('GOOGLE_CLIENT_SECRET', ''),
-        'redirect_uri' => env_val('GOOGLE_OAUTH_REDIRECT_URI', ''),
+        'client_id' => trim((string) env_val('GOOGLE_CLIENT_ID', '')),
+        'client_secret' => trim((string) env_val('GOOGLE_CLIENT_SECRET', '')),
+        'redirect_uri' => trim((string) env_val('GOOGLE_OAUTH_REDIRECT_URI', '')),
     ],
 ];

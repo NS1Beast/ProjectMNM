@@ -41,6 +41,7 @@ final class Auth
         if ($u === null) {
             return false;
         }
+        self::regenerateSession();
         $_SESSION['auth_user_id'] = $u['id'];
         return true;
     }
@@ -59,9 +60,12 @@ final class Auth
                 Cache::sessionFlush();
                 SupabaseUserRepository::clearCache();
                 $authUid = (string) ($sbSession['user']['id'] ?? '');
-                $displayName = (string) ($sbSession['user']['user_metadata']['name'] ?? explode('@', $normalizedEmail)[0]);
+                $displayName = (string) ($sbSession['user']['user_metadata']['full_name']
+                    ?? $sbSession['user']['user_metadata']['name']
+                    ?? explode('@', $normalizedEmail)[0]);
                 $profile = self::resolveOrCreateProfile($authUid, $normalizedEmail, $displayName);
                 if ($profile !== null) {
+                    self::regenerateSession();
                     $_SESSION['auth_user_id'] = $profile['id'];
                     return $profile;
                 }
@@ -86,8 +90,55 @@ final class Auth
         if (!$valid) {
             return null;
         }
+        self::regenerateSession();
         $_SESSION['auth_user_id'] = $user['id'];
         return $user;
+    }
+
+    /**
+     * Hoàn tất đăng nhập OAuth (Google / Supabase PKCE): xóa cache cũ, tạo/ánh xạ hồ sơ public.users, chống Session Fixation.
+     * @return array{ok: bool, is_new: bool, user: ?array, error: string}
+     */
+    public static function completeOAuthLogin(string $authUid, string $email, string $name): array
+    {
+        $normalizedEmail = strtolower(trim($email));
+        if ($normalizedEmail === '') {
+            return ['ok' => false, 'is_new' => false, 'user' => null, 'error' => 'Tài khoản Google không cung cấp địa chỉ email.'];
+        }
+
+        Cache::sessionFlush();
+        SupabaseUserRepository::clearCache();
+
+        $repo = RepositoryFactory::users();
+        $existing = null;
+        if ($authUid !== '' && $repo instanceof SupabaseUserRepository) {
+            $existing = $repo->findByAuthUid($authUid);
+        }
+        if ($existing === null) {
+            $existing = $repo->findByEmail($normalizedEmail);
+        }
+
+        $isNew = ($existing === null);
+        $profile = self::resolveOrCreateProfile($authUid, $normalizedEmail, $name);
+        if ($profile === null) {
+            return [
+                'ok' => false,
+                'is_new' => $isNew,
+                'user' => null,
+                'error' => 'Không thể khởi tạo hồ sơ học viên trên cơ sở dữ liệu (vui lòng kiểm tra chính sách RLS bảng users).',
+            ];
+        }
+
+        self::regenerateSession();
+        $_SESSION['auth_user_id'] = (string) $profile['id'];
+        return ['ok' => true, 'is_new' => $isNew, 'user' => $profile, 'error' => ''];
+    }
+
+    private static function regenerateSession(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_regenerate_id(true);
+        }
     }
 
     public static function logout(): void

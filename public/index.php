@@ -38,6 +38,7 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/auth/google', [AuthController::class, 'googleLogin']);
 $router->get('/auth/google/callback', [AuthController::class, 'googleCallback']);
+$router->post('/auth/google/session', [AuthController::class, 'googleSessionBridge']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->post('/logout', [AuthController::class, 'logout']);

@@ -111,7 +111,7 @@ final class SupabaseUserRepository implements UserRepositoryInterface
             'email' => strtolower(trim((string) ($data['email'] ?? ''))),
             'password' => (string) ($data['password'] ?? ''),
             'role' => in_array($data['role'] ?? 'learner', ['learner', 'admin'], true) ? $data['role'] : 'learner',
-            'cefr_level' => (string) ($data['cefr_level'] ?? 'A1'),
+            'cefr_level' => (string) ($data['cefr_level'] ?? 'TOPIK 1'),
             'cefr_score' => (int) ($data['cefr_score'] ?? 0),
             'xp_total' => (int) ($data['xp_total'] ?? 0),
             'weekly_xp' => (int) ($data['weekly_xp'] ?? 0),

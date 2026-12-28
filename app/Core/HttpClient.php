@@ -32,10 +32,14 @@ final class HttpClient
 
     private static function decodeJson(int $status, string $body): array
     {
-        if ($status < 200 || $status >= 300) {
-            throw new RuntimeException('HTTP request failed with status ' . $status . '.');
-        }
         $decoded = json_decode($body, true);
+        if ($status < 200 || $status >= 300) {
+            $detail = is_array($decoded)
+                ? (string) ($decoded['error_description'] ?? $decoded['error']['message'] ?? $decoded['msg'] ?? $decoded['error'] ?? '')
+                : '';
+            $suffix = $detail !== '' ? ' (' . $detail . ')' : '';
+            throw new RuntimeException('HTTP request failed with status ' . $status . $suffix . '.');
+        }
         if (!is_array($decoded)) {
             throw new RuntimeException('Máy chủ trả về JSON không hợp lệ.');
         }
@@ -56,15 +60,22 @@ final class HttpClient
         if ($ch === false) {
             throw new RuntimeException('Không thể khởi tạo HTTP client.');
         }
-        curl_setopt_array($ch, [
+        $opts = [
             CURLOPT_CUSTOMREQUEST => $method,
             CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_POSTFIELDS => $body,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 20,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_FOLLOWLOCATION => false,
-        ]);
+            CURLOPT_ENCODING => '',
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+            CURLOPT_TCP_NODELAY => 1,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0,
+        ];
+        if (!in_array(strtoupper($method), ['GET', 'HEAD'], true) || $body !== '') {
+            $opts[CURLOPT_POSTFIELDS] = $body;
+        }
+        curl_setopt_array($ch, $opts);
         $response = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);

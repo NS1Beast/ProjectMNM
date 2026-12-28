@@ -68,6 +68,25 @@ function url(string $path = '/'): string
     return $prefix === '' ? $clean : $prefix . $clean;
 }
 
+function absolute_url(string $path = '/'): string
+{
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        return $path;
+    }
+    $forwardedProto = strtolower(trim((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
+    $isHttps = $forwardedProto === 'https'
+        || (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || (int) ($_SERVER['SERVER_PORT'] ?? 80) === 443;
+    $scheme = $isHttps ? 'https' : 'http';
+    $host = trim((string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '127.0.0.1:8088'));
+    if (str_contains($host, ',')) {
+        $host = trim(explode(',', $host)[0]);
+    }
+    // Chặn ký tự lạ phòng chống Host Header Injection
+    $host = preg_replace('/[^a-zA-Z0-9.\-:\[\]]/', '', $host) ?: '127.0.0.1:8088';
+    return $scheme . '://' . $host . url($path);
+}
+
 function asset(string $path): string
 {
     $clean = ltrim($path, '/');

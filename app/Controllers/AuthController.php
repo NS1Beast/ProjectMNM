@@ -31,9 +31,13 @@ final class AuthController
         if (Auth::check()) {
             Response::redirect('/learn');
         }
+        $googleOAuth = new GoogleOAuthService();
         Response::view('auth/login', [
             'pageTitle' => 'Đăng nhập',
             'currentPath' => '/login',
+            'googleOAuthEnabled' => $googleOAuth->isEnabled(),
+            'googleOAuthMode' => $googleOAuth->mode(),
+            'googleRedirectUri' => $googleOAuth->resolveRedirectUri(),
         ], 'guest');
     }
 
@@ -51,71 +55,175 @@ final class AuthController
     public function googleLogin(Request $request, array $params): void
     {
         $service = new GoogleOAuthService();
-        if (!$service->isEnabled()) {
-            Response::redirect('/login', 'error', 'Google OAuth chưa được cấu hình.');
+        $mode = $service->mode();
+        if ($mode === 'disabled') {
+            Response::redirect(
+                '/login',
+                'info',
+                'Đăng nhập Google chưa được bật. Quản trị viên cần bật Google Provider trên Supabase Dashboard (hoặc điền GOOGLE_OAUTH_ENABLED=true trong .env).'
+            );
         }
 
         $state = bin2hex(random_bytes(24));
+        $nonce = bin2hex(random_bytes(16));
+        $pkce = $service->generatePkce();
+
         $_SESSION['_google_oauth_state'] = [
+            'mode' => $mode,
             'value' => $state,
+            'verifier' => $pkce['verifier'],
+            'nonce' => $nonce,
             'expires_at' => time() + 600,
         ];
 
         try {
-            Response::redirect($service->authorizationUrl($state));
-        } catch (RuntimeException) {
+            Response::redirect($service->authorizationUrl($state, $pkce['challenge'], $nonce));
+        } catch (RuntimeException $e) {
             unset($_SESSION['_google_oauth_state']);
-            Response::redirect('/login', 'error', 'Google OAuth chưa được cấu hình đầy đủ.');
+            error_log('[HanPlay GoogleOAuth init] ' . $e->getMessage());
+            Response::redirect('/login', 'error', 'Không thể khởi tạo đăng nhập Google: ' . $e->getMessage());
         }
     }
 
     public function googleCallback(Request $request, array $params): void
     {
         $oauthError = trim((string) $request->query('error', ''));
+        $oauthErrorDesc = trim((string) $request->query('error_description', ''));
         if ($oauthError !== '') {
             unset($_SESSION['_google_oauth_state']);
-            Response::redirect('/login', 'error', 'Google OAuth đã bị huỷ hoặc không được cấp quyền.');
+            $msg = $oauthError === 'access_denied'
+                ? 'Bạn đã hủy đăng nhập bằng Google.'
+                : ('Google OAuth thất bại: ' . ($oauthErrorDesc !== '' ? $oauthErrorDesc : $oauthError));
+            Response::redirect('/login', 'error', $msg);
         }
 
-        $state = (string) $request->query('state', '');
         $savedState = $_SESSION['_google_oauth_state'] ?? null;
-        unset($_SESSION['_google_oauth_state']);
         if (
             !is_array($savedState)
             || (int) ($savedState['expires_at'] ?? 0) < time()
             || !is_string($savedState['value'] ?? null)
-            || $state === ''
-            || !hash_equals((string) $savedState['value'], $state)
         ) {
-            Response::redirect('/login', 'error', 'Phiên Google OAuth không hợp lệ hoặc đã hết hạn.');
+            unset($_SESSION['_google_oauth_state']);
+            Response::redirect('/login', 'error', 'Phiên đăng nhập Google đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.');
         }
 
+        $mode = (string) ($savedState['mode'] ?? 'direct');
+        $expectedState = (string) $savedState['value'];
+        $verifier = (string) ($savedState['verifier'] ?? '');
+        $nonce = (string) ($savedState['nonce'] ?? '');
         $code = trim((string) $request->query('code', ''));
+
+        // Kiểm tra state chống CSRF: Direct dùng ?state=..., Supabase PKCE dùng ?app_state=... gắn trong redirect_to
+        $incomingState = $mode === 'supabase'
+            ? (string) $request->query('app_state', (string) $request->query('state', ''))
+            : (string) $request->query('state', '');
+
+        if ($incomingState === '' || !hash_equals($expectedState, $incomingState)) {
+            unset($_SESSION['_google_oauth_state']);
+            Response::redirect('/login', 'error', 'Xác thực trạng thái (state) Google OAuth không khớp. Vui lòng thử lại.');
+        }
+
+        // Trường hợp Supabase trả token trong URL hash (#access_token=...) thay vì ?code=... (Implicit flow fallback)
+        if ($mode === 'supabase' && $code === '') {
+            // Giữ lại state trong session thêm ngắn hạn để xác thực POST /auth/google/session
+            Response::view('auth/oauth_bridge', [
+                'pageTitle' => 'Đang hoàn tất đăng nhập Google',
+                'currentPath' => '/auth/google/callback',
+                'appState' => $expectedState,
+            ], 'guest');
+            return;
+        }
+
+        unset($_SESSION['_google_oauth_state']);
         if ($code === '') {
             Response::redirect('/login', 'error', 'Không nhận được mã xác thực từ Google.');
         }
 
         try {
+            if ($mode === 'supabase') {
+                $sb = SupabaseAuth::exchangePkceCode($code, $verifier);
+                if (!$sb['ok']) {
+                    error_log('[HanPlay Supabase PKCE] ' . $sb['error']);
+                    Response::redirect('/login', 'error', 'Không thể hoàn tất đăng nhập Google: ' . $sb['error']);
+                }
+                $this->finishOAuthSession($sb['auth_uid'], $sb['email'], $sb['name']);
+                return;
+            }
+
+            // Chế độ Direct Google OAuth
             $service = new GoogleOAuthService();
-            $token = $service->exchangeCode($code);
+            $token = $service->exchangeCode($code, $verifier);
+            $idToken = is_string($token['id_token'] ?? null) ? (string) $token['id_token'] : '';
+
+            // Nếu đang dùng Supabase REST + RLS: đổi Google id_token thành Supabase Auth JWT thật!
+            if (RepositoryFactory::useSupabaseRest()) {
+                if ($idToken === '') {
+                    Response::redirect('/login', 'error', 'Google không trả về ID Token để đồng bộ phiên Supabase Auth.');
+                }
+                $sb = SupabaseAuth::signInWithIdToken('google', $idToken, $nonce !== '' ? $nonce : null);
+                if (!$sb['ok']) {
+                    error_log('[HanPlay Google->Supabase id_token] ' . $sb['error']);
+                    Response::redirect('/login', 'error', 'Không thể đồng bộ tài khoản Google với Supabase Auth: ' . $sb['error']);
+                }
+                $this->finishOAuthSession($sb['auth_uid'], $sb['email'], $sb['name']);
+                return;
+            }
+
+            // Chế độ PDO / Local (không dùng Supabase Auth)
             $profile = $service->profile((string) $token['access_token']);
             $email = strtolower(trim((string) $profile['email']));
             $name = trim((string) ($profile['name'] ?? ''));
-            $repo = RepositoryFactory::users();
-            $isNew = $repo->findByEmail($email) === null;
-            $user = Auth::resolveOrCreateProfile('', $email, $name);
-
-            if ($user === null || !Auth::loginById((string) $user['id'])) {
-                Response::redirect('/login', 'error', 'Không thể khởi tạo hồ sơ đăng nhập Google.');
-            }
-
-            if ($isNew || empty($user['placement_completed'])) {
-                Response::redirect('/placement', 'success', 'Đăng nhập Google thành công! Hãy làm bài kiểm tra đầu vào.');
-            }
-            Response::redirect('/learn', 'success', 'Đăng nhập Google thành công!');
-        } catch (RuntimeException) {
+            $this->finishOAuthSession('', $email, $name);
+        } catch (RuntimeException $e) {
+            error_log('[HanPlay GoogleOAuth callback] ' . $e->getMessage());
             Response::redirect('/login', 'error', 'Không thể đăng nhập bằng Google. Vui lòng thử lại.');
         }
+    }
+
+    /**
+     * Tiếp nhận access_token từ trang cầu nối (Implicit #access_token fallback), xác minh trực tiếp với Supabase /auth/v1/user.
+     */
+    public function googleSessionBridge(Request $request, array $params): void
+    {
+        $savedState = $_SESSION['_google_oauth_state'] ?? null;
+        unset($_SESSION['_google_oauth_state']);
+
+        $appState = (string) $request->input('app_state', '');
+        if (
+            !is_array($savedState)
+            || (int) ($savedState['expires_at'] ?? 0) < time()
+            || !is_string($savedState['value'] ?? null)
+            || $appState === ''
+            || !hash_equals((string) $savedState['value'], $appState)
+        ) {
+            Response::redirect('/login', 'error', 'Phiên xác thực Google đã hết hạn. Vui lòng đăng nhập lại.');
+        }
+
+        $accessToken = trim((string) $request->input('access_token', ''));
+        $refreshToken = trim((string) $request->input('refresh_token', ''));
+        $expiresIn = (int) $request->input('expires_in', 3600);
+
+        $sb = SupabaseAuth::establishFromAccessToken($accessToken, $refreshToken, $expiresIn);
+        if (!$sb['ok']) {
+            error_log('[HanPlay OAuth bridge] ' . $sb['error']);
+            Response::redirect('/login', 'error', 'Xác minh phiên Google thất bại: ' . $sb['error']);
+        }
+
+        $this->finishOAuthSession($sb['auth_uid'], $sb['email'], $sb['name']);
+    }
+
+    private function finishOAuthSession(string $authUid, string $email, string $name): void
+    {
+        $result = Auth::completeOAuthLogin($authUid, $email, $name);
+        if (!$result['ok'] || !is_array($result['user'])) {
+            Response::redirect('/login', 'error', $result['error'] !== '' ? $result['error'] : 'Không thể khởi tạo hồ sơ đăng nhập Google.');
+        }
+
+        $user = $result['user'];
+        if ($result['is_new'] || empty($user['placement_completed'])) {
+            Response::redirect('/placement', 'success', 'Đăng nhập Google thành công! Hãy làm bài kiểm tra đầu vào để mở lộ trình phù hợp.');
+        }
+        Response::redirect('/learn', 'success', 'Đăng nhập Google thành công! Chúc bạn học vui vẻ.');
     }
 
     public function showRegister(Request $request, array $params): void
@@ -123,9 +231,13 @@ final class AuthController
         if (Auth::check()) {
             Response::redirect('/learn');
         }
+        $googleOAuth = new GoogleOAuthService();
         Response::view('auth/register', [
             'pageTitle' => 'Đăng ký tài khoản',
             'currentPath' => '/register',
+            'googleOAuthEnabled' => $googleOAuth->isEnabled(),
+            'googleOAuthMode' => $googleOAuth->mode(),
+            'googleRedirectUri' => $googleOAuth->resolveRedirectUri(),
         ], 'guest');
     }
 
@@ -145,14 +257,13 @@ final class AuthController
                 Response::redirect('/register', 'error', 'Đăng ký thất bại: ' . $signup['error']);
             }
             if ($signup['needs_confirm']) {
-                Response::redirect('/login', 'info', 'Đăng ký thành công! Vui lòng mở email để xác nhận tài khoản trước khi đăng nhập.');
+                Response::redirect('/login', 'error', $signup['error'] !== '' ? $signup['error'] : 'Tài khoản chưa được tự động kích hoạt trên Supabase Auth.');
             }
-            $profile = Auth::resolveOrCreateProfile($signup['auth_uid'], $email, $name);
-            if ($profile !== null) {
-                $_SESSION['auth_user_id'] = $profile['id'];
+            $result = Auth::completeOAuthLogin($signup['auth_uid'], $email, $name);
+            if ($result['ok']) {
                 Response::redirect('/placement', 'success', 'Tạo tài khoản thành công! Hãy làm nhanh bài kiểm tra đầu vào để mở lộ trình phù hợp.');
             }
-            Response::redirect('/login', 'error', 'Tài khoản đã tạo nhưng chưa khởi tạo được hồ sơ (vui lòng kiểm tra chính sách RLS trên Supabase).');
+            Response::redirect('/login', 'error', $result['error'] !== '' ? $result['error'] : 'Tài khoản đã tạo nhưng chưa khởi tạo được hồ sơ (vui lòng kiểm tra chính sách RLS trên Supabase).');
         }
 
         $repo = RepositoryFactory::users();
