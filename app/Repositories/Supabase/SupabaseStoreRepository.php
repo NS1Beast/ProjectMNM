@@ -11,12 +11,75 @@ use App\Repositories\Contracts\StoreRepositoryInterface;
 final class SupabaseStoreRepository implements StoreRepositoryInterface
 {
     private const PRODUCTS_CACHE_KEY = 'store.products.all';
-    private const PRODUCTS_TTL = 180;
+    private const PROMOS_CACHE_KEY = 'store.promotions.all';
+    private const PRODUCTS_TTL = 1800;
+    private const PROMOS_TTL = 600;
+    private const USER_ORDERS_TTL = 300;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)
     {
         $this->client = $client ?? new SupabaseClient();
+    }
+
+    /**
+     * Tải song song Sản phẩm + Mã khuyến mãi + Đơn hàng của người dùng chỉ trong 1 vòng mạng.
+     */
+    public function warmStore(string $userId): void
+    {
+        $batch = [];
+        if (!Cache::has(self::PRODUCTS_CACHE_KEY)) {
+            $batch['products'] = ['table' => 'store_products', 'query' => ['order' => 'base_price.asc']];
+        }
+        if (!Cache::has(self::PROMOS_CACHE_KEY)) {
+            $batch['promotions'] = ['table' => 'promotions', 'query' => ['order' => 'created_at.desc']];
+        }
+        if ($userId !== '' && Cache::sessionGet('store.orders.' . $userId) === null) {
+            $batch['orders'] = [
+                'table' => 'orders',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'created_at.desc'],
+            ];
+        }
+        if ($batch === []) {
+            return;
+        }
+        $res = $this->client->selectMany($batch);
+        if (isset($res['products']) && $res['products'] !== []) {
+            Cache::set(self::PRODUCTS_CACHE_KEY, array_map([$this, 'hydrateProduct'], $res['products']), self::PRODUCTS_TTL);
+        }
+        if (isset($res['promotions'])) {
+            Cache::set(self::PROMOS_CACHE_KEY, array_map([$this, 'hydratePromotion'], $res['promotions']), self::PROMOS_TTL);
+        }
+        if (isset($res['orders']) && $userId !== '') {
+            Cache::sessionSet('store.orders.' . $userId, array_map([$this, 'hydrateOrder'], $res['orders']), self::USER_ORDERS_TTL);
+        }
+    }
+
+    /**
+     * Tải song song 4 bảng cho trang Admin Duyệt giá & KM chỉ trong 1 vòng mạng.
+     *
+     * @return array{products: array, promotions: array, orders: array, logs: array}
+     */
+    public function loadAdminPricingParallel(int $logLimit = 30): array
+    {
+        $res = $this->client->selectMany([
+            'products' => ['table' => 'store_products', 'query' => ['order' => 'base_price.asc']],
+            'promotions' => ['table' => 'promotions', 'query' => ['order' => 'created_at.desc']],
+            'orders' => ['table' => 'orders', 'query' => ['order' => 'created_at.desc']],
+            'logs' => ['table' => 'approval_logs', 'query' => ['order' => 'created_at.desc', 'limit' => (string) max(1, min(100, $logLimit))]],
+        ]);
+        $products = array_map([$this, 'hydrateProduct'], $res['products'] ?? []);
+        $promotions = array_map([$this, 'hydratePromotion'], $res['promotions'] ?? []);
+        if ($products !== []) {
+            Cache::set(self::PRODUCTS_CACHE_KEY, $products, self::PRODUCTS_TTL);
+        }
+        Cache::set(self::PROMOS_CACHE_KEY, $promotions, self::PROMOS_TTL);
+        return [
+            'products' => $products,
+            'promotions' => $promotions,
+            'orders' => array_map([$this, 'hydrateOrder'], $res['orders'] ?? []),
+            'logs' => $res['logs'] ?? [],
+        ];
     }
 
     public function allProducts(bool $onlyActive = true): array
@@ -58,8 +121,10 @@ final class SupabaseStoreRepository implements StoreRepositoryInterface
 
     public function allPromotions(): array
     {
-        $rows = $this->client->select('promotions', ['order' => 'created_at.desc']);
-        return array_map([$this, 'hydratePromotion'], $rows);
+        return Cache::remember(self::PROMOS_CACHE_KEY, self::PROMOS_TTL, function (): array {
+            $rows = $this->client->select('promotions', ['order' => 'created_at.desc']);
+            return array_map([$this, 'hydratePromotion'], $rows);
+        });
     }
 
     public function findPromotionById(string $id): ?array
@@ -74,8 +139,12 @@ final class SupabaseStoreRepository implements StoreRepositoryInterface
         if ($clean === '') {
             return null;
         }
-        $row = $this->client->findOne('promotions', ['code' => SupabaseClient::eq($clean)]);
-        return $row !== null ? $this->hydratePromotion($row) : null;
+        foreach ($this->allPromotions() as $pr) {
+            if (strtoupper((string) ($pr['code'] ?? '')) === $clean) {
+                return $pr;
+            }
+        }
+        return null;
     }
 
     public function createPromotion(array $data): array
@@ -105,12 +174,14 @@ final class SupabaseStoreRepository implements StoreRepositoryInterface
         ];
 
         $inserted = $this->client->insert('promotions', $payload);
+        Cache::forget(self::PROMOS_CACHE_KEY);
         return $this->hydratePromotion($inserted);
     }
 
     public function updatePromotion(string $id, array $changes): ?array
     {
         $row = $this->client->update('promotions', ['id' => SupabaseClient::eq($id)], $changes);
+        Cache::forget(self::PROMOS_CACHE_KEY);
         return $row !== null ? $this->hydratePromotion($row) : null;
     }
 
@@ -121,6 +192,7 @@ final class SupabaseStoreRepository implements StoreRepositoryInterface
         }
         try {
             $this->client->rpc('increment_promotion_usage', ['p_promo_id' => $promoId]);
+            Cache::forget(self::PROMOS_CACHE_KEY);
         } catch (\Throwable) {
             // Không làm gián đoạn hoàn tất đơn nếu RPC tạm lỗi
         }
@@ -134,11 +206,13 @@ final class SupabaseStoreRepository implements StoreRepositoryInterface
 
     public function ordersByUser(string $userId): array
     {
-        $rows = $this->client->select('orders', [
-            'user_id' => SupabaseClient::eq($userId),
-            'order' => 'created_at.desc',
-        ]);
-        return array_map([$this, 'hydrateOrder'], $rows);
+        return Cache::sessionRemember('store.orders.' . $userId, self::USER_ORDERS_TTL, function () use ($userId): array {
+            $rows = $this->client->select('orders', [
+                'user_id' => SupabaseClient::eq($userId),
+                'order' => 'created_at.desc',
+            ]);
+            return array_map([$this, 'hydrateOrder'], $rows);
+        });
     }
 
     public function findOrderById(string $id): ?array
@@ -176,12 +250,22 @@ final class SupabaseStoreRepository implements StoreRepositoryInterface
         ];
 
         $inserted = $this->client->insert('orders', $payload);
+        if (!empty($payload['user_id'])) {
+            Cache::sessionForget('store.orders.' . $payload['user_id']);
+        }
         return $this->hydrateOrder($inserted);
     }
 
     public function updateOrder(string $id, array $changes): ?array
     {
         $row = $this->client->update('orders', ['id' => SupabaseClient::eq($id)], $changes);
+        if ($row !== null && !empty($row['user_id'])) {
+            Cache::sessionForget('store.orders.' . $row['user_id']);
+        }
+        $authId = $_SESSION['auth_user_id'] ?? null;
+        if (is_string($authId) && $authId !== '') {
+            Cache::sessionForget('store.orders.' . $authId);
+        }
         return $row !== null ? $this->hydrateOrder($row) : null;
     }
 

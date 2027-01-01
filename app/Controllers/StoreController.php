@@ -24,6 +24,9 @@ final class StoreController
         $myOrders = [];
 
         try {
+            if ($storeRepo instanceof \App\Repositories\Supabase\SupabaseStoreRepository) {
+                $storeRepo->warmStore((string) $user['id']);
+            }
             $products = $storeRepo->allProducts(true);
             $allPromos = $storeRepo->allPromotions();
             $activePromos = array_values(array_filter(
@@ -68,6 +71,48 @@ final class StoreController
         } catch (\Throwable $e) {
             Response::json(['ok' => false, 'error' => 'Không thể tính báo giá: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Ghi nhận cảnh báo khi trình duyệt phát hiện người dùng dùng F12 Inspect sửa giá / nội dung gói học.
+     */
+    public function reportDomTamper(Request $request, array $params): void
+    {
+        $user = Auth::requireAuth();
+        $now = time();
+        $lastAt = (int) ($_SESSION['_store_last_tamper_log'] ?? 0);
+
+        $productId = substr(trim((string) $request->input('product_id', 'store')), 0, 64);
+        $field = substr(trim((string) $request->input('field', 'unknown')), 0, 64);
+        $expected = substr(trim((string) $request->input('expected', '')), 0, 160);
+        $actual = substr(trim((string) $request->input('actual', '')), 0, 160);
+
+        // Chống spam log nếu người dùng gõ nhiều ký tự liên tục trong DevTools (tối đa 1 bản ghi / 3 giây)
+        if (($now - $lastAt) >= 3) {
+            $_SESSION['_store_last_tamper_log'] = $now;
+            try {
+                RepositoryFactory::store()->createApprovalLog([
+                    'entity_type' => 'product',
+                    'entity_id' => $productId !== '' ? $productId : 'store-page',
+                    'action' => 'dom_tamper_detected',
+                    'actor_id' => (string) $user['id'],
+                    'actor_name' => (string) ($user['name'] ?? 'Học viên'),
+                    'detail' => [
+                        'field' => $field,
+                        'expected' => $expected,
+                        'actual' => $actual,
+                        'note' => 'Phát hiện chỉnh sửa giá hoặc nội dung gói học qua F12 Inspect trên trình duyệt.',
+                    ],
+                ]);
+            } catch (\Throwable) {
+                // Không làm lỗi phản hồi JSON nếu bảng log chưa khởi tạo
+            }
+        }
+
+        Response::json([
+            'ok' => true,
+            'warning' => 'Hệ thống đã ghi nhận hành vi chỉnh sửa giao diện (F12). Mọi giao dịch vẫn tính giá 100% từ máy chủ.',
+        ]);
     }
 
     /**
@@ -116,7 +161,7 @@ final class StoreController
         Response::redirect(
             '/store',
             'success',
-            'Đặt gói thành công! Mã đơn ' . $order['id'] . ' · Tổng thanh toán tính tại server: ' . format_vnd((int) $order['server_final_total']) . '.' . $tamperNote
+            'Đặt gói thành công! Mã đơn ' . $order['id'] . ' · Tổng thanh toán: ' . format_vnd((int) $order['server_final_total']) . '.' . $tamperNote
         );
     }
 
@@ -136,10 +181,18 @@ final class StoreController
         $logs = [];
 
         try {
-            $products = $storeRepo->allProducts(false);
-            $promotions = $storeRepo->allPromotions();
-            $orders = $storeRepo->allOrders();
-            $logs = $storeRepo->recentApprovalLogs(30);
+            if ($storeRepo instanceof \App\Repositories\Supabase\SupabaseStoreRepository) {
+                $bundle = $storeRepo->loadAdminPricingParallel(30);
+                $products = $bundle['products'];
+                $promotions = $bundle['promotions'];
+                $orders = $bundle['orders'];
+                $logs = $bundle['logs'];
+            } else {
+                $products = $storeRepo->allProducts(false);
+                $promotions = $storeRepo->allPromotions();
+                $orders = $storeRepo->allOrders();
+                $logs = $storeRepo->recentApprovalLogs(30);
+            }
         } catch (\Throwable $e) {
             $setupError = 'Chưa khởi tạo 4 bảng cửa hàng/khuyến mãi trên Supabase. Hãy chạy tệp database/upgrade_v3_store_pricing.sql trong Supabase SQL Editor.';
         }

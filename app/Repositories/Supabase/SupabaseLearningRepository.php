@@ -10,8 +10,8 @@ use App\Repositories\Contracts\LearningRepositoryInterface;
 
 final class SupabaseLearningRepository implements LearningRepositoryInterface
 {
-    private const SHARED_TTL = 300;
-    private const USER_TTL = 60;
+    private const SHARED_TTL = 1800;
+    private const USER_TTL = 300;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)
@@ -77,6 +77,102 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
             }
             unset($row);
             Cache::set('learn.ipa', $ipaRows, self::SHARED_TTL);
+        }
+    }
+
+    /**
+     * Tải song song toàn bộ dữ liệu trang Hồ sơ (/profile) chỉ trong 1 vòng mạng.
+     */
+    public function warmProfile(string $userId): void
+    {
+        $batch = [];
+        if (Cache::sessionGet('progress.' . $userId) === null) {
+            $batch['progress'] = [
+                'table' => 'user_progress',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'updated_at.asc', 'limit' => '1000'],
+            ];
+        }
+        if (Cache::sessionGet('decks.' . $userId) === null) {
+            $batch['decks'] = [
+                'table' => 'custom_decks',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'created_at.desc,id.asc'],
+            ];
+        }
+        if (Cache::sessionGet('srs.' . $userId) === null) {
+            $batch['srs'] = [
+                'table' => 'srs_cards',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'next_review_at.asc,id.asc'],
+            ];
+        }
+        if ($batch === []) {
+            return;
+        }
+        $res = $this->client->selectMany($batch);
+        if (isset($res['progress'])) {
+            Cache::sessionSet('progress.' . $userId, array_map([$this, 'hydrateProgress'], $res['progress']), self::USER_TTL);
+        }
+        if (isset($res['decks'])) {
+            $decks = array_map(static function (array $row): array {
+                $row['tags'] = is_array($row['tags'] ?? null) ? $row['tags'] : [];
+                return $row;
+            }, $res['decks']);
+            Cache::sessionSet('decks.' . $userId, $decks, self::USER_TTL);
+        }
+        if (isset($res['srs'])) {
+            Cache::sessionSet('srs.' . $userId, array_map([$this, 'hydrateSrsCard'], $res['srs']), self::USER_TTL);
+        }
+    }
+
+    /**
+     * Tải song song toàn bộ dữ liệu trang Kho từ vựng (/vocab) chỉ trong 1 vòng mạng.
+     */
+    public function warmVocabPage(string $userId): void
+    {
+        $batch = [];
+        if (Cache::sessionGet('decks.' . $userId) === null) {
+            $batch['decks'] = [
+                'table' => 'custom_decks',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'created_at.desc,id.asc'],
+            ];
+        }
+        if (Cache::sessionGet('cards.' . $userId) === null) {
+            $batch['cards'] = [
+                'table' => 'custom_cards',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'created_at.asc,id.asc'],
+            ];
+        }
+        if (Cache::sessionGet('srs.' . $userId) === null) {
+            $batch['srs'] = [
+                'table' => 'srs_cards',
+                'query' => ['user_id' => SupabaseClient::eq($userId), 'order' => 'next_review_at.asc,id.asc'],
+            ];
+        }
+        if (!Cache::has('learn.system_vocab')) {
+            $batch['system_vocab'] = ['table' => 'system_vocab', 'query' => ['order' => 'id.asc']];
+        }
+        if ($batch === []) {
+            return;
+        }
+        $res = $this->client->selectMany($batch);
+        if (isset($res['decks'])) {
+            $decks = array_map(static function (array $row): array {
+                $row['tags'] = is_array($row['tags'] ?? null) ? $row['tags'] : [];
+                return $row;
+            }, $res['decks']);
+            Cache::sessionSet('decks.' . $userId, $decks, self::USER_TTL);
+        }
+        if (isset($res['cards'])) {
+            $cards = array_map(static function (array $row): array {
+                $row['tags'] = is_array($row['tags'] ?? null) ? $row['tags'] : [];
+                return $row;
+            }, $res['cards']);
+            Cache::sessionSet('cards.' . $userId, $cards, self::USER_TTL);
+        }
+        if (isset($res['srs'])) {
+            Cache::sessionSet('srs.' . $userId, array_map([$this, 'hydrateSrsCard'], $res['srs']), self::USER_TTL);
+        }
+        if (isset($res['system_vocab'])) {
+            Cache::set('learn.system_vocab', array_map([$this, 'hydrateSystemVocab'], $res['system_vocab']), self::SHARED_TTL);
         }
     }
 
@@ -155,10 +251,21 @@ final class SupabaseLearningRepository implements LearningRepositoryInterface
     public function recordMistake(string $userId, string $exerciseId, string $submittedAnswer): array
     {
         $now = now_iso();
-        $existing = $this->client->findOne('user_mistakes', [
-            'user_id' => SupabaseClient::eq($userId),
-            'exercise_id' => SupabaseClient::eq($exerciseId),
-        ]);
+        $existing = null;
+        $cachedMistakes = Cache::sessionGet('mistakes.' . $userId);
+        if (is_array($cachedMistakes)) {
+            foreach ($cachedMistakes as $cm) {
+                if (($cm['exercise_id'] ?? '') === $exerciseId) {
+                    $existing = $cm;
+                    break;
+                }
+            }
+        } else {
+            $existing = $this->client->findOne('user_mistakes', [
+                'user_id' => SupabaseClient::eq($userId),
+                'exercise_id' => SupabaseClient::eq($exerciseId),
+            ]);
+        }
 
         if ($existing !== null) {
             $updated = $this->client->update('user_mistakes', [

@@ -19,7 +19,10 @@ final class PlacementService
      */
     public function questions(int $maxPerLevel = 2): array
     {
-        $exercises = RepositoryFactory::curriculum()->allExercises();
+        $currRepo = RepositoryFactory::curriculum();
+        $exercises = ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository)
+            ? $currRepo->exercisesForPlacement()
+            : $currRepo->allExercises();
         $candidates = [];
 
         foreach ($exercises as $ex) {
@@ -102,29 +105,36 @@ final class PlacementService
         $band = cefr_from_score($cefrScore);
         $assignedLevel = (string) $band['level'];
 
-        // Cập nhật hồ sơ người dùng & mở khóa các Unit tương ứng trình độ
+        // Cập nhật hồ sơ người dùng & mở khóa bài đầu tiên của từng Chương tương ứng trình độ (tránh bắn hàng trăm request tuần tự)
         $targetRank = self::LEVEL_ORDER[$assignedLevel] ?? 1;
         $currRepo = RepositoryFactory::curriculum();
         $learnRepo = RepositoryFactory::learning();
         $unlockedUnitTitles = [];
+        $unlockedChapters = [];
+        $existingProgress = $learnRepo->progressForUser($userId);
+        $progressByLesson = [];
+        foreach ($existingProgress as $prog) {
+            $progressByLesson[(string) ($prog['lesson_id'] ?? '')] = $prog;
+        }
 
         foreach ($currRepo->allUnits() as $unit) {
             $unitRank = self::LEVEL_ORDER[$unit['cefr_level'] ?? 'TOPIK 1'] ?? 1;
             if ($unitRank <= $targetRank) {
-                $unlockedUnitTitles[] = $unit['title'];
-                foreach ($currRepo->lessonsByUnit($unit['id']) as $lesson) {
-                    $status = $unitRank < $targetRank ? 'completed' : 'unlocked';
-                    $existingAcc = 0;
-                    foreach ($learnRepo->progressForUser($userId) as $prog) {
-                        if (($prog['lesson_id'] ?? '') === $lesson['id']) {
-                            $existingAcc = (int) ($prog['best_accuracy'] ?? 0);
-                            break;
+                $chapterNum = (int) ceil(max(1, (int) ($unit['order_index'] ?? 1)) / 10);
+                if (!isset($unlockedChapters[$chapterNum])) {
+                    $unlockedChapters[$chapterNum] = true;
+                    $unlockedUnitTitles[] = $unit['title'];
+                    $unitLessons = $currRepo->lessonsByUnit($unit['id']);
+                    if (!empty($unitLessons[0]['id'])) {
+                        $lid = (string) $unitLessons[0]['id'];
+                        $existing = $progressByLesson[$lid] ?? null;
+                        if ($existing === null) {
+                            $learnRepo->upsertLessonProgress($userId, $lid, [
+                                'status' => 'unlocked',
+                                'best_accuracy' => 0,
+                            ]);
                         }
                     }
-                    $learnRepo->upsertLessonProgress($userId, $lesson['id'], [
-                        'status' => $status,
-                        'best_accuracy' => $unitRank < $targetRank ? max($existingAcc, 100) : $existingAcc,
-                    ]);
                 }
             }
         }

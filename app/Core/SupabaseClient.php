@@ -34,7 +34,7 @@ final class SupabaseClient
         $this->restBaseUrl = $base !== '' ? ($base . '/rest/v1') : '';
         $this->publishableKey = (string) ($cfg['publishable_key'] ?? '');
         $this->secretKey = $secretKey !== null ? trim($secretKey) : (string) ($cfg['secret_key'] ?? '');
-        $this->timeout = $timeout ?? (int) ($cfg['timeout'] ?? 15);
+        $this->timeout = $timeout ?? (int) ($cfg['timeout'] ?? 10);
     }
 
     /**
@@ -79,6 +79,72 @@ final class SupabaseClient
     }
 
     /**
+     * Đọc theo phân trang PostgREST Range (vượt giới hạn 1.000 dòng mặc định của Supabase).
+     *
+     * @param array<string, string> $query
+     * @return array<int, array<string, mixed>>
+     */
+    public function selectWithRange(string $table, array $query, int $from, int $to): array
+    {
+        if (!isset($query['select'])) {
+            $query['select'] = '*';
+        }
+        $result = $this->request('GET', $table, $query, null, [
+            'Range-Unit: items',
+            'Range: ' . max(0, $from) . '-' . max($from, $to),
+        ]);
+        return is_array($result) ? $result : [];
+    }
+
+    /**
+     * Đếm chính xác tổng số dòng của một bảng bằng Content-Range (chỉ tải 1 cột tối thiểu).
+     *
+     * @param array<string, string> $query
+     */
+    public function countRows(string $table, array $query = []): int
+    {
+        $query['select'] = 'id';
+        $endpoint = $this->buildEndpoint($table, $query);
+        [$apiKey, $bearer] = $this->resolveAuthHeaders();
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $ch = curl_init($endpoint);
+            if ($ch === false) {
+                return 0;
+            }
+            $contentRange = '';
+            curl_setopt_array($ch, [
+                CURLOPT_CUSTOMREQUEST => 'HEAD',
+                CURLOPT_NOBODY => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => min(8, $this->timeout),
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_HTTPHEADER => [
+                    'apikey: ' . $apiKey,
+                    'Authorization: Bearer ' . $bearer,
+                    'Prefer: count=exact',
+                ],
+                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_HEADERFUNCTION => static function ($curl, string $header) use (&$contentRange): int {
+                    if (stripos($header, 'content-range:') === 0) {
+                        $contentRange = trim(substr($header, 14));
+                    }
+                    return strlen($header);
+                },
+            ]);
+            $ok = curl_exec($ch);
+            curl_close($ch);
+            if ($ok !== false && preg_match('#/(\d+)$#', $contentRange, $m)) {
+                return (int) $m[1];
+            }
+            if ($attempt < 2) {
+                usleep(120000);
+            }
+        }
+        return 0;
+    }
+
+    /**
      * Thực thi SONG SONG nhiều truy vấn GET cùng lúc qua curl_multi_init().
      * Giảm thời gian tải lạnh nhiều bảng từ N × RTT xuống chỉ còn ~1 × RTT.
      *
@@ -104,9 +170,6 @@ final class SupabaseClient
         ];
 
         $mh = curl_multi_init();
-        if (defined('CURLMOPT_PIPELINING') && defined('CURLPIPE_MULTIPLEX')) {
-            curl_multi_setopt($mh, CURLMOPT_PIPELINING, CURLPIPE_MULTIPLEX);
-        }
 
         /** @var array<string, CurlHandle> $handles */
         $handles = [];
@@ -126,14 +189,14 @@ final class SupabaseClient
                 CURLOPT_URL => $endpoint,
                 CURLOPT_CUSTOMREQUEST => 'GET',
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => $this->timeout,
-                CURLOPT_CONNECTTIMEOUT => 8,
+                CURLOPT_TIMEOUT => min(10, $this->timeout),
+                CURLOPT_CONNECTTIMEOUT => 5,
                 CURLOPT_HTTPHEADER => $baseHeaders,
                 CURLOPT_ENCODING => '',
                 CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
                 CURLOPT_TCP_NODELAY => 1,
                 CURLOPT_TCP_KEEPALIVE => 1,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             ]);
             curl_multi_add_handle($mh, $ch);
             $handles[$key] = $ch;
@@ -148,21 +211,37 @@ final class SupabaseClient
         } while ($running > 0 && $status === CURLM_OK);
 
         $results = [];
+        $failedKeys = [];
         foreach ($handles as $key => $ch) {
             $body = curl_multi_getcontent($ch);
             $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $errno = curl_errno($ch);
             curl_multi_remove_handle($mh, $ch);
             curl_close($ch);
 
-            if ($code >= 200 && $code < 300 && is_string($body) && trim($body) !== '') {
+            if ($errno === 0 && $code >= 200 && $code < 300 && is_string($body) && trim($body) !== '') {
                 $decoded = json_decode($body, true);
                 $results[$key] = is_array($decoded) ? $decoded : [];
+            } elseif ($errno !== 0 || $code === 0 || $code >= 500) {
+                $failedKeys[] = $key;
+                $results[$key] = [];
             } else {
                 $results[$key] = [];
             }
         }
 
         curl_multi_close($mh);
+
+        // Tự động thử lại 1 lần cho các truy vấn lẻ bị rớt gói/timeout mạng trong batch song song
+        foreach ($failedKeys as $key) {
+            try {
+                $spec = $batch[$key];
+                $results[$key] = $this->select((string) $spec['table'], is_array($spec['query'] ?? null) ? $spec['query'] : []);
+            } catch (\Throwable) {
+                $results[$key] = [];
+            }
+        }
+
         return $results;
     }
 
@@ -187,6 +266,23 @@ final class SupabaseClient
             'Prefer: return=representation',
         ]);
         return isset($rows[0]) && is_array($rows[0]) ? $rows[0] : $payload;
+    }
+
+    /**
+     * Chèn hàng loạt nhiều dòng chỉ trong 1 yêu cầu HTTP POST duy nhất.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    public function insertMany(string $table, array $rows): array
+    {
+        if ($rows === []) {
+            return [];
+        }
+        $inserted = $this->request('POST', $table, [], array_values($rows), [
+            'Prefer: return=representation',
+        ]);
+        return is_array($inserted) ? $inserted : $rows;
     }
 
     /**
@@ -308,49 +404,75 @@ final class SupabaseClient
             'Connection: keep-alive',
         ], $extraHeaders);
 
-        // Tái sử dụng CurlHandle để giữ kết nối TCP + TLS 1.3 (HTTP/2 Keep-Alive)
-        if (self::$sharedHandle === null) {
-            $ch = curl_init();
-            if ($ch === false) {
-                throw new RuntimeException('Không thể khởi tạo cURL để kết nối Supabase.');
+        $methodUpper = strtoupper($method);
+        $maxAttempts = ($methodUpper === 'GET' || $methodUpper === 'HEAD') ? 3 : 2;
+        $transientErrnos = [6, 7, 16, 28, 35, 52, 55, 56];
+
+        $response = false;
+        $httpCode = 0;
+        $curlErr = '';
+
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            $reqHeaders = $headers;
+            // Tái sử dụng CurlHandle HTTP/1.1 Keep-Alive (tránh treo stream HTTP/2 trên Windows)
+            if (self::$sharedHandle === null) {
+                $ch = curl_init();
+                if ($ch === false) {
+                    throw new RuntimeException('Không thể khởi tạo cURL để kết nối Supabase.');
+                }
+                self::$sharedHandle = $ch;
+            } else {
+                curl_reset(self::$sharedHandle);
+                $ch = self::$sharedHandle;
             }
-            self::$sharedHandle = $ch;
-        } else {
-            curl_reset(self::$sharedHandle);
-            $ch = self::$sharedHandle;
-        }
 
-        $opts = [
-            CURLOPT_URL => $endpoint,
-            CURLOPT_CUSTOMREQUEST => strtoupper($method),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_CONNECTTIMEOUT => 8,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_ENCODING => '',
-            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-            CURLOPT_TCP_NODELAY => 1,
-            CURLOPT_TCP_KEEPALIVE => 1,
-            CURLOPT_FORBID_REUSE => false,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0,
-        ];
+            $opts = [
+                CURLOPT_URL => $endpoint,
+                CURLOPT_CUSTOMREQUEST => $methodUpper,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => min(10, $this->timeout),
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_HTTPHEADER => $reqHeaders,
+                CURLOPT_ENCODING => '',
+                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+                CURLOPT_TCP_NODELAY => 1,
+                CURLOPT_TCP_KEEPALIVE => 1,
+                CURLOPT_FORBID_REUSE => false,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            ];
 
-        if ($body !== null) {
-            $json = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            $headers[] = 'Content-Type: application/json; charset=UTF-8';
-            $opts[CURLOPT_HTTPHEADER] = $headers;
-            $opts[CURLOPT_POSTFIELDS] = $json;
-        }
+            if ($body !== null) {
+                $json = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $reqHeaders[] = 'Content-Type: application/json; charset=UTF-8';
+                $opts[CURLOPT_HTTPHEADER] = $reqHeaders;
+                $opts[CURLOPT_POSTFIELDS] = $json;
+            }
 
-        curl_setopt_array($ch, $opts);
-        $response = curl_exec($ch);
-        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlErr = curl_error($ch);
+            curl_setopt_array($ch, $opts);
+            $response = curl_exec($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErrno = curl_errno($ch);
+            $curlErr = curl_error($ch);
 
-        if ($response === false) {
-            // Reset handle nếu kết nối cũ bị đứt
+            if ($response !== false && !($httpCode >= 502 && $httpCode <= 504 && $attempt < $maxAttempts)) {
+                break;
+            }
+
+            // Đóng hẳn socket cũ bị treo/đứt trước khi thử lại
             curl_close($ch);
             self::$sharedHandle = null;
+
+            $canRetry = ($attempt < $maxAttempts) && (
+                ($response === false && in_array($curlErrno, $transientErrnos, true))
+                || ($httpCode >= 502 && $httpCode <= 504)
+            );
+            if (!$canRetry) {
+                break;
+            }
+            usleep($attempt * 150000);
+        }
+
+        if ($response === false) {
             throw new RuntimeException('Lỗi kết nối mạng tới Supabase: ' . $curlErr);
         }
 

@@ -67,6 +67,7 @@ final class Auth
                 if ($profile !== null) {
                     self::regenerateSession();
                     $_SESSION['auth_user_id'] = $profile['id'];
+                    Cache::sessionSet('user.' . $profile['id'], $profile, 300);
                     return $profile;
                 }
             }
@@ -131,6 +132,7 @@ final class Auth
 
         self::regenerateSession();
         $_SESSION['auth_user_id'] = (string) $profile['id'];
+        Cache::sessionSet('user.' . $profile['id'], $profile, 300);
         return ['ok' => true, 'is_new' => $isNew, 'user' => $profile, 'error' => ''];
     }
 

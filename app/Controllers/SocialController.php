@@ -15,6 +15,9 @@ final class SocialController
     {
         $user = Auth::requireAuth();
         $socialRepo = RepositoryFactory::social();
+        if ($socialRepo instanceof \App\Repositories\Supabase\SupabaseSocialRepository) {
+            $socialRepo->warmSocialPage($user['id']);
+        }
         $optIn = !empty($user['league_opt_in']);
 
         $rawLeaderboard = $socialRepo->leaderboard(50);

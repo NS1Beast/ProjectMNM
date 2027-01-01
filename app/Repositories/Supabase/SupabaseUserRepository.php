@@ -10,7 +10,7 @@ use App\Repositories\Contracts\UserRepositoryInterface;
 
 final class SupabaseUserRepository implements UserRepositoryInterface
 {
-    private const USER_TTL = 60;
+    private const USER_TTL = 300;
     private SupabaseClient $client;
     /** @var array<string, ?array> */
     private static array $byIdCache = [];

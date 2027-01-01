@@ -16,9 +16,13 @@ final class ProfileController
         $user = Auth::requireAuth();
         $cefrBand = cefr_from_score((int) ($user['cefr_score'] ?? 20));
         $suits = app_config('avatar_suits', []);
-        $progress = RepositoryFactory::learning()->progressForUser($user['id']);
+        $learnRepo = RepositoryFactory::learning();
+        if ($learnRepo instanceof \App\Repositories\Supabase\SupabaseLearningRepository) {
+            $learnRepo->warmProfile($user['id']);
+        }
+        $progress = $learnRepo->progressForUser($user['id']);
         $decks = RepositoryFactory::customDecks()->decksForUser($user['id']);
-        $srsCards = RepositoryFactory::learning()->srsCardsForUser($user['id']);
+        $srsCards = $learnRepo->srsCardsForUser($user['id']);
 
         $completedCount = count(array_filter($progress, static fn ($p) => in_array($p['status'] ?? '', ['completed', 'legendary'], true)));
         $legendaryCount = count(array_filter($progress, static fn ($p) => ($p['status'] ?? '') === 'legendary'));

@@ -157,7 +157,7 @@ final class PricingService
                 $promoError = 'Mã khuyến mãi "' . $cleanCode . '" đã bị từ chối hoặc tạm ngưng.';
             } elseif (!empty($promo['expires_at']) && strtotime((string) $promo['expires_at']) < time()) {
                 $promoError = 'Mã khuyến mãi "' . $cleanCode . '" đã hết hạn sử dụng.';
-            } elseif ((int) $promo['used_count'] >= (int) $promo['usage_limit']) {
+            } elseif ((int) $promo['usage_limit'] < 99999999 && (int) $promo['used_count'] >= (int) $promo['usage_limit']) {
                 $promoError = 'Mã khuyến mãi "' . $cleanCode . '" đã hết lượt sử dụng.';
             } elseif ($serverSubtotal < (int) $promo['min_order_amount']) {
                 $promoError = 'Mã "' . $cleanCode . '" yêu cầu đơn tối thiểu ' . format_vnd((int) $promo['min_order_amount']) . '.';
@@ -333,8 +333,9 @@ final class PricingService
         $discountValue = max(1, (int) ($input['discount_value'] ?? 0));
         $maxDiscount = max(0, (int) ($input['max_discount'] ?? 0));
         $minOrder = max(0, (int) ($input['min_order_amount'] ?? 0));
-        $usageLimit = max(1, (int) ($input['usage_limit'] ?? 50));
-        $daysValid = max(1, min(365, (int) ($input['days_valid'] ?? 30)));
+        $unlimited = !empty($input['unlimited']);
+        $usageLimit = $unlimited ? 999999999 : max(1, (int) ($input['usage_limit'] ?? 50));
+        $daysValid = $unlimited ? 0 : max(0, min(3650, (int) ($input['days_valid'] ?? 30)));
 
         if ($code === '' || strlen($code) < 3) {
             return ['ok' => false, 'error' => 'Mã khuyến mãi phải gồm ít nhất 3 ký tự chữ hoặc số.'];
@@ -351,9 +352,11 @@ final class PricingService
 
         $anomaly = $this->evaluatePromotionAnomaly($discountType, $discountValue, $maxDiscount);
         $isAbnormal = $anomaly['is_abnormal'];
-        $expiresAt = (new \DateTimeImmutable('now', new \DateTimeZone((string) app_config('timezone', 'Asia/Ho_Chi_Minh'))))
-            ->modify('+' . $daysValid . ' days')
-            ->format(\DateTimeInterface::ATOM);
+        $expiresAt = $daysValid > 0
+            ? (new \DateTimeImmutable('now', new \DateTimeZone((string) app_config('timezone', 'Asia/Ho_Chi_Minh'))))
+                ->modify('+' . $daysValid . ' days')
+                ->format(\DateTimeInterface::ATOM)
+            : null;
 
         $promo = $this->storeRepo->createPromotion([
             'id' => id_generate('promo'),
@@ -371,7 +374,7 @@ final class PricingService
                 ? ($anomaly['reason'] . ' Bắt buộc một Quản trị viên khác xác nhận theo nguyên tắc Maker-Checker.')
                 : '',
             'approval_status' => $isAbnormal ? 'pending_approval' : 'approved',
-            'is_active' => true,
+            'is_active' => !$isAbnormal,
             'created_by' => (string) $admin['id'],
             'created_by_name' => (string) ($admin['name'] ?? 'Quản trị viên'),
             'approved_by' => null,
@@ -411,25 +414,32 @@ final class PricingService
             return ['ok' => false, 'error' => 'Mã khuyến mãi này không ở trạng thái chờ duyệt.'];
         }
 
-        $reviewerId = (string) $reviewer['id'];
-        $makerId = (string) ($promo['created_by'] ?? '');
+        if (!in_array($decision, ['approve', 'reject'], true)) {
+            return ['ok' => false, 'error' => 'Hành động phê duyệt không hợp lệ.'];
+        }
 
-        // KIỂM TRA MAKER-CHECKER TẦNG ỨNG DỤNG (song song với CHECK constraint & RLS tầng PostgreSQL)
-        if ($makerId !== '' && $makerId === $reviewerId) {
+        $reviewerId = trim((string) ($reviewer['id'] ?? ''));
+        $reviewerAuthUid = trim((string) ($reviewer['auth_uid'] ?? ''));
+        $makerId = trim((string) ($promo['created_by'] ?? ''));
+
+        // KIỂM TRA MAKER-CHECKER CỨNG TẦNG ỨNG DỤNG (song song với CHECK constraint & RLS tầng PostgreSQL)
+        if ($makerId === '' || $reviewerId === '' || $makerId === $reviewerId || ($reviewerAuthUid !== '' && $makerId === $reviewerAuthUid)) {
             $this->storeRepo->createApprovalLog([
                 'entity_type' => 'promotion',
                 'entity_id' => $promoId,
                 'action' => 'self_approve_blocked',
-                'actor_id' => $reviewerId,
+                'actor_id' => $reviewerId !== '' ? $reviewerId : null,
                 'actor_name' => (string) ($reviewer['name'] ?? 'Quản trị viên'),
                 'detail' => [
                     'code' => $promo['code'],
+                    'maker_id' => $makerId,
+                    'reviewer_id' => $reviewerId,
                     'reason' => 'Chặn hành vi tự duyệt khuyến mãi giảm giá bất thường của chính mình.',
                 ],
             ]);
             return [
                 'ok' => false,
-                'error' => 'Vi phạm nguyên tắc Maker-Checker: Bạn là người tạo mã "' . $promo['code'] . '" nên KHÔNG được tự duyệt. Bắt buộc phải đăng nhập bằng một tài khoản Quản trị viên khác!',
+                'error' => 'Vi phạm nguyên tắc Maker-Checker: Bạn là người tạo mã "' . $promo['code'] . '" nên KHÔNG được tự duyệt hay tự từ chối. Bắt buộc phải đăng nhập bằng một tài khoản Quản trị viên khác!',
             ];
         }
 
@@ -473,18 +483,32 @@ final class PricingService
             return ['ok' => false, 'error' => 'Đơn hàng này không ở trạng thái chờ duyệt.'];
         }
 
-        $reviewerId = (string) $reviewer['id'];
-        $makerId = (string) ($order['created_by'] ?? $order['user_id'] ?? '');
+        if (!in_array($decision, ['approve', 'reject'], true)) {
+            return ['ok' => false, 'error' => 'Hành động phê duyệt đơn hàng không hợp lệ.'];
+        }
 
-        if ($makerId !== '' && $makerId === $reviewerId) {
+        $reviewerId = trim((string) ($reviewer['id'] ?? ''));
+        $reviewerAuthUid = trim((string) ($reviewer['auth_uid'] ?? ''));
+        $makerId = trim((string) ($order['created_by'] ?? $order['user_id'] ?? ''));
+        $buyerId = trim((string) ($order['user_id'] ?? ''));
+
+        if (
+            $reviewerId === ''
+            || $makerId === ''
+            || $makerId === $reviewerId
+            || $buyerId === $reviewerId
+            || ($reviewerAuthUid !== '' && ($makerId === $reviewerAuthUid || $buyerId === $reviewerAuthUid))
+        ) {
             $this->storeRepo->createApprovalLog([
                 'entity_type' => 'order',
                 'entity_id' => $orderId,
                 'action' => 'self_approve_blocked',
-                'actor_id' => $reviewerId,
+                'actor_id' => $reviewerId !== '' ? $reviewerId : null,
                 'actor_name' => (string) ($reviewer['name'] ?? 'Quản trị viên'),
                 'detail' => [
                     'order_id' => $orderId,
+                    'maker_id' => $makerId,
+                    'reviewer_id' => $reviewerId,
                     'reason' => 'Chặn hành vi tự duyệt đơn hàng giảm giá bất thường do chính mình tạo.',
                 ],
             ]);
@@ -564,11 +588,12 @@ final class PricingService
                         'tags' => is_array($rewardDeck['tags'] ?? null) ? $rewardDeck['tags'] : ['topik-pro'],
                         'created_at' => now_iso(),
                     ]);
+                    $cardsPayload = [];
                     foreach ((array) ($rewardDeck['cards'] ?? []) as $card) {
                         if (empty($card['term']) || empty($card['meaning'])) {
                             continue;
                         }
-                        $deckRepo->createCard([
+                        $cardsPayload[] = [
                             'id' => id_generate('card'),
                             'deck_id' => (string) $newDeck['id'],
                             'user_id' => (string) $buyer['id'],
@@ -581,7 +606,16 @@ final class PricingService
                             'tags' => ['topik-pro'],
                             'notes' => 'Mở khóa từ đơn hàng ' . ($order['id'] ?? ''),
                             'created_at' => now_iso(),
-                        ]);
+                        ];
+                    }
+                    if ($cardsPayload !== []) {
+                        if ($deckRepo instanceof \App\Repositories\Supabase\SupabaseCustomDeckRepository) {
+                            $deckRepo->createCardsBulk($cardsPayload);
+                        } else {
+                            foreach ($cardsPayload as $cp) {
+                                $deckRepo->createCard($cp);
+                            }
+                        }
                     }
                 } catch (\Throwable) {
                     // Không làm lỗi luồng duyệt nếu learner đang không ở session của chính mình khi Admin duyệt

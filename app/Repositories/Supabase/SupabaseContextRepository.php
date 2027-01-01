@@ -10,7 +10,7 @@ use App\Repositories\Contracts\ContextRepositoryInterface;
 
 final class SupabaseContextRepository implements ContextRepositoryInterface
 {
-    private const TTL = 300;
+    private const TTL = 1800;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)

@@ -124,10 +124,38 @@ $router->post('/admin/import', [AdminController::class, 'importPreviewOrCommit']
 // Module I: Store, Server-side Pricing Recalculation & 2-Admin Maker-Checker
 $router->get('/store', [StoreController::class, 'index']);
 $router->post('/api/store/quote', [StoreController::class, 'quoteApi']);
+$router->post('/api/store/tamper-alert', [StoreController::class, 'reportDomTamper']);
 $router->post('/store/checkout', [StoreController::class, 'checkout']);
 $router->get('/admin/pricing', [StoreController::class, 'adminPricing']);
 $router->post('/admin/pricing/promotions', [StoreController::class, 'adminCreatePromotion']);
 $router->post('/admin/pricing/promotions/{id}/review', [StoreController::class, 'adminReviewPromotion']);
 $router->post('/admin/pricing/orders/{id}/review', [StoreController::class, 'adminReviewOrder']);
 
-$router->dispatch(new Request());
+$request = new Request();
+try {
+    $router->dispatch($request);
+} catch (\Throwable $e) {
+    error_log('[HanPlay Unhandled Exception] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    $isApi = str_starts_with($request->path(), '/api/') || str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+    if ($isApi) {
+        \App\Core\Response::json([
+            'ok' => false,
+            'error' => 'Kết nối tới máy chủ dữ liệu đang tạm chậm. Vui lòng thử lại sau vài giây.',
+        ], 503);
+    }
+    http_response_code(503);
+    header('Content-Type: text/html; charset=UTF-8');
+    $safeMsg = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+    $retryUrl = htmlspecialchars($_SERVER['REQUEST_URI'] ?? '/', ENT_QUOTES, 'UTF-8');
+    echo '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>HanPlay · Tạm gián đoạn kết nối</title>'
+        . '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#F0F7FF;color:#0F2942;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;}'
+        . '.card{background:#fff;border:2px solid #BAE6FD;box-shadow:0 6px 0 #BAE6FD;border-radius:24px;max-width:460px;width:100%;padding:28px;text-align:center;}'
+        . 'h1{margin:0 0 10px;font-size:20px;font-weight:900;color:#0284C7;}p{font-size:14px;color:#476582;line-height:1.5;margin:0 0 18px;}'
+        . '.btn{display:inline-block;background:#0284C7;color:#fff;font-weight:800;text-decoration:none;padding:10px 20px;border-radius:16px;border:2px solid #0369A1;box-shadow:0 4px 0 #0369A1;}'
+        . '.detail{margin-top:16px;font-size:11px;color:#64748B;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px;word-break:break-word;}</style></head>'
+        . '<body><div class="card"><h1>Kết nối tới Supabase tạm thời chậm</h1>'
+        . '<p>Hệ thống đã tự động thử kết nối lại nhưng đường truyền hiện đang chập chờn. Bạn hãy bấm nút bên dưới để tải lại trang ngay.</p>'
+        . '<a class="btn" href="' . $retryUrl . '">Thử tải lại trang</a>'
+        . '<div class="detail">' . $safeMsg . '</div></div></body></html>';
+}

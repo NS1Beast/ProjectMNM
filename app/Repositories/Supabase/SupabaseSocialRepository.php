@@ -13,7 +13,8 @@ use Throwable;
 
 final class SupabaseSocialRepository implements SocialRepositoryInterface
 {
-    private const LEADERBOARD_TTL = 45;
+    private const LEADERBOARD_TTL = 300;
+    private const COMMENTS_TTL = 300;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)
@@ -29,6 +30,146 @@ final class SupabaseSocialRepository implements SocialRepositoryInterface
             Cache::sessionForget('social.lb.' . $uid);
             Cache::sessionForget('social.friends.' . $uid);
             Cache::sessionForget('social.fq.' . $uid);
+        }
+    }
+
+    /**
+     * Tải song song Bảng xếp hạng + Bạn bè + Nhiệm vụ đồng đội trong 1 vòng mạng (curl_multi).
+     */
+    public function warmSocialPage(string $userId): void
+    {
+        $batch = [];
+        $lbMissing = Cache::get('schema.missing.leaderboard_view') === true;
+        $frMissing = Cache::get('schema.missing.friendships') === true;
+        $fqMissing = Cache::get('schema.missing.friend_quests') === true;
+
+        if (!Cache::sessionHas('social.lb.' . $userId) && !$lbMissing) {
+            $batch['lb'] = [
+                'table' => 'leaderboard_view',
+                'query' => ['order' => 'weekly_xp.desc,xp_total.desc,id.asc', 'limit' => '50'],
+            ];
+        }
+        if (!Cache::sessionHas('social.friends.' . $userId) && !$frMissing) {
+            $batch['friends'] = [
+                'table' => 'friendships',
+                'query' => [
+                    'or' => '(user_id.eq.' . $userId . ',friend_id.eq.' . $userId . ')',
+                    'status' => SupabaseClient::eq('accepted'),
+                    'order' => 'streak_days.desc,created_at.asc',
+                    'limit' => '5',
+                ],
+            ];
+        }
+        if (!Cache::sessionHas('social.fq.' . $userId) && !$fqMissing) {
+            $batch['fq'] = [
+                'table' => 'friend_quests',
+                'query' => [
+                    'or' => '(user_a_id.eq.' . $userId . ',user_b_id.eq.' . $userId . ')',
+                    'order' => 'created_at.desc',
+                    'limit' => '1',
+                ],
+            ];
+        }
+
+        if ($batch === []) {
+            return;
+        }
+
+        $res = $this->client->selectMany($batch);
+
+        $profileMap = [];
+        if (isset($res['lb']) && $res['lb'] !== []) {
+            $members = [];
+            foreach ($res['lb'] as $r) {
+                $xpTotal = (int) ($r['xp_total'] ?? 0);
+                $id = (string) ($r['id'] ?? '');
+                if ($id !== '') {
+                    $profileMap[$id] = $r;
+                }
+                $members[] = [
+                    'user_id' => $id,
+                    'name' => (string) ($r['name'] ?? 'Học viên'),
+                    'avatar' => avatar_emoji_for_suit((string) ($r['avatar_suit_id'] ?? 'starter-owl')),
+                    'cefr' => (string) ($r['cefr_level'] ?? 'TOPIK 1'),
+                    'weekly_xp' => (int) ($r['weekly_xp'] ?? 0),
+                    'xp_total' => $xpTotal,
+                    'league_tier_code' => (string) ($r['league_tier_code'] ?? league_tier_for_xp($xpTotal)),
+                ];
+            }
+            Cache::sessionSet('social.lb.' . $userId, $members, self::LEADERBOARD_TTL);
+        }
+
+        if (isset($res['friends'])) {
+            $rows = $res['friends'];
+            if ($rows === []) {
+                Cache::sessionSet('social.friends.' . $userId, [], self::LEADERBOARD_TTL);
+            } else {
+                if ($profileMap === []) {
+                    $profileMap = $this->fetchPublicProfilesMap();
+                }
+                $today = today_date();
+                $friends = [];
+                foreach ($rows as $row) {
+                    $otherId = ((string) ($row['user_id'] ?? '') === $userId)
+                        ? (string) ($row['friend_id'] ?? '')
+                        : (string) ($row['user_id'] ?? '');
+                    if ($otherId === '') {
+                        continue;
+                    }
+                    $profile = $profileMap[$otherId] ?? null;
+                    $lastNudged = (string) ($row['last_nudged_at'] ?? '');
+                    $nudgedToday = $lastNudged !== '' && str_starts_with($lastNudged, $today);
+                    $streakHistory = is_array($profile['streak_history'] ?? null) ? $profile['streak_history'] : [];
+                    $studiedToday = !empty($profile['studied_today']) || in_array($today, $streakHistory, true);
+                    $friends[] = [
+                        'id' => (string) ($row['id'] ?? ''),
+                        'friend_user_id' => $otherId,
+                        'name' => (string) ($profile['name'] ?? 'Bạn học HanPlay'),
+                        'avatar' => avatar_emoji_for_suit((string) ($profile['avatar_suit_id'] ?? 'starter-owl')),
+                        'friend_streak_days' => (int) ($row['streak_days'] ?? 0),
+                        'studied_today' => $studiedToday,
+                        'nudged_today' => $nudgedToday,
+                    ];
+                }
+                Cache::sessionSet('social.friends.' . $userId, $friends, self::LEADERBOARD_TTL);
+            }
+        }
+
+        if (isset($res['fq'])) {
+            $rows = $res['fq'];
+            if (empty($rows[0]) || !is_array($rows[0])) {
+                Cache::sessionSet('social.fq.' . $userId, null, self::LEADERBOARD_TTL);
+            } else {
+                if ($profileMap === []) {
+                    $profileMap = $this->fetchPublicProfilesMap();
+                }
+                $q = $rows[0];
+                $partnerId = ((string) ($q['user_a_id'] ?? '') === $userId)
+                    ? (string) ($q['user_b_id'] ?? '')
+                    : (string) ($q['user_a_id'] ?? '');
+                $partner = $profileMap[$partnerId] ?? null;
+                $daysLeft = 0;
+                if (!empty($q['ends_at'])) {
+                    try {
+                        $tz = new DateTimeZone((string) app_config('timezone', 'Asia/Ho_Chi_Minh'));
+                        $diff = (new DateTimeImmutable('now', $tz))->diff(new DateTimeImmutable((string) $q['ends_at']));
+                        $daysLeft = $diff->invert ? 0 : max(0, (int) $diff->days);
+                    } catch (Throwable) {
+                        $daysLeft = 0;
+                    }
+                }
+                Cache::sessionSet('social.fq.' . $userId, [
+                    'id' => (string) ($q['id'] ?? ''),
+                    'title' => (string) ($q['title'] ?? 'Nhiệm vụ đồng đội tuần này'),
+                    'partner_name' => (string) ($partner['name'] ?? 'Đồng đội HanPlay'),
+                    'partner_avatar' => avatar_emoji_for_suit((string) ($partner['avatar_suit_id'] ?? 'starter-owl')),
+                    'current_xp' => (int) ($q['current_xp'] ?? 0),
+                    'target_xp' => max(1, (int) ($q['target_xp'] ?? 300)),
+                    'days_left' => $daysLeft,
+                    'reward' => (string) ($q['reward'] ?? 'Nhân đôi XP (30 phút)'),
+                    'completed' => (bool) ($q['completed'] ?? false),
+                ], self::LEADERBOARD_TTL);
+            }
         }
     }
 
@@ -356,7 +497,7 @@ final class SupabaseSocialRepository implements SocialRepositoryInterface
     }
 
     /**
-     * Tải toàn bộ bình luận của nhiều câu hỏi trong 1 truy vấn duy nhất (tránh N+1 query trong Lesson Player).
+     * Tải toàn bộ bình luận của nhiều câu hỏi từ cache L2 (TTL 5 phút, xóa ngay khi đăng bình luận mới).
      *
      * @param string[] $exerciseIds
      * @return array<string, array<int, array<string, mixed>>>
@@ -367,24 +508,35 @@ final class SupabaseSocialRepository implements SocialRepositoryInterface
         if ($ids === []) {
             return [];
         }
-        $rows = $this->client->select('comments', [
-            'exercise_id' => 'in.(' . implode(',', $ids) . ')',
-            'order' => 'created_at.asc,id.asc',
-        ]);
-        $grouped = [];
-        foreach ($rows as $row) {
-            $exId = (string) ($row['exercise_id'] ?? '');
-            if ($exId !== '') {
-                $grouped[$exId][] = $row;
+
+        $allByEx = Cache::remember('social.comments.all', self::COMMENTS_TTL, function (): array {
+            $rows = $this->client->select('comments', [
+                'order' => 'created_at.asc,id.asc',
+                'limit' => '500',
+            ]);
+            $grouped = [];
+            foreach ($rows as $row) {
+                $exId = (string) ($row['exercise_id'] ?? '');
+                if ($exId !== '') {
+                    $grouped[$exId][] = $row;
+                }
+            }
+            return $grouped;
+        });
+
+        $out = [];
+        foreach ($ids as $id) {
+            if (isset($allByEx[$id])) {
+                $out[$id] = $allByEx[$id];
             }
         }
-        return $grouped;
+        return $out;
     }
 
     public function addComment(array $data): array
     {
         $parentId = isset($data['parent_id']) && $data['parent_id'] !== '' ? (string) $data['parent_id'] : null;
-        return $this->client->insert('comments', [
+        $inserted = $this->client->insert('comments', [
             'id' => (string) ($data['id'] ?? id_generate('cmt')),
             'exercise_id' => (string) ($data['exercise_id'] ?? ''),
             'parent_id' => $parentId,
@@ -394,19 +546,24 @@ final class SupabaseSocialRepository implements SocialRepositoryInterface
             'body' => (string) ($data['body'] ?? ''),
             'created_at' => (string) ($data['created_at'] ?? now_iso()),
         ]);
+        Cache::forget('social.comments.all');
+        return $inserted;
     }
 
     public function allErrorReports(): array
     {
-        return $this->client->select('error_reports', [
-            'order' => 'created_at.desc,id.asc',
-        ]);
+        return Cache::remember('admin.error_reports', 120, function (): array {
+            return $this->client->select('error_reports', [
+                'order' => 'created_at.desc,id.asc',
+                'limit' => '100',
+            ]);
+        });
     }
 
     public function addErrorReport(array $data): array
     {
         $now = (string) ($data['created_at'] ?? now_iso());
-        return $this->client->insert('error_reports', [
+        $inserted = $this->client->insert('error_reports', [
             'id' => (string) ($data['id'] ?? id_generate('rep')),
             'exercise_id' => (string) ($data['exercise_id'] ?? ''),
             'user_id' => (string) ($data['user_id'] ?? ''),
@@ -418,6 +575,8 @@ final class SupabaseSocialRepository implements SocialRepositoryInterface
             'created_at' => $now,
             'updated_at' => (string) ($data['updated_at'] ?? $now),
         ]);
+        Cache::forget('admin.error_reports');
+        return $inserted;
     }
 
     public function updateErrorReport(string $id, array $changes): ?array
@@ -428,7 +587,9 @@ final class SupabaseSocialRepository implements SocialRepositoryInterface
                 $payload[$col] = (string) $changes[$col];
             }
         }
-        return $this->client->update('error_reports', ['id' => SupabaseClient::eq($id)], $payload);
+        $updated = $this->client->update('error_reports', ['id' => SupabaseClient::eq($id)], $payload);
+        Cache::forget('admin.error_reports');
+        return $updated;
     }
 
     /**

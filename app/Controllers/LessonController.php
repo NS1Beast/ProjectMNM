@@ -25,6 +25,9 @@ final class LessonController
         }
 
         $unit = $currRepo->findUnit((string) $lesson['unit_id']);
+        if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
+            $currRepo->warmLessonPlay((string) $lesson['id'], (string) ($lesson['unit_id'] ?? ''));
+        }
         $exercises = $currRepo->exercisesByLesson($lesson['id']);
         $mode = (string) $request->query('mode', 'standard');
 
@@ -90,8 +93,6 @@ final class LessonController
             $isCorrect = $matcher->matchesAccepted((string) $submitted, $accepted);
             $correctDisplay = (string) ($accepted[0] ?? ($payload['expected_sentence'] ?? ''));
         }
-
-        RepositoryFactory::curriculum()->recordExerciseAttempt($exerciseId, $isCorrect);
 
         if (!$isCorrect) {
             RepositoryFactory::learning()->recordMistake($user['id'], $exerciseId, is_scalar($submitted) ? (string) $submitted : '');

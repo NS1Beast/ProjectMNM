@@ -10,7 +10,7 @@ use App\Repositories\Contracts\CustomDeckRepositoryInterface;
 
 final class SupabaseCustomDeckRepository implements CustomDeckRepositoryInterface
 {
-    private const USER_TTL = 60;
+    private const USER_TTL = 300;
     private SupabaseClient $client;
 
     public function __construct(?SupabaseClient $client = null)
@@ -189,6 +189,44 @@ final class SupabaseCustomDeckRepository implements CustomDeckRepositoryInterfac
         ]);
         $this->invalidateCurrentUserDecks($userId);
         return $this->hydrateCard($row);
+    }
+
+    /**
+     * Chèn nhiều thẻ từ cùng lúc chỉ trong 1 truy vấn POST duy nhất (tăng tốc mở khóa bộ từ Pro khi checkout).
+     *
+     * @param array<int, array<string, mixed>> $cards
+     * @return array<int, array<string, mixed>>
+     */
+    public function createCardsBulk(array $cards): array
+    {
+        if ($cards === []) {
+            return [];
+        }
+        $payloads = [];
+        $userId = '';
+        foreach ($cards as $data) {
+            $uid = (string) ($data['user_id'] ?? '');
+            if ($uid !== '') {
+                $userId = $uid;
+            }
+            $payloads[] = [
+                'id' => (string) ($data['id'] ?? id_generate('card')),
+                'deck_id' => (string) ($data['deck_id'] ?? ''),
+                'user_id' => $uid,
+                'term' => (string) ($data['term'] ?? ''),
+                'reading' => (string) ($data['reading'] ?? ''),
+                'part_of_speech' => (string) ($data['part_of_speech'] ?? ''),
+                'meaning' => (string) ($data['meaning'] ?? ''),
+                'example_sentence' => (string) ($data['example_sentence'] ?? ''),
+                'example_translation' => (string) ($data['example_translation'] ?? ''),
+                'tags' => is_array($data['tags'] ?? null) ? array_values($data['tags']) : [],
+                'notes' => (string) ($data['notes'] ?? ''),
+                'created_at' => (string) ($data['created_at'] ?? now_iso()),
+            ];
+        }
+        $rows = $this->client->insertMany('custom_cards', $payloads);
+        $this->invalidateCurrentUserDecks($userId);
+        return array_map([$this, 'hydrateCard'], $rows);
     }
 
     public function updateCard(string $id, array $changes): ?array

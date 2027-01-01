@@ -26,7 +26,9 @@ final class DeckController
         $tagFilter = strtolower(trim((string) $request->query('tag', '')));
         $search = mb_strtolower(trim((string) $request->query('q', '')), 'UTF-8');
 
-        if ($deckRepo instanceof \App\Repositories\Supabase\SupabaseCustomDeckRepository) {
+        if ($learnRepo instanceof \App\Repositories\Supabase\SupabaseLearningRepository) {
+            $learnRepo->warmVocabPage($user['id']);
+        } elseif ($deckRepo instanceof \App\Repositories\Supabase\SupabaseCustomDeckRepository) {
             $deckRepo->warmForUser($user['id']);
         }
         $allDecks = $deckRepo->decksForUser($user['id']);

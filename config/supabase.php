@@ -43,5 +43,5 @@ return [
     'rest_url' => $url . '/rest/v1',
     'auth_url' => $url . '/auth/v1',
     'storage_url' => $url . '/storage/v1',
-    'timeout' => (int) (Env::get('SUPABASE_TIMEOUT', '15') ?: 15),
+    'timeout' => (int) (Env::get('SUPABASE_TIMEOUT', '10') ?: 10),
 ];

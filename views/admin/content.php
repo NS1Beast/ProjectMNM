@@ -176,7 +176,21 @@ $listData = match ($section) {
 
   <!-- Danh sách hiện có -->
   <div class="rounded-3xl ocean-surface p-5 space-y-3">
-    <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF] num-tabular">Danh sách hiện có (<?= count($listData) ?>)</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF] num-tabular">Danh sách hiện có (<?= count($listData) ?>)</h2>
+      <?php if ($section === 'exercises'): ?>
+        <form method="GET" action="<?= e(url('/admin/content')) ?>" class="flex items-center gap-2">
+          <input type="hidden" name="section" value="exercises">
+          <select name="lesson_id" onchange="this.form.submit()" class="h-9 px-3 rounded-xl ocean-input text-xs font-bold max-w-xs">
+            <?php foreach ($lessons as $l): ?>
+              <option value="<?= e($l['id']) ?>" <?= ($lessonFilter ?? '') === $l['id'] ? 'selected' : '' ?>>
+                <?= e($l['id']) ?> · <?= e($l['title']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </form>
+      <?php endif; ?>
+    </div>
     <div class="space-y-2.5">
       <?php foreach ($listData as $row): ?>
         <div class="p-4 rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] space-y-2">

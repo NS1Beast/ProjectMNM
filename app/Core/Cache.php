@@ -144,7 +144,13 @@ final class Cache
             unset($_SESSION['_ep_rt_cache'][$key]);
             return $default;
         }
-        return $entry['val'] ?? $default;
+        return array_key_exists('val', $entry) ? $entry['val'] : $default;
+    }
+
+    public static function sessionHas(string $key): bool
+    {
+        $sentinel = new \stdClass();
+        return self::sessionGet($key, $sentinel) !== $sentinel;
     }
 
     public static function sessionSet(string $key, mixed $value, int $ttlSeconds = 60): void

@@ -17,14 +17,23 @@ final class GrammarController
         $currRepo = RepositoryFactory::curriculum();
         $level = strtoupper(trim((string) $request->query('level', '')));
         $rules = $currRepo->allGrammarRules();
-        if ($level !== '' && in_array($level, ['A1', 'A2', 'B1', 'B2'], true)) {
-            $rules = array_values(array_filter($rules, static fn ($r) => ($r['cefr_level'] ?? '') === $level));
+        $validLevels = ['TOPIK 1', 'TOPIK 2', 'TOPIK 3', 'TOPIK 4', 'TOPIK 5', 'TOPIK 6', 'A1', 'A2', 'B1', 'B2'];
+        if ($level !== '' && in_array($level, $validLevels, true)) {
+            $rules = array_values(array_filter($rules, static fn ($r) => strtoupper((string) ($r['cefr_level'] ?? '')) === $level));
         }
 
-        foreach ($rules as &$rule) {
-            $rule['linked_exercises_count'] = count($currRepo->exercisesByGrammar((string) $rule['slug']));
+        if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
+            $counts = $currRepo->grammarExerciseCounts(array_column($rules, 'slug'));
+            foreach ($rules as &$rule) {
+                $rule['linked_exercises_count'] = (int) ($counts[(string) $rule['slug']] ?? 0);
+            }
+            unset($rule);
+        } else {
+            foreach ($rules as &$rule) {
+                $rule['linked_exercises_count'] = count($currRepo->exercisesByGrammar((string) $rule['slug']));
+            }
+            unset($rule);
         }
-        unset($rule);
 
         Response::view('grammar/index', [
             'pageTitle' => 'Thư viện Ngữ pháp tiếng Việt',

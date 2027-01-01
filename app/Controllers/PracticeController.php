@@ -51,9 +51,14 @@ final class PracticeController
         $currRepo = RepositoryFactory::curriculum();
 
         $mistakes = $learnRepo->mistakesForUser($user['id'], false);
+        $exMap = [];
+        if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
+            $exMap = $currRepo->exercisesByIds(array_column($mistakes, 'exercise_id'));
+        }
         $items = [];
         foreach ($mistakes as $m) {
-            $ex = $currRepo->findExercise((string) ($m['exercise_id'] ?? ''));
+            $exId = (string) ($m['exercise_id'] ?? '');
+            $ex = $exMap[$exId] ?? $currRepo->findExercise($exId);
             if ($ex === null) {
                 continue;
             }
@@ -448,10 +453,13 @@ final class PracticeController
     public function rapidReview(Request $request, array $params): void
     {
         Auth::requireAuth();
-        $exercises = array_values(array_filter(
-            RepositoryFactory::curriculum()->allExercises(),
-            static fn ($ex) => in_array($ex['type'] ?? '', ['mcq', 'fill_blank'], true)
-        ));
+        $currRepo = RepositoryFactory::curriculum();
+        $exercises = ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository)
+            ? $currRepo->sampleExercisesByTypes(['mcq', 'fill_blank'], 50)
+            : array_values(array_filter(
+                $currRepo->allExercises(),
+                static fn ($ex) => in_array($ex['type'] ?? '', ['mcq', 'fill_blank'], true)
+            ));
 
         Response::view('practice/rapid', [
             'pageTitle' => 'Phản xạ nhanh 60 giây',

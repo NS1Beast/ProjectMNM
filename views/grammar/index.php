@@ -8,7 +8,7 @@
 
     <!-- Toàn bộ nút lọc nằm trên 1 hàng ngang duy nhất -->
     <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-      <?php foreach (['' => 'Tất cả', 'TOPIK 1' => 'TOPIK 1', 'TOPIK 2' => 'TOPIK 2', 'TOPIK 3' => 'TOPIK 3', 'TOPIK 4' => 'TOPIK 4'] as $lv => $lbl): ?>
+      <?php foreach (['' => 'Tất cả', 'TOPIK 1' => 'TOPIK 1', 'TOPIK 2' => 'TOPIK 2', 'TOPIK 3' => 'TOPIK 3', 'TOPIK 4' => 'TOPIK 4', 'TOPIK 5' => 'TOPIK 5'] as $lv => $lbl): ?>
         <a href="<?= e(url('/grammar' . ($lv ? '?level=' . urlencode($lv) : ''))) ?>"
            class="btn-cartoon h-9 px-3.5 rounded-2xl text-xs font-black whitespace-nowrap shrink-0 <?= $activeLevel === $lv ? 'btn-primary' : 'btn-secondary' ?>">
           <?= e($lbl) ?>

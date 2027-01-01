@@ -21,27 +21,30 @@ final class AdminController
         $userRepo = RepositoryFactory::users();
 
         if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
-            $currRepo->warmCurriculum();
-        }
-        if ($ctxRepo instanceof \App\Repositories\Supabase\SupabaseContextRepository) {
-            $ctxRepo->warmAll();
+            $bundle = $currRepo->warmAdminDashboard();
+            $learnersCount = (int) ($bundle['learners'] ?? 0);
+            $hardestExercises = (array) ($bundle['hardest'] ?? []);
+            $reports = (array) ($bundle['reports'] ?? []);
+            $exerciseCount = $currRepo->countExercises();
+        } else {
+            $exercises = $currRepo->allExercises();
+            $exerciseCount = count($exercises);
+            usort($exercises, static fn ($a, $b) => ((int) ($b['wrong_rate'] ?? 0)) <=> ((int) ($a['wrong_rate'] ?? 0)));
+            $hardestExercises = array_slice($exercises, 0, 5);
+            $reports = $socialRepo->allErrorReports();
+            $learnersCount = count($userRepo->all());
         }
 
-        $exercises = $currRepo->allExercises();
-        usort($exercises, static fn ($a, $b) => ((int) ($b['wrong_rate'] ?? 0)) <=> ((int) ($a['wrong_rate'] ?? 0)));
-        $hardestExercises = array_slice($exercises, 0, 5);
-
-        $reports = $socialRepo->allErrorReports();
         $openReports = count(array_filter($reports, static fn ($r) => ($r['status'] ?? 'open') === 'open'));
 
         Response::view('admin/dashboard', [
             'pageTitle' => 'Quản trị hệ thống — Tổng quan',
             'currentPath' => '/admin',
             'kpis' => [
-                'learners' => count($userRepo->all()),
+                'learners' => $learnersCount,
                 'units' => count($currRepo->allUnits()),
                 'lessons' => count($currRepo->allLessons()),
-                'exercises' => count($exercises),
+                'exercises' => $exerciseCount,
                 'grammar' => count($currRepo->allGrammarRules()),
                 'context' => count($ctxRepo->allStories()) + count($ctxRepo->allRadioEpisodes()) + count($ctxRepo->allAdventures()),
                 'open_reports' => $openReports,
@@ -78,13 +81,26 @@ final class AdminController
         $currRepo = RepositoryFactory::curriculum();
         $ctxRepo = RepositoryFactory::context();
 
+        if ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository) {
+            $currRepo->warmAdminDashboard();
+        }
+        $lessons = $currRepo->allLessons();
+        $lessonFilter = trim((string) $request->query('lesson_id', ''));
+        if ($lessonFilter === '' && !empty($lessons[0]['id'])) {
+            $lessonFilter = (string) $lessons[0]['id'];
+        }
+        $exercises = ($section === 'exercises' && $lessonFilter !== '')
+            ? $currRepo->exercisesByLesson($lessonFilter)
+            : [];
+
         Response::view('admin/content', [
             'pageTitle' => 'Quản trị hệ thống — Quản lý nội dung',
             'currentPath' => '/admin',
             'section' => $section,
+            'lessonFilter' => $lessonFilter,
             'units' => $currRepo->allUnits(),
-            'lessons' => $currRepo->allLessons(),
-            'exercises' => $currRepo->allExercises(),
+            'lessons' => $lessons,
+            'exercises' => $exercises,
             'grammarRules' => $currRepo->allGrammarRules(),
             'stories' => $ctxRepo->allStories(),
             'radios' => $ctxRepo->allRadioEpisodes(),
@@ -154,7 +170,7 @@ final class AdminController
                 'audio_url' => trim((string) $request->input('audio_url', '')),
                 'grammar_tags' => $tags,
                 'payload' => $payload,
-                'order_index' => max(1, (int) $request->input('order_index', count($currRepo->allExercises()) + 1)),
+                'order_index' => max(1, (int) $request->input('order_index', ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository ? $currRepo->countExercises() : count($currRepo->allExercises())) + 1)),
             ];
             if ($id !== '') {
                 $currRepo->updateExercise($id, $data);
@@ -299,8 +315,8 @@ final class AdminController
                     $options = array_values(array_filter(array_map('trim', explode('|', (string) ($row['options'] ?? '')))));
                     $currRepo->createExercise([
                         'id' => id_generate('ex'),
-                        'lesson_id' => $row['lesson_id'] ?: 'les-01',
-                        'order_index' => count($currRepo->allExercises()) + 1,
+                        'lesson_id' => $row['lesson_id'] ?: 'les-001',
+                        'order_index' => ($currRepo instanceof \App\Repositories\Supabase\SupabaseCurriculumRepository ? $currRepo->countExercises() : count($currRepo->allExercises())) + 1,
                         'type' => 'mcq',
                         'cefr_level' => strtoupper($row['cefr_level'] ?? 'TOPIK 1'),
                         'prompt' => $row['prompt'],

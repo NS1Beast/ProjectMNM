@@ -37,7 +37,7 @@
         <div class="font-black text-3xl text-amber-600 dark:text-amber-400 mt-1 num-tabular"><?= count($pendingOrders) ?></div>
       </div>
       <div class="rounded-3xl ocean-surface p-4">
-        <div class="text-xs font-extrabold text-[#EF4444]">Phát hiện sửa giá F12</div>
+        <div class="text-xs font-extrabold text-[#EF4444]">Cảnh báo sai lệch giá</div>
         <div class="font-black text-3xl text-[#EF4444] mt-1 num-tabular"><?= (int) $tamperedCount ?></div>
       </div>
       <div class="rounded-3xl ocean-surface p-4">
@@ -88,19 +88,25 @@
                 <div class="text-amber-800 dark:text-amber-300">Cảnh báo bất thường: <?= e($pr['abnormal_reason'] ?: 'Vượt ngưỡng giảm giá chuẩn.') ?></div>
               </div>
 
-              <form method="POST" action="<?= e(url('/admin/pricing/promotions/' . $pr['id'] . '/review')) ?>" class="flex flex-col sm:flex-row gap-2 pt-1">
-                <?= csrf_field() ?>
-                <input type="text" name="review_note" placeholder="Ghi chú phê duyệt / lý do từ chối..."
-                       class="flex-1 h-9 px-3 rounded-xl ocean-input text-xs font-bold">
-                <button type="submit" name="decision" value="approve"
-                        class="btn-cartoon h-9 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 border-2 border-emerald-700 shadow-[0_3px_0_#047857] text-white text-xs font-black whitespace-nowrap">
-                  <?= $isSelfMaker ? 'Thử tự duyệt (Sẽ bị chặn)' : 'Phê duyệt mã' ?>
-                </button>
-                <button type="submit" name="decision" value="reject"
-                        class="btn-cartoon h-9 px-4 rounded-xl bg-[#EF4444] hover:bg-red-600 border-2 border-red-700 shadow-[0_3px_0_#B91C1C] text-white text-xs font-black whitespace-nowrap">
-                  Từ chối
-                </button>
-              </form>
+              <?php if ($isSelfMaker): ?>
+                <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#B91C1C] dark:text-red-200">
+                  <span>🔒 Đã khóa nút phê duyệt: Bạn là người tạo mã <code><?= e($pr['code']) ?></code> (Maker) nên không thể tự duyệt. Hãy đăng nhập bằng tài khoản Quản trị viên khác (Checker) để xác nhận.</span>
+                </div>
+              <?php else: ?>
+                <form method="POST" action="<?= e(url('/admin/pricing/promotions/' . $pr['id'] . '/review')) ?>" class="flex flex-col sm:flex-row gap-2 pt-1">
+                  <?= csrf_field() ?>
+                  <input type="text" name="review_note" placeholder="Ghi chú phê duyệt / lý do từ chối..."
+                         class="flex-1 h-9 px-3 rounded-xl ocean-input text-xs font-bold">
+                  <button type="submit" name="decision" value="approve"
+                          class="btn-cartoon h-9 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 border-2 border-emerald-700 shadow-[0_3px_0_#047857] text-white text-xs font-black whitespace-nowrap">
+                    Phê duyệt mã
+                  </button>
+                  <button type="submit" name="decision" value="reject"
+                          class="btn-cartoon h-9 px-4 rounded-xl bg-[#EF4444] hover:bg-red-600 border-2 border-red-700 shadow-[0_3px_0_#B91C1C] text-white text-xs font-black whitespace-nowrap">
+                    Từ chối
+                  </button>
+                </form>
+              <?php endif; ?>
             </div>
           <?php endforeach; ?>
         </div>
@@ -127,7 +133,7 @@
                   <code><?= e($ord['id']) ?></code>
                   <span>· Học viên: <?= e($ord['user_name']) ?></span>
                   <?php if (!empty($ord['price_tampered'])): ?>
-                    <span class="px-2 py-0.5 rounded-full bg-red-100 text-[#EF4444]">Sửa giá F12 (Client gửi <?= e(format_vnd((int) $ord['client_reported_total'])) ?>)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-red-100 text-[#EF4444]">Sai lệch giá (Client gửi <?= e(format_vnd((int) $ord['client_reported_total'])) ?>)</span>
                   <?php endif; ?>
                 </div>
                 <div class="text-xs font-black num-tabular">
@@ -138,19 +144,25 @@
 
               <div class="text-xs font-bold text-amber-800 dark:text-amber-300"><?= e($ord['abnormal_reason']) ?></div>
 
-              <form method="POST" action="<?= e(url('/admin/pricing/orders/' . $ord['id'] . '/review')) ?>" class="flex flex-col sm:flex-row gap-2">
-                <?= csrf_field() ?>
-                <input type="text" name="review_note" placeholder="Ghi chú duyệt đơn hàng..."
-                       class="flex-1 h-9 px-3 rounded-xl ocean-input text-xs font-bold">
-                <button type="submit" name="decision" value="approve"
-                        class="btn-cartoon h-9 px-4 rounded-xl bg-[#10B981] border-2 border-emerald-700 shadow-[0_3px_0_#047857] text-white text-xs font-black whitespace-nowrap">
-                  <?= $isSelfOrder ? 'Thử tự duyệt (Sẽ bị chặn)' : 'Duyệt & Kích hoạt gói' ?>
-                </button>
-                <button type="submit" name="decision" value="reject"
-                        class="btn-cartoon h-9 px-4 rounded-xl bg-[#EF4444] border-2 border-red-700 shadow-[0_3px_0_#B91C1C] text-white text-xs font-black whitespace-nowrap">
-                  Từ chối đơn
-                </button>
-              </form>
+              <?php if ($isSelfOrder): ?>
+                <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-xs font-extrabold text-[#B91C1C] dark:text-red-200">
+                  🔒 Đã khóa nút phê duyệt: Bạn là người tạo đơn hàng <code><?= e($ord['id']) ?></code> nên không thể tự duyệt. Cần một Quản trị viên khác xác nhận.
+                </div>
+              <?php else: ?>
+                <form method="POST" action="<?= e(url('/admin/pricing/orders/' . $ord['id'] . '/review')) ?>" class="flex flex-col sm:flex-row gap-2">
+                  <?= csrf_field() ?>
+                  <input type="text" name="review_note" placeholder="Ghi chú duyệt đơn hàng..."
+                         class="flex-1 h-9 px-3 rounded-xl ocean-input text-xs font-bold">
+                  <button type="submit" name="decision" value="approve"
+                          class="btn-cartoon h-9 px-4 rounded-xl bg-[#10B981] border-2 border-emerald-700 shadow-[0_3px_0_#047857] text-white text-xs font-black whitespace-nowrap">
+                    Duyệt &amp; Kích hoạt gói
+                  </button>
+                  <button type="submit" name="decision" value="reject"
+                          class="btn-cartoon h-9 px-4 rounded-xl bg-[#EF4444] border-2 border-red-700 shadow-[0_3px_0_#B91C1C] text-white text-xs font-black whitespace-nowrap">
+                    Từ chối đơn
+                  </button>
+                </form>
+              <?php endif; ?>
             </div>
           <?php endforeach; ?>
         </div>
@@ -186,17 +198,21 @@
         </div>
         <div>
           <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">Giá trị giảm *</label>
-          <input type="number" name="discount_value" required min="1" value="60" class="w-full h-10 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
+          <input type="number" name="discount_value" required min="1" max="10000000" value="80" class="w-full h-10 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
         </div>
         <div>
           <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">Giảm tối đa (VNĐ, 0=không giới hạn)</label>
-          <input type="number" name="max_discount" min="0" value="400000" class="w-full h-10 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
+          <input type="number" name="max_discount" min="0" value="0" class="w-full h-10 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
         </div>
         <div>
           <label class="block text-xs font-black text-[#476582] dark:text-[#94A3B8] mb-1">Đơn tối thiểu (VNĐ)</label>
-          <input type="number" name="min_order_amount" min="0" value="100000" class="w-full h-10 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
+          <input type="number" name="min_order_amount" min="0" value="0" class="w-full h-10 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
         </div>
-        <div class="flex items-end">
+        <div class="flex flex-col justify-end gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-extrabold text-[#0F2942] dark:text-[#CBD5E1] cursor-pointer">
+            <input type="checkbox" name="unlimited" value="1" checked class="rounded border-[#BAE6FD]">
+            <span>Không hết hạn &amp; không giới hạn lượt</span>
+          </label>
           <button type="submit" class="btn-cartoon btn-primary w-full h-10 rounded-xl text-xs font-black">
             + Tạo mã khuyến mãi
           </button>
@@ -229,7 +245,8 @@
               </div>
               <div class="text-[11px] font-bold text-[#476582] dark:text-[#94A3B8] flex flex-wrap gap-x-3">
                 <span>Giảm: <?= ($pr['discount_type'] === 'percent') ? ((int) $pr['discount_value'] . '%') : format_vnd((int) $pr['discount_value']) ?></span>
-                <span>Lượt dùng: <?= (int) $pr['used_count'] ?>/<?= (int) $pr['usage_limit'] ?></span>
+                <span>Lượt dùng: <?= (int) $pr['used_count'] ?>/<?= ((int) $pr['usage_limit'] >= 99999999) ? '∞' : (int) $pr['usage_limit'] ?></span>
+                <span><?= empty($pr['expires_at']) ? 'Không hết hạn' : ('HSD: ' . substr((string) $pr['expires_at'], 0, 10)) ?></span>
                 <span>Maker: <?= e($pr['created_by_name'] ?: '-') ?></span>
                 <?php if (!empty($pr['approved_by_name'])): ?>
                   <span>Checker: <?= e($pr['approved_by_name']) ?></span>
@@ -241,7 +258,7 @@
       </div>
 
       <div class="rounded-3xl ocean-surface p-5 space-y-3">
-        <h2 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Nhật ký kiểm toán (Maker-Checker &amp; Sửa giá)</h2>
+        <h2 class="font-black text-base text-[#0F2942] dark:text-[#F0F9FF]">Nhật ký kiểm toán hệ thống</h2>
         <?php if (empty($logs)): ?>
           <p class="text-xs font-semibold text-[#476582] dark:text-[#94A3B8]">Chưa có nhật ký kiểm toán nào.</p>
         <?php else: ?>
@@ -249,7 +266,7 @@
             <?php foreach ($logs as $lg):
               $act = (string) ($lg['action'] ?? '');
               $actCls = match ($act) {
-                  'self_approve_blocked', 'price_tamper_detected' => 'bg-red-100 dark:bg-red-950 text-[#EF4444]',
+                  'self_approve_blocked', 'price_tamper_detected', 'dom_tamper_detected' => 'bg-red-100 dark:bg-red-950 text-[#EF4444]',
                   'approved' => 'bg-emerald-100 dark:bg-emerald-950 text-[#10B981]',
                   'rejected' => 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
                   default => 'bg-[#E0F2FE] dark:bg-[#1B3657] text-[#0369A1] dark:text-[#38BDF8]',

@@ -185,7 +185,7 @@ final class SupabaseAuth
     }
 
     /**
-     * Kiểm tra nhà cung cấp OAuth (vd: 'google') đã bật trên Supabase Dashboard chưa (cache 5 phút).
+     * Kiểm tra nhà cung cấp OAuth (vd: 'google') đã bật trên Supabase Dashboard chưa (cache 1 giờ).
      */
     public static function isProviderEnabled(string $provider = 'google'): bool
     {
@@ -196,10 +196,10 @@ final class SupabaseAuth
             if (($cfg['auth_url'] ?? '') === '' || ($cfg['publishable_key'] ?? '') === '') {
                 return false;
             }
-            $res = self::callAuth('GET', $cfg['auth_url'] . '/settings', (string) $cfg['publishable_key']);
+            $res = self::callAuth('GET', $cfg['auth_url'] . '/settings', (string) $cfg['publishable_key'], null, null, 5);
             if ($res['code'] >= 200 && $res['code'] < 300 && is_array($res['data'])) {
                 $settings = $res['data'];
-                Cache::set($cacheKey, $settings, 300);
+                Cache::set($cacheKey, $settings, 3600);
             } else {
                 return false;
             }
@@ -344,7 +344,7 @@ final class SupabaseAuth
     /**
      * @return array{code: int, data: array<string, mixed>}
      */
-    private static function callAuth(string $method, string $url, string $apiKey, ?array $body = null, ?string $bearer = null): array
+    private static function callAuth(string $method, string $url, string $apiKey, ?array $body = null, ?string $bearer = null, int $timeout = 8): array
     {
         $headers = [
             'apikey: ' . $apiKey,
@@ -353,33 +353,45 @@ final class SupabaseAuth
         if ($bearer !== null && $bearer !== '') {
             $headers[] = 'Authorization: Bearer ' . $bearer;
         }
-
-        $ch = curl_init($url);
-        if ($ch === false) {
-            return ['code' => 0, 'data' => []];
-        }
-
-        $opts = [
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 12,
-            CURLOPT_CONNECTTIMEOUT => 8,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_ENCODING => '',
-            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-            CURLOPT_TCP_NODELAY => 1,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0,
-        ];
         if ($body !== null) {
             $headers[] = 'Content-Type: application/json';
-            $opts[CURLOPT_HTTPHEADER] = $headers;
-            $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
 
-        curl_setopt_array($ch, $opts);
-        $resp = curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        $resp = false;
+        $code = 0;
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $ch = curl_init($url);
+            if ($ch === false) {
+                return ['code' => 0, 'data' => []];
+            }
+
+            $opts = [
+                CURLOPT_CUSTOMREQUEST => $method,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => $timeout,
+                CURLOPT_CONNECTTIMEOUT => min(4, $timeout),
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_ENCODING => '',
+                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+                CURLOPT_TCP_NODELAY => 1,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            ];
+            if ($body !== null) {
+                $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+
+            curl_setopt_array($ch, $opts);
+            $resp = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($resp !== false && !($code >= 502 && $code <= 504)) {
+                break;
+            }
+            if ($attempt < 2) {
+                usleep(150000);
+            }
+        }
 
         $decoded = is_string($resp) ? json_decode($resp, true) : null;
         return [
