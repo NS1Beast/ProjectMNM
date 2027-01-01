@@ -8,6 +8,7 @@ foreach ($products as $p) {
         'subtitle' => (string) ($p['subtitle'] ?? ''),
         'price_num' => (int) $p['base_price'],
         'price_text' => format_vnd((int) $p['base_price']),
+        'floor_text' => 'Giá sàn: ' . format_vnd((int) $p['min_floor_price']),
         'features' => array_values(array_map('strval', (array) ($p['features'] ?? []))),
     ];
 }
@@ -17,11 +18,12 @@ foreach ($products as $p) {
   <div class="rounded-3xl bg-[#0284C7] border-2 border-[#0369A1] shadow-[0_5px_0_#0369A1] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="space-y-1">
       <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black">
-        <?= engplay_icon('store', 'w-3.5 h-3.5') ?> Cửa hàng TOPIK Pro
+        <?= engplay_icon('store', 'w-3.5 h-3.5') ?> Cửa hàng TOPIK Pro;
       </span>
       <h1 class="font-black text-2xl">Gói học nâng cao &amp; Bộ từ chuyên sâu</h1>
       <p class="text-xs sm:text-sm text-sky-100 font-semibold">
-        Mở rộng lộ trình luyện thi TOPIK I–II và kho từ vựng chuyên sâu. Mua từ <?= (int) $thresholds['combo_min_items'] ?> gói trở lên tự động giảm thêm <?= (int) $thresholds['combo_discount_percent'] ?>%.
+        Mua từ <?= (int) $thresholds['combo_min_items'] ?> gói trở lên tự động giảm thêm <?= (int) $thresholds['combo_discount_percent'] ?>%.
+        Đơn giảm quá <?= (int) $thresholds['abnormal_discount_percent'] ?>% hoặc quá <?= e(format_vnd((int) $thresholds['abnormal_discount_amount'])) ?> sẽ chờ Quản trị viên duyệt.
       </p>
     </div>
     <?php if (($user['role'] ?? 'learner') === 'admin'): ?>
@@ -54,7 +56,7 @@ foreach ($products as $p) {
       </div>
       <button type="button" id="store-restore-dom-btn"
               class="btn-cartoon h-9 px-3.5 rounded-2xl bg-[#EF4444] hover:bg-red-600 border-2 border-[#B91C1C] shadow-[0_3px_0_#991B1B] text-white text-xs font-black whitespace-nowrap shrink-0">
-        Khôi phục nội dung gốc
+        Khôi phục giá chuẩn từ Server
       </button>
     </div>
     <ul id="store-tamper-list" class="space-y-1 text-xs font-extrabold text-red-900 dark:text-red-100 bg-white/80 dark:bg-[#0B192C]/70 border border-red-300 dark:border-red-800 rounded-2xl p-3"></ul>
@@ -78,6 +80,7 @@ foreach ($products as $p) {
           <?php foreach ($products as $prod):
             $pid = (string) $prod['id'];
             $priceText = format_vnd((int) $prod['base_price']);
+            $floorText = 'Giá sàn: ' . format_vnd((int) $prod['min_floor_price']);
           ?>
             <div data-product-card="<?= e($pid) ?>"
                  class="rounded-3xl ocean-surface p-4 flex flex-col justify-between gap-4 transition-all">
@@ -112,6 +115,7 @@ foreach ($products as $p) {
               <div class="pt-3 border-t-2 border-[#E0F2FE] dark:border-[#1E3A5F] flex items-center justify-between gap-2">
                 <div>
                   <div data-guard-field="price" class="font-black text-lg text-[#0284C7] dark:text-[#38BDF8] num-tabular"><?= e($priceText) ?></div>
+                  <div data-guard-field="floor_price" class="text-[11px] font-bold text-[#476582] dark:text-[#94A3B8] num-tabular"><?= e($floorText) ?></div>
                 </div>
                 <button type="button"
                         data-add-cart
@@ -151,11 +155,11 @@ foreach ($products as $p) {
         <?php endif; ?>
       </div>
 
-      <!-- Giỏ hàng & Thanh toán (5 cột) -->
+      <!-- Giỏ hàng & Bảng tính lại giá tại Server (5 cột) -->
       <div class="lg:col-span-5 space-y-4">
         <div class="rounded-3xl ocean-surface p-5 space-y-4 sticky top-20">
           <div class="flex items-center justify-between">
-            <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Giỏ hàng của bạn</h2>
+            <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Giỏ hàng &amp; Báo giá Server</h2>
             <button type="button" id="store-clear-cart" class="text-xs font-black text-[#EF4444] hover:underline hidden">Xóa giỏ</button>
           </div>
 
@@ -169,19 +173,19 @@ foreach ($products as $p) {
           <div class="space-y-1.5">
             <label for="store-promo-input" class="block text-xs font-black text-[#476582] dark:text-[#94A3B8]">Mã khuyến mãi</label>
             <div class="flex gap-2">
-              <input type="text" id="store-promo-input" placeholder="Nhập mã ưu đãi..."
+              <input type="text" id="store-promo-input" placeholder="VD: HANPLAY20, SINHVIEN30, FLASH65..."
                      class="flex-1 h-10 px-3.5 rounded-2xl ocean-input text-xs font-black uppercase">
               <button type="button" id="store-apply-promo" class="btn-cartoon btn-secondary h-10 px-4 rounded-2xl text-xs font-black whitespace-nowrap">
-                Áp dụng
+                Tính lại ở Server
               </button>
             </div>
             <div id="store-promo-feedback" class="text-xs font-bold hidden"></div>
           </div>
 
-          <!-- Chi tiết thanh toán -->
+          <!-- Chi tiết giá tính lại từ Server -->
           <div id="store-quote-box" class="rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/70 border-2 border-[#BAE6FD] dark:border-[#1E3A5F] p-4 space-y-2 text-xs font-bold hidden">
             <div class="flex justify-between">
-              <span class="text-[#476582] dark:text-[#94A3B8]">Tạm tính</span>
+              <span class="text-[#476582] dark:text-[#94A3B8]">Tạm tính (giá gốc Server)</span>
               <span id="q-subtotal" class="font-black num-tabular">0đ</span>
             </div>
             <div class="flex justify-between text-[#0284C7] dark:text-[#38BDF8]">
@@ -193,7 +197,7 @@ foreach ($products as $p) {
               <span id="q-promo" class="font-black num-tabular">0đ</span>
             </div>
             <div class="pt-2 border-t border-[#BAE6FD] dark:border-[#1E3A5F] flex justify-between items-center text-sm">
-              <span class="font-black text-[#0F2942] dark:text-[#F0F9FF]">Tổng thanh toán</span>
+              <span class="font-black text-[#0F2942] dark:text-[#F0F9FF]">Tổng thanh toán (Server)</span>
               <span id="q-final" class="font-black text-lg text-[#0284C7] dark:text-[#38BDF8] num-tabular">0đ</span>
             </div>
             <div id="q-abnormal-alert" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-400 text-amber-800 dark:text-amber-200 text-[11px] font-extrabold"></div>
@@ -206,9 +210,27 @@ foreach ($products as $p) {
             <input type="hidden" name="promo_code" id="checkout-promo-code" value="">
             <input type="hidden" name="client_reported_total" id="checkout-client-total" value="0">
 
+            <!-- Tiện ích Demo kiểm thử bảo mật (mô phỏng kẻ xấu sửa giá bằng F12) -->
+            <details class="rounded-2xl bg-[#F0F7FF] dark:bg-[#0B192C]/50 border border-[#BAE6FD] dark:border-[#1E3A5F] px-3.5 py-2.5">
+              <summary class="cursor-pointer text-[11px] font-black text-[#476582] dark:text-[#94A3B8] select-none">
+                Kiểm thử bảo mật: Giả lập sửa giá phía Client (F12)
+              </summary>
+              <div class="mt-2.5 space-y-2">
+                <p class="text-[11px] font-semibold text-[#476582] dark:text-[#94A3B8]">
+                  Thử nhập số tiền giả mạo (vd: <code>1000</code>đ) hoặc mở <strong>F12 Inspect</strong> sửa trực tiếp giá/tên gói học bên trái để xem hệ thống phát hiện tức thì.
+                </p>
+                <input type="number" id="store-fake-total" min="0" placeholder="Để trống = gửi đúng giá báo từ Server"
+                       class="w-full h-9 px-3 rounded-xl ocean-input text-xs font-bold num-tabular">
+                <button type="button" id="store-sim-f12-btn"
+                        class="btn-cartoon btn-secondary w-full h-9 px-3 rounded-xl text-[11px] font-black text-[#EF4444]">
+                  Thử giả lập F12 sửa giá &amp; tên gói đầu tiên
+                </button>
+              </div>
+            </details>
+
             <button type="submit" id="store-submit-btn" disabled
                     class="btn-cartoon btn-primary w-full h-11 rounded-2xl text-sm font-black disabled:opacity-50 disabled:cursor-not-allowed">
-              Xác nhận đặt gói
+              Xác nhận đặt gói (Tính giá tại Server)
             </button>
           </form>
         </div>
@@ -219,7 +241,7 @@ foreach ($products as $p) {
     <div class="rounded-3xl ocean-surface p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="font-black text-lg text-[#0F2942] dark:text-[#F0F9FF]">Lịch sử đơn hàng của bạn (<?= count($myOrders) ?>)</h2>
-        <span class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Theo dõi trạng thái kích hoạt các gói học của bạn</span>
+        <span class="text-xs font-bold text-[#476582] dark:text-[#94A3B8]">Mọi giá trị đều được lưu từ kết quả tính toán phía Server</span>
       </div>
 
       <?php if (empty($myOrders)): ?>
@@ -301,6 +323,7 @@ foreach ($products as $p) {
   var itemsHidden = document.getElementById('checkout-items-json');
   var promoHidden = document.getElementById('checkout-promo-code');
   var clientTotalHidden = document.getElementById('checkout-client-total');
+  var fakeTotalInput = document.getElementById('store-fake-total');
   var formEl = document.getElementById('store-checkout-form');
 
   var tamperBanner = document.getElementById('store-tamper-banner');
@@ -423,6 +446,7 @@ foreach ($products as $p) {
       };
 
       checkField('[data-guard-field="price"]', 'Giá bán gói học', snap.price_text);
+      checkField('[data-guard-field="floor_price"]', 'Giá sàn gói học', snap.floor_text);
       checkField('[data-guard-field="title"]', 'Tên gói học', snap.title);
       checkField('[data-guard-field="subtitle"]', 'Mô tả gói học', snap.subtitle);
       (snap.features || []).forEach(function (ft, idx) {
@@ -454,7 +478,7 @@ foreach ($products as $p) {
         recordTamper('quote-box', 'Tạm tính hiển thị', fmtVnd(lastServerSubtotal), normText(subEl.textContent), quoteBoxEl);
       }
     }
-    if (clientTotalHidden && cart.length > 0) {
+    if (clientTotalHidden && cart.length > 0 && (!fakeTotalInput || fakeTotalInput.value === '')) {
       var curHidden = String(clientTotalHidden.value || '0');
       if (curHidden !== String(lastServerFinal)) {
         recordTamper('checkout-form', 'Trường ẩn client_reported_total', String(lastServerFinal), curHidden, formEl);
@@ -475,6 +499,7 @@ foreach ($products as $p) {
           if (el) el.textContent = val;
         };
         setField('[data-guard-field="price"]', snap.price_text);
+        setField('[data-guard-field="floor_price"]', snap.floor_text);
         setField('[data-guard-field="title"]', snap.title);
         setField('[data-guard-field="subtitle"]', snap.subtitle);
         (snap.features || []).forEach(function (ft, idx) {
@@ -505,7 +530,7 @@ foreach ($products as $p) {
       }
       reportedKeys = {};
       if (tamperBanner) tamperBanner.classList.add('hidden');
-      showWarningToast('Đã khôi phục nội dung gốc.');
+      showWarningToast('Đã khôi phục toàn bộ giá & nội dung chuẩn từ Server.');
     } finally {
       setTimeout(function () { isInternalUpdate = false; }, 50);
     }
@@ -513,6 +538,19 @@ foreach ($products as $p) {
 
   if (restoreDomBtn) {
     restoreDomBtn.addEventListener('click', restoreCanonicalDom);
+  }
+
+  var simF12Btn = document.getElementById('store-sim-f12-btn');
+  if (simF12Btn) {
+    simF12Btn.addEventListener('click', function () {
+      var firstCard = catalogGrid ? catalogGrid.querySelector('[data-product-card]') : null;
+      if (!firstCard) return;
+      var priceEl = firstCard.querySelector('[data-guard-field="price"]');
+      var titleEl = firstCard.querySelector('[data-guard-field="title"]');
+      if (priceEl) priceEl.textContent = '1.000đ';
+      if (titleEl) titleEl.textContent = 'Gói Miễn Phí (Bị sửa F12)';
+      // MutationObserver sẽ tự kích hoạt tức thì ngay sau thao tác sửa DOM trên
+    });
   }
 
   // Gắn MutationObserver theo dõi thời gian thực mọi thao tác F12 Inspect
@@ -694,6 +732,8 @@ foreach ($products as $p) {
   if (formEl) {
     formEl.addEventListener('submit', function () {
       isInternalUpdate = true;
+      var fakeVal = fakeTotalInput && fakeTotalInput.value !== '' ? parseInt(fakeTotalInput.value, 10) : lastServerFinal;
+      clientTotalHidden.value = String(isNaN(fakeVal) ? lastServerFinal : fakeVal);
       promoHidden.value = (promoInput.value || '').trim().toUpperCase();
     });
   }
